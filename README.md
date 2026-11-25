@@ -1,5 +1,12 @@
 # LizzieYzy-SakuraGo
 
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Language: Java](https://img.shields.io/badge/language-Java%208%2B-orange.svg)](https://www.java.com/)
+[![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4.svg)]()
+[![KataGo](https://img.shields.io/badge/engine-KataGo-2ea44f.svg)](https://github.com/lightvector/KataGo)
+[![Fox Weiqi](https://img.shields.io/badge/Fox%20Weiqi-%E9%87%8E%E7%8B%90%E5%9B%B4%E6%A3%8B-e05a2b.svg)](https://www.foxwq.com/)
+[![Stars](https://img.shields.io/github/stars/SakuraGoH/LizzieYzy-SakuraGo?style=flat&color=yellow)](https://github.com/SakuraGoH/LizzieYzy-SakuraGo/stargazers)
+
 A fork of [LizzieYzy](https://github.com/yzyray/lizzieyzy) focused on:
 
 - direct Fox Weiqi (野狐围棋) AI-protocol support,
@@ -8,6 +15,10 @@ A fork of [LizzieYzy](https://github.com/yzyray/lizzieyzy) focused on:
 - practical GUI, analysis and startup improvements.
 
 The project remains a desktop Swing application and keeps the original LizzieYzy board, SGF, variation tree and engine-analysis features.
+
+> **中文：** 基于 LizzieYzy 与 KataGo 的围棋 AI 分析界面优化版，新增野狐围棋协议直连对弈、多引擎并行对战、野狐棋谱下载与低内存快速启动。
+> **日本語：** LizzieYzy と KataGo を使った囲碁 AI 解析 GUI の最適化版。野狐（Fox）プロトコル直接対局、並列エンジン対戦、棋譜ダウンロード、低メモリ起動に対応。
+> **한국어:** LizzieYzy와 KataGo 기반 바둑 AI 분석 GUI 최적화 버전. 야호(Fox) 프로토콜 직접 대국, 병렬 엔진 대국, 기보 다운로드, 저메모리 빠른 시작 지원.
 
 ---
 
@@ -199,7 +210,6 @@ Copy the jar into the LizzieYzy distribution directory.
 - **SakuraGTP**: <https://github.com/SakuraGoH/SakuraGTP>
 - **Original Lizzie**: <https://github.com/featurecat/lizzie>
 - **Fox Weiqi**: <https://www.foxwq.com/>
-- **FoxSgfsDownload**: <https://github.com/SakuraGoH/FoxSgfsDownload>
 
 ---
 
@@ -208,3 +218,21 @@ Copy the jar into the LizzieYzy distribution directory.
 GNU General Public License v3.0, same as upstream LizzieYzy. See `LICENSE`.
 
 The software is provided “as is”, without warranty. Use at your own risk.
+
+---
+
+## Topics / 关键词
+
+`go` · `weiqi` · `baduk` · `igo` · `围棋` · `게임` · `囲碁`
+
+`katago` · `katago-gui` · `katago-review` · `katago-analysis` · `leela-zero` · `lizzie` · `lizzieyzy`
+
+`foxwq` · `fox-weiqi` · `野狐围棋` · `fox-kifu` · `fox-protocol` · `fox-nickname`
+
+`engine-match` · `engine-vs-engine` · `self-play` · `gtp` · `gtp-gui` · `ai-vs-ai`
+
+`sgf` · `game-review` · `move-analysis` · `winrate` · `ownership` · `score-lead`
+
+`java` · `swing` · `desktop-app` · `windows` · `portable`
+
+`go-ai` · `go-analysis` · `go-review` · `weiqi-gui` · `baduk-gui`
