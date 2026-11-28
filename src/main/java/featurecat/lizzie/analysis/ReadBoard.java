@@ -860,21 +860,32 @@ public class ReadBoard {
     } else if (readBoardStream != null) readBoardStream.sendCommand(command);
   }
 
-  /** 不移动鼠标的自动落子：按 readboard 的棋盘屏幕坐标换算目标点，直接向目标窗口发送点击消息。 如果尚未收到棋盘位置，返回 false，由调用方回退到原 place 命令。 */
+  /** 是否已经知道棋盘在屏幕上的位置（readboard 只在“显示在原棋盘上”时上报）。 */
+  public boolean hasBoardScreenRect() {
+    return boardScreenWidth > 0 && boardScreenHeight > 0;
+  }
+
+  /**
+   * 不移动鼠标的自动落子：按 readboard 的棋盘屏幕坐标换算目标点，直接向目标窗口发送点击消息。
+   *
+   * <p>没有棋盘位置或投递失败时返回 false。调用方不能回退到 readboard 的 place 命令：那条路径用真实鼠标（SetCursorPos +
+   * mouse_event）点击，会把用户的光标拽到棋盘上。
+   */
   public boolean silentPlace(int x, int y) {
-    if (boardScreenWidth <= 0
-        || boardScreenHeight <= 0
-        || x < 0
-        || y < 0
-        || x >= Board.boardWidth
-        || y >= Board.boardHeight) return false;
+    if (!hasBoardScreenRect() || x < 0 || y < 0 || x >= Board.boardWidth || y >= Board.boardHeight)
+      return false;
     boolean hidFloat = false;
+    boolean hidFloatForClick = false;
     if (hideFloadBoardBeforePlace
         && Lizzie.frame.floatBoard != null
         && Lizzie.frame.floatBoard.isVisible()) {
       Lizzie.frame.floatBoard.setVisible(false);
       hideFromPlace = true;
       hidFloat = true;
+    } else if (Lizzie.frame.floatBoard != null && Lizzie.frame.floatBoard.isVisible()) {
+      // 浮动棋盘正好盖在野狐棋盘上，会挡住落点：点一下的瞬间先藏起来，避免点到自己。
+      Lizzie.frame.floatBoard.setVisible(false);
+      hidFloatForClick = true;
     }
     int screenX =
         Math.round(
@@ -895,6 +906,15 @@ public class ReadBoard {
               });
       restore.setRepeats(false);
       restore.start();
+    } else if (hidFloatForClick) {
+      javax.swing.Timer restore =
+          new javax.swing.Timer(
+              300,
+              e -> {
+                if (Lizzie.frame.floatBoard != null) Lizzie.frame.floatBoard.setVisible(true);
+              });
+      restore.setRepeats(false);
+      restore.start();
     }
     if (!clicked) return false;
     lastMovePlayByLizzie = true;
@@ -909,6 +929,20 @@ public class ReadBoard {
           }
         });
     return true;
+  }
+
+  private boolean silentPlaceWarned = false;
+
+  /** 双向同步没有落子时提示一次原因，避免用户以为引擎卡住。 */
+  public void warnSilentPlaceSkipped() {
+    if (silentPlaceWarned) return;
+    silentPlaceWarned = true;
+    if (Lizzie.gtpConsole != null) {
+      Lizzie.gtpConsole.addLineReadBoard(
+          "自动落子已跳过（不会移动鼠标）：没有拿到棋盘屏幕位置，或窗口消息投递失败。\n"
+              + "解决方式：在 readboard 勾选「显示在原棋盘上」，或到 同步 → 识别工具选项 里开启"
+              + "「同步落子时允许移动鼠标（旧模式）」。\n");
+    }
   }
 
   public void onBoardCleared() {

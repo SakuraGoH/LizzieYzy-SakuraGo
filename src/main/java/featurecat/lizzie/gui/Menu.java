@@ -3985,6 +3985,18 @@ public class Menu extends JMenuBar {
         });
     readBoardSettings.add(readBoardGetFocus);
 
+    final JFontCheckBoxMenuItem readBoardMousePlace =
+        new JFontCheckBoxMenuItem(
+            resourceBundle.getString("Menu.readBoardMousePlace")); // 同步落子时允许移动鼠标（旧模式）
+    readBoardMousePlace.addActionListener(
+        new ActionListener() {
+          public void actionPerformed(ActionEvent e) {
+            Lizzie.config.readBoardMousePlace = !Lizzie.config.readBoardMousePlace;
+            Lizzie.config.uiConfig.put("read-board-mouse-place", Lizzie.config.readBoardMousePlace);
+          }
+        });
+    readBoardSettings.add(readBoardMousePlace);
+
     live.addMenuListener(
         new MenuListener() {
 
@@ -3997,6 +4009,7 @@ public class Menu extends JMenuBar {
             else alwaysKeepBoardStatSync.setState(false);
             if (Lizzie.config.readBoardGetFocus) readBoardGetFocus.setState(true);
             else readBoardGetFocus.setState(false);
+            readBoardMousePlace.setState(Lizzie.config.readBoardMousePlace);
             refreshFoxDirectItemState();
           }
 

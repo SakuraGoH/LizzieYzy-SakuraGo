@@ -1870,7 +1870,13 @@ public class Board {
           && Lizzie.frame.readBoard.process != null
           && Lizzie.frame.readBoard.process.isAlive()) {
         if (!Lizzie.frame.readBoard.silentPlace(x, y)) {
-          Lizzie.frame.readBoard.sendCommand("place " + x + " " + y);
+          // 静默落子失败时默认不再回退到 readboard 的 place 命令：那条路径用真实鼠标点击，
+          // 会把用户的光标拽到野狐棋盘上。只有用户主动开启旧模式才允许。
+          if (Lizzie.config.readBoardMousePlace) {
+            Lizzie.frame.readBoard.sendCommand("place " + x + " " + y);
+          } else {
+            Lizzie.frame.readBoard.warnSilentPlaceSkipped();
+          }
         }
       }
       // 记录落子前的当前节点（parent）

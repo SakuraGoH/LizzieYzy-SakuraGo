@@ -619,6 +619,8 @@ public class Config {
   public boolean logGtpToFile = false;
   public boolean readBoardPonder = false;
   public boolean readBoardGetFocus = true;
+  /** 同步落子时是否允许回退到 readboard 的鼠标点击。默认关闭，避免光标被拽到棋盘上。 */
+  public boolean readBoardMousePlace = false;
 
   public int otherSizeWidth = 21;
   public int otherSizeHeight = 21;
@@ -1376,6 +1378,7 @@ public class Config {
     logConsoleToFile = uiConfig.optBoolean("log-console-to-file", false);
     logGtpToFile = uiConfig.optBoolean("log-gtp-to-file", false);
     readBoardGetFocus = uiConfig.optBoolean("read-board-get-focus", true);
+    readBoardMousePlace = uiConfig.optBoolean("read-board-mouse-place", false);
     useScoreLossInMoveRank = uiConfig.optBoolean("use-score-loss-in-move-rank", true);
     useWinLossInMoveRank = uiConfig.optBoolean("use-win-loss-in-move-rank", true);
     winLossThreshold1 = uiConfig.optDouble("win-loss-threshold-1", -1);
