@@ -1534,16 +1534,25 @@ public class EngineManager {
                   StartCountDown();
                 }
               } else {
-                if (engineGameInfo.timeWhite > 0)
+                // 没有勾选「时间」时也要显式下发一次每步时限，否则会沿用引擎加载时
+                // 留下的时间设置（历史版本曾下发 kata-time_settings absolute，
+                // 那是整局总时长，用光后双方就会一直秒下）。
+                int blackTime = engineGameInfo.timeBlack;
+                int whiteTime = engineGameInfo.timeWhite;
+                if (blackTime <= 0 && Lizzie.config.limitTime)
+                  blackTime = (int) Math.max(1, Lizzie.config.maxAnalyzeTimeMillis / 1000);
+                if (whiteTime <= 0 && Lizzie.config.limitTime)
+                  whiteTime = (int) Math.max(1, Lizzie.config.maxAnalyzeTimeMillis / 1000);
+                if (whiteTime > 0)
                   Lizzie.engineManager
                       .engineList
                       .get(engineGameInfo.whiteEngineIndex)
-                      .sendCommand("time_settings 0 " + engineGameInfo.timeWhite + " 1");
-                if (engineGameInfo.timeBlack > 0)
+                      .sendCommand("time_settings 0 " + whiteTime + " 1");
+                if (blackTime > 0)
                   Lizzie.engineManager
                       .engineList
                       .get(engineGameInfo.blackEngineIndex)
-                      .sendCommand("time_settings 0 " + engineGameInfo.timeBlack + " 1");
+                      .sendCommand("time_settings 0 " + blackTime + " 1");
               }
               Lizzie.engineManager
                   .engineList

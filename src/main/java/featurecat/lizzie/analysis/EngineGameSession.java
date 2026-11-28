@@ -255,6 +255,9 @@ public class EngineGameSession implements Runnable {
           engine, isBlack ? Lizzie.config.advanceBlackTimeTxt : Lizzie.config.advanceWhiteTimeTxt);
     } else {
       int time = isBlack ? info.timeBlack : info.timeWhite;
+      // 未指定每步时间时沿用「单步分析时限」，避免继承引擎加载时残留的时间设置。
+      if (time <= 0 && Lizzie.config.limitTime)
+        time = (int) Math.max(1, Lizzie.config.maxAnalyzeTimeMillis / 1000);
       if (time > 0) sendCommand(engine, "time_settings 0 " + time + " 1");
     }
     int playouts = isBlack ? info.playoutsBlack : info.playoutsWhite;

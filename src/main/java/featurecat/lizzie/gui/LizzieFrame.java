@@ -3040,13 +3040,12 @@ public class LizzieFrame extends JFrame {
         Utils.showMsg(Lizzie.resourceBundle.getString("LizzieFrame.sendTimes.kataGoTimeMismatch"));
       }
     } else if (Lizzie.config.limitTime) {
-      // 用户勾选了“时间设置”（单步分析时限），按用户设置下发
-      engine.sendCommand("time_settings 0 " + (Lizzie.config.maxAnalyzeTimeMillis / 1000) + " 1");
-      // 如果引擎是 KataGo，用 kata-time_settings absolute 更准确
-      if (engine.isKatago) {
-        engine.sendCommand(
-            "kata-time_settings absolute " + (Lizzie.config.maxAnalyzeTimeMillis / 1000));
-      }
+      // 用户勾选了“时间设置”（单步分析时限），按用户设置下发。
+      // 必须是“每步 N 秒”的 byo-yomi：time_settings 0 N 1 = 主时 0 + 每步 N 秒 1 次。
+      // 千万不要用 kata-time_settings absolute N —— 那是“整局总共 N 秒”，
+      // 时间用光后引擎每手只搜几毫秒（十几 visits），看起来就是双方一直秒下。
+      int seconds = (int) Math.max(1, Lizzie.config.maxAnalyzeTimeMillis / 1000);
+      engine.sendCommand("time_settings 0 " + seconds + " 1");
     } else {
       // 关键修复：未启用任何时间设置时，不发 time_settings。
       // 让引擎按自己的 gtp.cfg（maxTime / maxVisits 等）走。
