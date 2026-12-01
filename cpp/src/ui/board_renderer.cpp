@@ -1,5 +1,6 @@
 #include "ui/board_renderer.h"
 
+#include <QContextMenuEvent>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
@@ -363,6 +364,19 @@ void BoardRenderer::leaveEvent(QEvent* event) {
   hover_.reset();
   update();
   QWidget::leaveEvent(event);
+}
+
+void BoardRenderer::contextMenuEvent(QContextMenuEvent* event) {
+  if (!board_) {
+    QWidget::contextMenuEvent(event);
+    return;
+  }
+  const auto coord = coordFromPoint(event->pos());
+  if (!coord) {
+    QWidget::contextMenuEvent(event);
+    return;
+  }
+  emit contextMenuRequested(coord->x(), coord->y());
 }
 
 void BoardRenderer::keyPressEvent(QKeyEvent* event) {

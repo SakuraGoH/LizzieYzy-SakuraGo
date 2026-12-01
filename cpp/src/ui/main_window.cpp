@@ -3,7 +3,9 @@
 #include <QAction>
 #include <QApplication>
 #include <cmath>
+#include <QClipboard>
 #include <QComboBox>
+#include <QCursor>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
@@ -38,6 +40,7 @@
 #include "ui/float_board.h"
 #include "ui/move_list.h"
 #include "ui/theme.h"
+#include "ui/theme_settings_dialog.h"
 #include "ui/variation_tree.h"
 #include "ui/winrate_graph.h"
 
@@ -69,6 +72,32 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   setWindowTitle(QStringLiteral("LizzieYzy C++"));
 
   connect(renderer_, &BoardRenderer::movePlayed, this, &MainWindow::onMovePlayed);
+  connect(renderer_, &BoardRenderer::contextMenuRequested, this, [this](int x, int y) {
+    QMenu menu(this);
+    QAction* play = nullptr;
+    if (board_.at(x, y) == Stone::Empty) play = menu.addAction(QStringLiteral("Play here"));
+    QAction* pass = menu.addAction(QStringLiteral("Pass"));
+    QAction* back = menu.addAction(QStringLiteral("Back"));
+    menu.addSeparator();
+    QAction* copy = menu.addAction(QStringLiteral("Copy SGF"));
+    QAction* chosen = menu.exec(QCursor::pos());
+    if (!chosen) return;
+    if (play && chosen == play) {
+      const Stone color = tree_.blacksTurn() ? Stone::Black : Stone::White;
+      tree_.play(x, y, color);
+      applyTreeToBoard();
+      if (engine_) engine_->play(color, coordinateFromPoint(x, y));
+      restartAnalysisIfNeeded();
+      updateStatus();
+    } else if (chosen == pass) {
+      onPass();
+    } else if (chosen == back) {
+      onUndo();
+    } else if (chosen == copy) {
+      QApplication::clipboard()->setText(sgfText());
+      statusWinrate_->setText(QStringLiteral("SGF copied to clipboard"));
+    }
+  });
 
   statusEngine_ = new QLabel(QStringLiteral("no engine"), this);
   statusWinrate_ = new QLabel(QString(), this);
@@ -266,6 +295,17 @@ void MainWindow::createMenus() {
       ->setShortcut(QKeySequence::Save);
   fileMenu->addSeparator();
   fileMenu->addAction(QStringLiteral("Theme..."), this, &MainWindow::onChooseTheme);
+  fileMenu->addAction(QStringLiteral("Theme settings..."), this, [this]() {
+    ThemeSettingsDialog dialog(this);
+    connect(&dialog, &ThemeSettingsDialog::changed, this, [this]() {
+      renderer_->update();
+      const QString uiFont = Theme::instance().uiFontName;
+      if (!uiFont.isEmpty() && uiFont != QStringLiteral("Lizzie Default")) {
+        qApp->setFont(QFont(uiFont, qApp->font().pointSize()));
+      }
+    });
+    dialog.exec();
+  });
   fileMenu->addSeparator();
   fileMenu->addAction(QStringLiteral("Quit"), qApp, &QApplication::quit)
       ->setShortcut(QKeySequence::Quit);
@@ -671,16 +711,10 @@ void MainWindow::onOpenSgf() {
   setWindowTitle(QStringLiteral("LizzieYzy C++ - %1").arg(QFileInfo(path).fileName()));
 }
 
-void MainWindow::onSaveSgf() {
-  const QString suggested = sgfPath_.isEmpty()
-                                ? QStringLiteral("game.sgf")
-                                : QFileInfo(sgfPath_).fileName();
-  const QString path = QFileDialog::getSaveFileName(
-      this, QStringLiteral("Save SGF"), suggested, QStringLiteral("SGF files (*.sgf)"));
-  if (path.isEmpty()) return;
+QString MainWindow::sgfText() const {
   SgfTree sgfOut;
   sgfOut.size = tree_.width();
-  sgfOut.komi = 7.5;
+  sgfOut.komi = config_.komi;
   std::function<SgfTreeNode(int)> convert = [&](int id) {
     const GameTree::Node& node = tree_.node(id);
     SgfTreeNode out;
@@ -693,7 +727,17 @@ void MainWindow::onSaveSgf() {
     return out;
   };
   for (const int child : tree_.children(0)) sgfOut.children.push_back(convert(child));
-  const std::string text = writeSgfTree(sgfOut);
+  return QString::fromStdString(writeSgfTree(sgfOut));
+}
+
+void MainWindow::onSaveSgf() {
+  const QString suggested = sgfPath_.isEmpty()
+                                ? QStringLiteral("game.sgf")
+                                : QFileInfo(sgfPath_).fileName();
+  const QString path = QFileDialog::getSaveFileName(
+      this, QStringLiteral("Save SGF"), suggested, QStringLiteral("SGF files (*.sgf)"));
+  if (path.isEmpty()) return;
+  const std::string text = sgfText().toStdString();
   QFile file(path);
   if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
     QMessageBox::warning(this, QStringLiteral("SGF"), QStringLiteral("Cannot write the file."));

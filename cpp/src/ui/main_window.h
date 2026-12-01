@@ -92,6 +92,8 @@ class MainWindow : public QMainWindow {
   /** Replay the current tree path into the engine. */
   void syncEnginePosition();
   void refreshTreeViews();
+  /** Current tree serialised as SGF text. */
+  QString sgfText() const;
 
   Board board_{19, 19};
   GameTree tree_{19, 19};
