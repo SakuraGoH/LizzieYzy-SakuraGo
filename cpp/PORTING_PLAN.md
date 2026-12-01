@@ -186,7 +186,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | WinrateGraph | ✅ |
 | GameInfoDialog | ✅ |
 | GtpConsolePane | ✅ 新增 GTP 控制台 |
-| ConfigDialog2 / FirstUseSettings / AnalysisSettings | ⏳ 引擎管理 + 主题设置 + 设置对话框（ponder/音效/自动保存/坐标/分析间隔）；⏳ 其余配置项 |
+| ConfigDialog2 / FirstUseSettings / AnalysisSettings | ⏳ 引擎管理 + 主题 + 设置对话框 + 首次启动向导；⏳ 其余配置项 |
 | AnalysisFrame / AnalysisTable / AnalysisPartGame | ⏳ 多文件批量分析对话框（逐盘统计手数/分析数/平均胜率）；❌ 多盘并排表格 |
 | AutoPlay | ✅ 引擎自战（可设间隔、两次 pass 自动结束）|
 | EnginePkConfig | ⏳ 引擎对战/PK 对话框 |
@@ -203,3 +203,5 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 棋盘截图：`File → Save board image...` 保存 PNG，`Copy board image` 复制到剪贴板（含棋子/标记/候选/估计）。
 - 摆子编辑：`Game → Set up position...` 在独立棋盘上摆黑/白/擦除/清空，确定后作为新对局根局面（`GameTree::setRootData`），引擎同步。
 - 死活题截图：`File → Capture tsumego...` 在棋盘上拖拽框选，松开后裁剪并保存到 `captureTsumeGo/tsumego_时间戳.png`。
+- 首次启动向导：无引擎时弹出 FirstUse 对话框（引擎 exe / 模型 / gtp.cfg / 主题），确定后写入 `config.txt` 并刷新引擎下拉。
+- 全量回归：8 个测试套件通过（theme 需传主题路径；fox 单独运行），打包目录 `lizzie.exe --smoke` 正常。

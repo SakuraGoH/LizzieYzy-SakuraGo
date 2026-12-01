@@ -51,6 +51,7 @@
 #include "ui/fox_dialog.h"
 #include "ui/analysis_batch_dialog.h"
 #include "ui/board_editor_dialog.h"
+#include "ui/first_use_dialog.h"
 #include "ui/gtp_console_dialog.h"
 #include "ui/settings_dialog.h"
 #include "ui/float_board.h"
@@ -166,6 +167,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   } else {
     engineCombo_->addItem(QStringLiteral("(no config.txt)"));
     engineCombo_->setEnabled(false);
+    if (!QCoreApplication::arguments().contains(QStringLiteral("--smoke"))) {
+      QTimer::singleShot(0, this, [this]() { showFirstUse(); });
+    }
   }
 
   auto* dock = new QDockWidget(QStringLiteral("Winrate"), this);  dock->setObjectName(QStringLiteral("winrateDock"));
@@ -855,6 +859,48 @@ void MainWindow::onShowScore() {
           .arg(score.whiteScore(), 0, 'f', 1)
           .arg(score.neutralPoints);
   QMessageBox::information(this, QStringLiteral("Score"), text);
+}
+
+void MainWindow::showFirstUse() {
+  const QString assets = Theme::instance().assetsDirectory();
+  QStringList themes;
+  if (!assets.isEmpty()) {
+    const QStringList entries =
+        QDir(assets).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
+    for (const QString& entry : entries) {
+      if (QFile::exists(QDir(assets).filePath(entry + QStringLiteral("/theme.txt")))) {
+        themes << entry;
+      }
+    }
+  }
+  FirstUseDialog dialog(themes, this);
+  if (dialog.exec() != QDialog::Accepted) return;
+  const FirstUseDialog::Result result = dialog.result();
+  if (!result.command.isEmpty()) {
+    EngineEntry entry;
+    entry.name = QStringLiteral("KataGo");
+    entry.command = result.command;
+    entry.width = 19;
+    entry.height = 19;
+    entry.komi = 7.5;
+    entry.isDefault = true;
+    config_.engines.append(entry);
+    config_.saveTo(AppConfig::defaultPath());
+    if (engineCombo_) {
+      engineCombo_->clear();
+      for (const EngineEntry& item : config_.engines) {
+        engineCombo_->addItem(item.name.isEmpty() ? item.command : item.name);
+      }
+      engineCombo_->setCurrentIndex(config_.defaultEngineIndex());
+      engineCombo_->setEnabled(true);
+    }
+    statusWinrate_->setText(QStringLiteral("engine configured"));
+  }
+  if (!result.theme.isEmpty() && !assets.isEmpty()) {
+    Theme::instance().load(QDir(assets).filePath(result.theme));
+    config_.theme = result.theme;
+    renderer_->update();
+  }
 }
 
 void MainWindow::onBatchAnalysis() {

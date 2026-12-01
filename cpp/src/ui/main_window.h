@@ -84,6 +84,7 @@ class MainWindow : public QMainWindow {
   void onShowScore();
   void onGameInfo();
   void onBatchAnalysis();
+  void showFirstUse();
   void saveAutoSgf();
   void playStoneSound(Stone color);
   void onToggleClock();
