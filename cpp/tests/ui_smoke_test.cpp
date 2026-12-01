@@ -1,0 +1,49 @@
+#include <QApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+
+#include <cstdio>
+#include <string>
+
+#include "core/board.h"
+#include "ui/main_window.h"
+
+namespace {
+int failures = 0;
+void check(bool ok, const std::string& what) {
+  std::printf("%s %s\n", ok ? "[ OK ]" : "[FAIL]", what.c_str());
+  if (!ok) ++failures;
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+  QApplication app(argc, argv);
+
+  lizzie::ui::MainWindow window;
+  window.playForTest(3, 3, lizzie::Stone::Black);
+  window.playForTest(15, 15, lizzie::Stone::White);
+  window.playForTest(15, 3, lizzie::Stone::Black);
+  window.playForTest(3, 15, lizzie::Stone::White);
+
+  check(window.board()->at(3, 3) == lizzie::Stone::Black, "first stone placed");
+  check(window.board()->at(15, 15) == lizzie::Stone::White, "second stone placed");
+  check(window.board()->moveNumber() == 4, "four moves recorded");
+
+  const QString report = QDir::current().filePath(QStringLiteral("ui_smoke_report.html"));
+  const bool exported = window.exportReportTo(report);
+  check(exported, "report exported");
+  check(QFileInfo(report).size() > 1000, "report is not empty");
+
+  QFile file(report);
+  if (file.open(QIODevice::ReadOnly)) {
+    const QByteArray content = file.readAll();
+    check(content.contains("B D16") || content.contains("B Q16"), "report contains moves");
+    check(content.contains("base64"), "board image embedded");
+  } else {
+    check(false, "report readable");
+  }
+
+  std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
+  return failures == 0 ? 0 : 1;
+}

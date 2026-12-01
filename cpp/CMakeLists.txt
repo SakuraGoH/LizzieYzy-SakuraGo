@@ -86,6 +86,9 @@ if(LIZZIE_WITH_QT)
   add_executable(lizzie_qt src/app/main.cpp)
   target_link_libraries(lizzie_qt PRIVATE lizzie_ui lizzie_engine)
 
+  add_executable(ui_smoke_test tests/ui_smoke_test.cpp)
+  target_link_libraries(ui_smoke_test PRIVATE lizzie_ui)
+
   add_executable(coordinate_test tests/coordinate_test.cpp)
   target_link_libraries(coordinate_test PRIVATE lizzie_core Qt6::Core)
 
