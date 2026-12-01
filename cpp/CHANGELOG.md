@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.4 — engine robustness
+
+- Batch analysis waits briefly after syncing a position and extends twice when no
+  analysis line arrived, so short per-move settings keep their winrates (verified
+  with KataGo at 400 ms/move).
+- Removed the 50 ms blocking wait after every GTP command; writes are buffered
+  asynchronously and the UI stays responsive during position syncs.
+- Tests: engine crash detection, auto play and playing against the engine are now
+  covered by ui_engine_test (12 assertions).
+
 ## 0.4.3 — record browsing and navigation
 
 - Record browser (File -> Browse records...) with SGF/GIB metadata preview.
