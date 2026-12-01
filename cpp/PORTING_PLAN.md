@@ -120,7 +120,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | 1 规则核心 | ✅ | 棋盘/提子/劫/自杀/pass/undo/Zobrist/SGF、规则集、数子、博弈树 GameTree（分支/主线/提拔/跳转） |
 | 2 引擎层 | 🚧 | `GtpEngine` FIFO 队列、`Leelaz` 封装、`AnalysisInfo` 解析、`EngineMatch` 双引擎整局对战、野狐 AI 协议服务端（FARULE/FASTATUS/FAMOVE/FASKIP/FARESULT/AFPLAY/AFSKIP/AFGIVEUP）已通；与真实野狐客户端联调待做 |
 | 3 渲染 | 🚧 | 木纹/棋子/网格/星位/坐标/最后一手/落子交互 + 候选点圆圈 + 胜率图 + `theme.txt`（字体/纯色/阴影）|
-| 4 主界面 | 🚧 | 主窗口 + 菜单 + 图标工具栏 + 引擎下拉/新局/对战/野狐对话框 + 棋谱列表 + SGF 打开保存 + 主题切换 + 实时分析 |
+| 4 主界面 | 🚧 | 主窗口（落子/悔棋/跳转全部走 GameTree）+ 变化树面板 + 棋谱列表 + SGF + 主题切换 + 引擎/对战/野狐对话框 |
 | 5 对话框 | ⬜ | 未开始 |
 | 6 外部工具 | ⬜ | 未开始 |
 | 7 打包 | 🚧 | `scripts/package.ps1`：构建 + windeployqt + 捆绑 assets/config，产出可双击运行的 `dist\LizzieYzyCpp\lizzie.exe`（已实测启动） |
@@ -142,3 +142,5 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 打包实测：`dist\LizzieYzyCpp\lizzie.exe --smoke` 独立启动（Qt DLL 齐全），自动找到 `assets/newtheme`，读取捆绑的 `config.txt`（引擎下拉显示 Knife test）。
 - 工具栏图标化（newFile/pass/backmain/run/analyze/toplay/settings 等现有 PNG），File → Theme... 扫描 assets 下带 theme.txt 的主题并即时切换（含界面字体）。
 - `game_tree_test`：19 项断言通过（创建节点、重复着法复用、分支、主线、promote 切换主线、提子计数、自杀拒绝、pass 节点、路径查询）。
+- 主窗口已切换到 GameTree：落子/pass/悔棋/棋谱跳转/变化树点击都通过树节点，`applyTreeToBoard()` 从根到当前节点重建棋盘，`syncEnginePosition()` 同步引擎。
+- 变化树面板（QTreeWidget 版）显示 root→主线/分支，点击节点切换。

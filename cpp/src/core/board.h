@@ -78,6 +78,8 @@ class Board {
   bool redo() { return history_.redo(); }
   /** Jump to the position after `moveNumber` moves (0 = empty board). */
   bool moveTo(int moveNumber);
+  /** Re-create the board in place with a new size (keeps the object address). */
+  void resetSize(int width, int height);
   void clear();
 
   std::string toAscii() const;  // debugging aid

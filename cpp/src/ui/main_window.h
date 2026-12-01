@@ -6,6 +6,7 @@
 
 #include "app/app_config.h"
 #include "core/board.h"
+#include "core/game_tree.h"
 #include "engine/analysis.h"
 
 class QComboBox;
@@ -24,6 +25,7 @@ class BoardRenderer;
 class WinrateGraph;
 class FoxDialog;
 class MoveListWidget;
+class VariationTreeWidget;
 
 /** Main window: board + menus + toolbar + live engine analysis. */
 class MainWindow : public QMainWindow {
@@ -40,6 +42,8 @@ class MainWindow : public QMainWindow {
   void setFakeAnalysisForTest();
   /** Used by the smoke test: rebuild the move list after placing stones. */
   void refreshMoveListForTest();
+  /** Used by the smoke test: play through the game tree. */
+  void playForTest(int x, int y, Stone color);
 
  private slots:
   void onNewGame();
@@ -53,6 +57,7 @@ class MainWindow : public QMainWindow {
   void onFoxDialog();
   void onFoxAiTurn(Stone color);
   void onMoveSelected(int moveNumber);
+  void onNodeSelected(int nodeId);
   void onOpenSgf();
   void onSaveSgf();
   void onChooseTheme();
@@ -72,8 +77,14 @@ class MainWindow : public QMainWindow {
   void restartAnalysisIfNeeded();
   void updateStatus();
   QString coordinateFromPoint(int x, int y) const;
+  /** Rebuild the view board from the tree path down to the current node. */
+  void applyTreeToBoard();
+  /** Replay the current tree path into the engine. */
+  void syncEnginePosition();
+  void refreshTreeViews();
 
   Board board_{19, 19};
+  GameTree tree_{19, 19};
   BoardRenderer* renderer_ = nullptr;
   std::unique_ptr<Leelaz> engine_;
   std::unique_ptr<EngineMatch> match_;
@@ -81,6 +92,7 @@ class MainWindow : public QMainWindow {
   Stone foxTurn_ = Stone::Empty;
   FoxDialog* foxDialog_ = nullptr;
   MoveListWidget* moveList_ = nullptr;
+  VariationTreeWidget* variation_ = nullptr;
   QString sgfPath_;
   QLabel* statusEngine_ = nullptr;
   QLabel* statusWinrate_ = nullptr;

@@ -33,6 +33,7 @@
 #include "ui/fox_dialog.h"
 #include "ui/move_list.h"
 #include "ui/theme.h"
+#include "ui/variation_tree.h"
 #include "ui/winrate_graph.h"
 
 namespace lizzie::ui {
@@ -81,8 +82,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     }
     engineCombo_->setCurrentIndex(config_.defaultEngineIndex());
     if (config_.boardWidth >= 2 && config_.boardHeight >= 2) {
-      board_ = Board(config_.boardWidth, config_.boardHeight);
-      renderer_->setBoard(&board_);
+      tree_.setSize(config_.boardWidth, config_.boardHeight);
+      applyTreeToBoard();
     }
     statusEngine_->setText(QStringLiteral("config: %1 engines").arg(config_.engines.size()));
   } else {
@@ -104,17 +105,24 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   addDockWidget(Qt::LeftDockWidgetArea, moveDock);
   connect(moveList_, &MoveListWidget::moveSelected, this, &MainWindow::onMoveSelected);
 
+  auto* treeDock = new QDockWidget(QStringLiteral("Variations"), this);
+  treeDock->setObjectName(QStringLiteral("variationDock"));
+  variation_ = new VariationTreeWidget(treeDock);
+  variation_->setTree(&tree_);
+  treeDock->setWidget(variation_);
+  addDockWidget(Qt::LeftDockWidgetArea, treeDock);
+  connect(variation_, &VariationTreeWidget::nodeSelected, this, &MainWindow::onNodeSelected);
+
   fox_ = new FoxBridge(this);
   connect(fox_, &FoxBridge::foxMove, this, [this](int x, int y, Stone color) {
-    board_.place(x, y, color);
-    renderer_->update();
+    tree_.play(x, y, color);
+    applyTreeToBoard();
     updateStatus();
   });
   connect(fox_, &FoxBridge::ruleChanged, this, [this](int size, double komi, const QStringList&) {
     if (size >= 2) {
-      board_ = Board(size, size);
-      renderer_->setBoard(&board_);
-      renderer_->update();
+      tree_.setSize(size, size);
+      applyTreeToBoard();
       if (engine_ && engine_->isLoaded()) {
         engine_->setBoardSize(size, size);
         engine_->setKomi(komi);
@@ -138,6 +146,54 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 }
 
 MainWindow::~MainWindow() = default;
+
+void MainWindow::applyTreeToBoard() {
+  board_.resetSize(tree_.width(), tree_.height());
+  const std::vector<int> path = tree_.pathTo(tree_.currentId());
+  for (std::size_t i = 1; i < path.size(); ++i) {
+    const GameTree::Node& node = tree_.node(path[i]);
+    if (node.pass) {
+      board_.pass(node.color);
+    } else {
+      board_.place(node.x, node.y, node.color);
+    }
+  }
+  renderer_->setBoard(&board_);
+  renderer_->update();
+  if (moveList_) {
+    moveList_->setBoard(&board_);
+    moveList_->refresh();
+  }
+  if (variation_) variation_->refresh();
+}
+
+void MainWindow::syncEnginePosition() {
+  if (!engine_ || !engine_->isLoaded()) return;
+  engine_->clearBoard();
+  engine_->setBoardSize(tree_.width(), tree_.height());
+  const std::vector<int> path = tree_.pathTo(tree_.currentId());
+  for (std::size_t i = 1; i < path.size(); ++i) {
+    const GameTree::Node& node = tree_.node(path[i]);
+    if (node.pass) {
+      engine_->playPass(node.color);
+    } else {
+      engine_->play(node.color, coordinateFromPoint(node.x, node.y));
+    }
+  }
+}
+
+void MainWindow::refreshTreeViews() {
+  if (moveList_) moveList_->refresh();
+  if (variation_) variation_->refresh();
+}
+
+void MainWindow::onNodeSelected(int nodeId) {
+  if (!tree_.goTo(nodeId)) return;
+  applyTreeToBoard();
+  syncEnginePosition();
+  restartAnalysisIfNeeded();
+  updateStatus();
+}
 
 QString MainWindow::coordinateFromPoint(int x, int y) const {
   // A..H, J..T (I is skipped by Go convention).
@@ -216,13 +272,13 @@ void MainWindow::createToolBar() {
 }
 
 void MainWindow::onNewGame() {
-  board_.clear();
+  tree_.reset();
+  applyTreeToBoard();
   if (graph_) graph_->clear();
   renderer_->clearAnalysis();
-  renderer_->update();
   if (engine_) {
     engine_->clearBoard();
-    engine_->setBoardSize(board_.width(), board_.height());
+    engine_->setBoardSize(tree_.width(), tree_.height());
     engine_->setKomi(7.5);
     engine_->applyRules(RuleSet::chinese());
   }
@@ -231,36 +287,28 @@ void MainWindow::onNewGame() {
 }
 
 void MainWindow::onPass() {
-  const Stone color = board_.blacksTurn() ? Stone::Black : Stone::White;
-  board_.pass(color);
+  const Stone color = tree_.blacksTurn() ? Stone::Black : Stone::White;
+  tree_.pass(color);
+  applyTreeToBoard();
   if (engine_) engine_->playPass(color);
-  renderer_->update();
   restartAnalysisIfNeeded();
   updateStatus();
 }
 
 void MainWindow::onUndo() {
-  if (board_.undo()) {
-    if (engine_) {
-      engine_->clearBoard();
-      engine_->setBoardSize(board_.width(), board_.height());
-      engine_->setKomi(7.5);
-      for (int i = 1; i <= board_.history().head(); ++i) {
-        const BoardData& d = board_.history().nodeAt(i);
-        if (d.hasLastMove()) engine_->play(d.lastColor, coordinateFromPoint(d.lastX, d.lastY));
-      }
-    }
-    renderer_->update();
+  if (tree_.back()) {
+    applyTreeToBoard();
+    syncEnginePosition();
     restartAnalysisIfNeeded();
     updateStatus();
   }
 }
 
 void MainWindow::onClearBoard() {
-  board_.clear();
+  tree_.reset();
+  applyTreeToBoard();
   if (graph_) graph_->clear();
   renderer_->clearAnalysis();
-  renderer_->update();
   if (engine_) engine_->clearBoard();
   restartAnalysisIfNeeded();
   updateStatus();
@@ -313,8 +361,8 @@ void MainWindow::onEngineMatch() {
 
   const int width = dialog.boardWidth();
   const int height = dialog.boardHeight();
-  board_ = Board(width, height);
-  renderer_->setBoard(&board_);
+  tree_.setSize(width, height);
+  applyTreeToBoard();
   renderer_->clearAnalysis();
   if (graph_) graph_->clear();
 
@@ -371,8 +419,11 @@ void MainWindow::onFoxAiTurn(Stone color) {
 }
 
 void MainWindow::onMoveSelected(int moveNumber) {
-  if (!board_.moveTo(moveNumber)) return;
-  renderer_->update();
+  const std::vector<int> path = tree_.pathTo(tree_.currentId());
+  if (moveNumber < 0 || moveNumber >= static_cast<int>(path.size())) return;
+  if (!tree_.goTo(path[static_cast<std::size_t>(moveNumber)])) return;
+  applyTreeToBoard();
+  syncEnginePosition();
   if (moveList_) moveList_->selectMove(moveNumber);
   restartAnalysisIfNeeded();
   updateStatus();
@@ -432,20 +483,18 @@ void MainWindow::onOpenSgf() {
     engine_->stop();
     engine_.reset();
   }
-  board_ = Board(game.size, game.size);
-  renderer_->setBoard(&board_);
-  renderer_->clearAnalysis();
-  if (graph_) graph_->clear();
+  tree_.setSize(game.size, game.size);
   for (const SgfMove& move : game.moves) {
     if (move.pass) {
-      board_.pass(move.color);
+      tree_.pass(move.color);
     } else {
-      board_.place(move.x, move.y, move.color);
+      tree_.play(move.x, move.y, move.color);
     }
   }
   sgfPath_ = path;
-  renderer_->update();
-  if (moveList_) moveList_->refresh();
+  applyTreeToBoard();
+  renderer_->clearAnalysis();
+  if (graph_) graph_->clear();
   statusWinrate_->setText(QStringLiteral("loaded %1 moves").arg(board_.moveNumber()));
   setWindowTitle(QStringLiteral("LizzieYzy C++ - %1").arg(QFileInfo(path).fileName()));
 }
@@ -473,11 +522,11 @@ void MainWindow::onSaveSgf() {
 
 void MainWindow::onMatchMove(int number, Stone color, const QString& move) {
   if (move.compare(QStringLiteral("pass"), Qt::CaseInsensitive) == 0) {
-    board_.pass(color);
-  } else if (const auto coord = gtpToCoord(move, board_.width(), board_.height())) {
-    board_.place(coord->x(), coord->y(), color);
+    tree_.pass(color);
+  } else if (const auto coord = gtpToCoord(move, tree_.width(), tree_.height())) {
+    tree_.play(coord->x(), coord->y(), color);
   }
-  renderer_->update();
+  applyTreeToBoard();
   updateStatus();
   statusWinrate_->setText(QStringLiteral("move %1  %2 %3")
                               .arg(number)
@@ -499,11 +548,11 @@ bool MainWindow::startEngine(const QString& command, int width, int height, doub
   connect(engine_.get(), &Leelaz::ready, this, [this, width, height, komi]() {
     statusEngine_->setText(
         QStringLiteral("%1 %2").arg(engine_->engineName(), engine_->engineVersion()));
-    if (width >= 2 && height >= 2 && (width != board_.width() || height != board_.height())) {
-      board_ = Board(width, height);
-      renderer_->setBoard(&board_);
+    if (width >= 2 && height >= 2 && (width != tree_.width() || height != tree_.height())) {
+      tree_.setSize(width, height);
+      applyTreeToBoard();
     }
-    engine_->setBoardSize(board_.width(), board_.height());
+    engine_->setBoardSize(tree_.width(), tree_.height());
     engine_->setKomi(komi);
     engine_->applyRules(RuleSet::chinese());
     restartAnalysisIfNeeded();
@@ -578,8 +627,8 @@ void MainWindow::onNewGameDialog() {
   const int height = preset == 0 ? customHeight->value() : preset;
   const double komi = komiBox->value();
 
-  board_ = Board(width, height);
-  renderer_->setBoard(&board_);
+  tree_.setSize(width, height);
+  applyTreeToBoard();
   renderer_->clearAnalysis();
   if (graph_) graph_->clear();
   if (engine_) {
@@ -617,6 +666,8 @@ void MainWindow::onEngineMove() {
 }
 
 void MainWindow::onMovePlayed(int x, int y, Stone color) {
+  tree_.play(x, y, color);
+  applyTreeToBoard();
   if (engine_) engine_->play(color, coordinateFromPoint(x, y));
   restartAnalysisIfNeeded();
   updateStatus();
@@ -645,14 +696,14 @@ void MainWindow::onGenmove(const QString& move) {
     return;
   }
   const auto coord = gtpToCoord(move, board_.width(), board_.height());
-  const Stone color = board_.blacksTurn() ? Stone::Black : Stone::White;
+  const Stone color = tree_.blacksTurn() ? Stone::Black : Stone::White;
   if (coord) {
-    board_.place(coord->x(), coord->y(), color);
-    renderer_->update();
+    tree_.play(coord->x(), coord->y(), color);
+    applyTreeToBoard();
     restartAnalysisIfNeeded();
   } else if (move.compare(QStringLiteral("pass"), Qt::CaseInsensitive) == 0) {
-    board_.pass(color);
-    renderer_->update();
+    tree_.pass(color);
+    applyTreeToBoard();
   } else if (move.compare(QStringLiteral("resign"), Qt::CaseInsensitive) == 0) {
     statusWinrate_->setText(QStringLiteral("engine resigned"));
   }
@@ -671,6 +722,11 @@ void MainWindow::updateStatus() {
 
 void MainWindow::refreshMoveListForTest() {
   if (moveList_) moveList_->refresh();
+}
+
+void MainWindow::playForTest(int x, int y, Stone color) {
+  tree_.play(x, y, color);
+  applyTreeToBoard();
 }
 
 void MainWindow::setFakeAnalysisForTest() {

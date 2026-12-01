@@ -64,6 +64,12 @@ bool Board::moveTo(int moveNumber) {
   return true;
 }
 
+void Board::resetSize(int width, int height) {
+  width_ = std::max(2, width);
+  height_ = std::max(2, height);
+  history_ = BoardHistory(this);
+}
+
 void Board::clear() { history_.reset(); }
 
 std::vector<int> Board::collectChain(int x, int y, const std::vector<Stone>& stones) const {

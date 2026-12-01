@@ -64,10 +64,10 @@ int main(int argc, char** argv) {
   window.show();
 
   if (smoke) {
-    window.board()->place(3, 3, lizzie::Stone::Black);
-    window.board()->place(15, 15, lizzie::Stone::White);
-    window.board()->place(15, 3, lizzie::Stone::Black);
-    window.board()->place(3, 15, lizzie::Stone::White);
+    window.playForTest(3, 3, lizzie::Stone::Black);
+    window.playForTest(15, 15, lizzie::Stone::White);
+    window.playForTest(15, 3, lizzie::Stone::Black);
+    window.playForTest(3, 15, lizzie::Stone::White);
     window.boardRenderer()->update();
     window.refreshMoveListForTest();
     window.setFakeAnalysisForTest();

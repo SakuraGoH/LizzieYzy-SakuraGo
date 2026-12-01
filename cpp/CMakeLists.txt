@@ -43,6 +43,7 @@ if(LIZZIE_WITH_QT)
     src/ui/engine_match_dialog.cpp
     src/ui/fox_dialog.cpp
     src/ui/move_list.cpp
+    src/ui/variation_tree.cpp
     src/app/app_config.cpp
   )
   target_link_libraries(lizzie_ui PUBLIC lizzie_core lizzie_engine Qt6::Widgets)
