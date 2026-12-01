@@ -283,3 +283,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 真机验证（界面 + 真实引擎）：新增 `ui_real_engine_demo`，KataGo 下依次验证「引擎就绪 → 分析产生 5 个候选 → 开启对弈模式后玩家落子、引擎自动应手（B17）」。同时修正 `playForTest` 绕过 `onMovePlayed` 导致对弈模式/引擎同步未被触发的测试辅助路径。
 - 修复：棋盘编辑器摆出的局面（根节点有子且黑先）此前不会同步给引擎，导致引擎看到空盘；现在按黑白分组用 `play` 重放根节点棋子。`engine_options` 用真实 KataGo 验证（`play B D4`、`play W Q16` 后 genmove 正常返回 S12）。
 - 引擎同步补漏：野狐落子（foxMove）后现在会 `syncEnginePosition()` 并重启分析；棋盘尺寸/贴目变化时清空引擎局面；「提升为主线」两个入口也补上引擎同步与分析重启。
+- 野狐 UI 链路测试：`ui_fox_test` 用假客户端连主窗口的 Fox 服务，验证 FARULE 生效、FAMOVE 落到棋盘 (3,3) 并轮到白方（7 项）；套件总数 16。

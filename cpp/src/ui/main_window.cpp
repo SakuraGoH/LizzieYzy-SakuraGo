@@ -2306,6 +2306,10 @@ bool MainWindow::engineLoadedForTest() const { return engine_ && engine_->isLoad
 
 void MainWindow::engineMoveForTest() { onEngineMove(); }
 
+bool MainWindow::startFoxForTest() { return fox_ && fox_->listen(0); }
+
+quint16 MainWindow::foxPortForTest() const { return fox_ ? fox_->port() : 0; }
+
 void MainWindow::stopAnalysisForTest() {
   if (engine_) engine_->stopAnalyze();
 }

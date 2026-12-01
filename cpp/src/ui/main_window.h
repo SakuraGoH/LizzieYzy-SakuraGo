@@ -80,6 +80,8 @@ class MainWindow : public QMainWindow {
   void beginAnalysisForTest();
   void setPlayAgainstEngineForTest(bool enabled);
   void stopAnalysisForTest();
+  bool startFoxForTest();
+  quint16 foxPortForTest() const;
   int candidateRowCountForTest() const;
   void forwardForTest();
   QString currentSgfForTest() const;

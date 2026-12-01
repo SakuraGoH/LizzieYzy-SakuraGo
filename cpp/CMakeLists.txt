@@ -108,6 +108,9 @@ if(LIZZIE_WITH_QT)
   add_executable(tsumego_progress_test tests/tsumego_progress_test.cpp)
   target_link_libraries(tsumego_progress_test PRIVATE lizzie_ui)
 
+  add_executable(ui_fox_test tests/ui_fox_test.cpp)
+  target_link_libraries(ui_fox_test PRIVATE lizzie_ui)
+
   add_executable(ui_engine_test tests/ui_engine_test.cpp)
   target_link_libraries(ui_engine_test PRIVATE lizzie_ui Qt6::Widgets)
   add_dependencies(ui_engine_test fake_gtp_engine)
