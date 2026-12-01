@@ -265,3 +265,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 博弈树测试扩充：新增注释/胜率/标记存取、forward/nextSibling 导航、removeSubtree 计数与分支删除断言。
 - 终局/自动保存测试：`ui_smoke_test` 增加「两手 pass → 结果串」「自动保存文件生成且含 RE[]」断言（16 项）；同时修正自定义自动保存目录不存在时未 mkpath 的问题。
 - 撤销/前进测试：`ui_smoke_test` 增加 undo 后手数减 1、forward 后恢复的断言（共 18 项）。
+- 分支切换测试：撤销后另下第四手形成变化，断言手数、变化落子存在、原分支着法消失（`ui_smoke_test` 21 项）。

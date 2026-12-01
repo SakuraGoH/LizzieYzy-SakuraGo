@@ -36,6 +36,12 @@ int main(int argc, char** argv) {
   window.forwardForTest();
   check(window.board()->moveNumber() == 4, "forward restores the move");
 
+  window.undoForTest();
+  window.playForTest(9, 9, lizzie::Stone::White);
+  check(window.board()->moveNumber() == 4, "variation adds a fourth move");
+  check(window.board()->at(9, 9) == lizzie::Stone::White, "variation stone on the board");
+  check(window.board()->at(3, 15) == lizzie::Stone::Empty, "old continuation replaced");
+
   QTemporaryDir autosaveDir;
   window.setAutoSaveForTest(true, autosaveDir.path());
   window.passForTest();
