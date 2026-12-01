@@ -7,10 +7,13 @@
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
 #include <QDockWidget>
+#include <QDir>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QFont>
 #include <QFormLayout>
+#include <QIcon>
 #include <QInputDialog>
 #include <QLabel>
 #include <QMenuBar>
@@ -29,6 +32,7 @@
 #include "ui/engine_match_dialog.h"
 #include "ui/fox_dialog.h"
 #include "ui/move_list.h"
+#include "ui/theme.h"
 #include "ui/winrate_graph.h"
 
 namespace lizzie::ui {
@@ -143,7 +147,10 @@ QString MainWindow::coordinateFromPoint(int x, int y) const {
 }
 
 void MainWindow::createActions() {
-  analyzeAction_ = new QAction(QStringLiteral("Analyze"), this);
+  const QString assets = Theme::instance().assetsDirectory();
+  const QIcon analyzeIcon =
+      assets.isEmpty() ? QIcon() : QIcon(QDir(assets).filePath(QStringLiteral("analyze.png")));
+  analyzeAction_ = new QAction(analyzeIcon, QStringLiteral("Analyze"), this);
   analyzeAction_->setCheckable(true);
   connect(analyzeAction_, &QAction::triggered, this, &MainWindow::onToggleAnalyze);
 }
@@ -155,6 +162,8 @@ void MainWindow::createMenus() {
   fileMenu->addSeparator();
   fileMenu->addAction(QStringLiteral("Open SGF..."), this, &MainWindow::onOpenSgf);
   fileMenu->addAction(QStringLiteral("Save SGF..."), this, &MainWindow::onSaveSgf);
+  fileMenu->addSeparator();
+  fileMenu->addAction(QStringLiteral("Theme..."), this, &MainWindow::onChooseTheme);
   fileMenu->addSeparator();
   fileMenu->addAction(QStringLiteral("Quit"), qApp, &QApplication::quit);
 
@@ -183,16 +192,27 @@ void MainWindow::createMenus() {
 void MainWindow::createToolBar() {
   QToolBar* toolbar = addToolBar(QStringLiteral("Main"));
   toolbar->setMovable(false);
-  toolbar->addAction(QStringLiteral("New"), this, &MainWindow::onNewGameDialog);
-  toolbar->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass);
-  toolbar->addAction(QStringLiteral("Undo"), this, &MainWindow::onUndo);
+  const QString assets = Theme::instance().assetsDirectory();
+  const auto icon = [&assets](const QString& name) {
+    return assets.isEmpty() ? QIcon() : QIcon(QDir(assets).filePath(name));
+  };
+  toolbar->addAction(icon(QStringLiteral("newFile.png")), QStringLiteral("New"), this,
+                     &MainWindow::onNewGameDialog);
+  toolbar->addAction(icon(QStringLiteral("pass.png")), QStringLiteral("Pass"), this,
+                     &MainWindow::onPass);
+  toolbar->addAction(icon(QStringLiteral("backmain.png")), QStringLiteral("Undo"), this,
+                     &MainWindow::onUndo);
   toolbar->addSeparator();
   engineCombo_ = new QComboBox(toolbar);
   engineCombo_->setMinimumWidth(160);
   toolbar->addWidget(engineCombo_);
-  toolbar->addAction(QStringLiteral("Start"), this, &MainWindow::onStartSelectedEngine);
+  toolbar->addAction(icon(QStringLiteral("run.png")), QStringLiteral("Start"), this,
+                     &MainWindow::onStartSelectedEngine);
   toolbar->addAction(analyzeAction_);
-  toolbar->addAction(QStringLiteral("Engine move"), this, &MainWindow::onEngineMove);
+  toolbar->addAction(icon(QStringLiteral("toplay.png")), QStringLiteral("Engine move"), this,
+                     &MainWindow::onEngineMove);
+  toolbar->addAction(icon(QStringLiteral("settings.png")), QStringLiteral("Theme"), this,
+                     &MainWindow::onChooseTheme);
 }
 
 void MainWindow::onNewGame() {
@@ -356,6 +376,42 @@ void MainWindow::onMoveSelected(int moveNumber) {
   if (moveList_) moveList_->selectMove(moveNumber);
   restartAnalysisIfNeeded();
   updateStatus();
+}
+
+void MainWindow::onChooseTheme() {
+  const QString assets = Theme::instance().assetsDirectory();
+  if (assets.isEmpty()) {
+    QMessageBox::information(this, QStringLiteral("Theme"),
+                             QStringLiteral("No theme directory configured."));
+    return;
+  }
+  QStringList themes;
+  const QStringList entries =
+      QDir(assets).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
+  for (const QString& entry : entries) {
+    if (QFile::exists(QDir(assets).filePath(entry + QStringLiteral("/theme.txt")))) {
+      themes << entry;
+    }
+  }
+  if (themes.isEmpty()) {
+    QMessageBox::information(this, QStringLiteral("Theme"),
+                             QStringLiteral("No themes found next to the executable."));
+    return;
+  }
+  const QString current = QFileInfo(Theme::instance().directory).fileName();
+  bool ok = false;
+  const QString choice = QInputDialog::getItem(this, QStringLiteral("Theme"),
+                                               QStringLiteral("Theme:"), themes,
+                                               themes.indexOf(current), false, &ok);
+  if (!ok || choice.isEmpty() || choice == current) return;
+
+  Theme::instance().load(QDir(assets).filePath(choice));
+  const QString uiFont = Theme::instance().uiFontName;
+  if (!uiFont.isEmpty() && uiFont != QStringLiteral("Lizzie Default")) {
+    qApp->setFont(QFont(uiFont, qApp->font().pointSize()));
+  }
+  renderer_->update();
+  statusWinrate_->setText(QStringLiteral("theme: %1").arg(choice));
 }
 
 void MainWindow::onOpenSgf() {

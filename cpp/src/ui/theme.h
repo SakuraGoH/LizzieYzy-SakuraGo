@@ -28,6 +28,12 @@ struct Theme {
   QString uiFontName;
   QString winrateFontName;
 
+  /** Directory this theme was loaded from. */
+  QString directory;
+
+  /** Parent directory holding all themes and the shared UI icons. */
+  QString assetsDirectory() const;
+
   /** Load a theme directory: theme.txt (JSON) plus board/stone/background images. */
   bool load(const QString& directory);
 

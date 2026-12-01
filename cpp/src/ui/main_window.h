@@ -55,6 +55,7 @@ class MainWindow : public QMainWindow {
   void onMoveSelected(int moveNumber);
   void onOpenSgf();
   void onSaveSgf();
+  void onChooseTheme();
   void onMatchMove(int number, Stone color, const QString& move);
   void onMatchFinished(const QString& result);
   void onToggleAnalyze();

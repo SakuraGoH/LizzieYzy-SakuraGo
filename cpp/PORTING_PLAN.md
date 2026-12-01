@@ -120,7 +120,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | 1 规则核心 | ✅ | 棋盘/提子/劫/自杀/pass/undo/Zobrist/SGF、规则集（中国/日本/韩国/AGA）、数子与形势判断、终局结果字符串 |
 | 2 引擎层 | 🚧 | `GtpEngine` FIFO 队列、`Leelaz` 封装、`AnalysisInfo` 解析、`EngineMatch` 双引擎整局对战、野狐 AI 协议服务端（FARULE/FASTATUS/FAMOVE/FASKIP/FARESULT/AFPLAY/AFSKIP/AFGIVEUP）已通；与真实野狐客户端联调待做 |
 | 3 渲染 | 🚧 | 木纹/棋子/网格/星位/坐标/最后一手/落子交互 + 候选点圆圈 + 胜率图 + `theme.txt`（字体/纯色/阴影）|
-| 4 主界面 | 🚧 | 主窗口 + 菜单 + 工具栏 + 引擎下拉/新局/对战/野狐对话框 + 棋谱列表 + SGF 打开保存 + 实时分析 |
+| 4 主界面 | 🚧 | 主窗口 + 菜单 + 图标工具栏 + 引擎下拉/新局/对战/野狐对话框 + 棋谱列表 + SGF 打开保存 + 主题切换 + 实时分析 |
 | 5 对话框 | ⬜ | 未开始 |
 | 6 外部工具 | ⬜ | 未开始 |
 | 7 打包 | 🚧 | `scripts/package.ps1`：构建 + windeployqt + 捆绑 assets/config，产出可双击运行的 `dist\LizzieYzyCpp\lizzie.exe`（已实测启动） |
@@ -140,3 +140,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 棋谱列表（手数/颜色/坐标，点击跳转到该手）与 SGF 打开/保存已接入主窗口；`Board::moveTo` 支持跳转，`redo` 支持前进。
 - `theme_test`：14 项断言通过（真实 `newtheme/theme.txt` 的字体/阴影/纯色开关 + 合成主题的自定义文件名与标志）。
 - 打包实测：`dist\LizzieYzyCpp\lizzie.exe --smoke` 独立启动（Qt DLL 齐全），自动找到 `assets/newtheme`，读取捆绑的 `config.txt`（引擎下拉显示 Knife test）。
+- 工具栏图标化（newFile/pass/backmain/run/analyze/toplay/settings 等现有 PNG），File → Theme... 扫描 assets 下带 theme.txt 的主题并即时切换（含界面字体）。

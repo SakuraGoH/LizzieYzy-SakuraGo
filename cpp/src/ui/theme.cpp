@@ -12,8 +12,14 @@ Theme& Theme::instance() {
   return theme;
 }
 
+QString Theme::assetsDirectory() const {
+  if (directory.isEmpty()) return QString();
+  return QDir(directory).absoluteFilePath(QStringLiteral(".."));
+}
+
 bool Theme::load(const QString& directory) {
   const QDir dir(directory);
+  this->directory = dir.absolutePath();
 
   QString boardName = QStringLiteral("board.png");
   QString blackName = QStringLiteral("black.png");
