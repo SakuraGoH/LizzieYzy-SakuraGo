@@ -120,7 +120,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | 1 规则核心 | ✅ | 棋盘/提子/劫/自杀/pass/undo/Zobrist、规则集、数子、博弈树（分支/主线/提拔/删除/解说）、SGF 完整树读写 |
 | 2 引擎层 | 🚧 | GTP FIFO 队列、`Leelaz`、分析解析、双引擎对战、引擎 PK 批量对局、野狐 AI 协议服务端已通 |
 | 3 渲染 | 🚧 | 木纹/棋子/网格/星位/坐标/最后一手/落子交互 + 候选点圆圈 + 胜率图 + `theme.txt` + 主题设置对话框 + 棋盘右键菜单 |
-| 4 主界面 | 🚧 | 主窗口（全部走 GameTree）+ 变化树 + 棋谱列表 + SGF + 主题 + 浮动棋盘 + 目差/胜率/用时状态 + 引擎/对战/PK/野狐/引擎管理对话框 |
+| 4 主界面 | 🚧 | 主窗口 + 变化树 + 棋谱列表 + SGF（含最近文件）+ 主题/主题设置 + 浮动棋盘 + 目差/胜率/用时/对局信息状态 + 全部对话框 |
 | 5 对话框 | ⬜ | 未开始 |
 | 6 外部工具 | ⬜ | 未开始 |
 | 7 打包 | 🚧 | `scripts/package.ps1` 产出独立 `lizzie.exe`；引擎列表可在 GUI 内增删改并写回 `config.txt`（保留其他键） |
@@ -154,3 +154,5 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 时间设置：`TimeControl`（主时间/读秒/次数）→ `time_settings` 下发引擎，状态栏显示 `30:00 + 5x30s`；`time_left` 接口已就绪。
 - 主题设置对话框：棋盘字体、界面字体、纯色棋盘/棋子/背景、阴影开关与大小、坐标显示，改动即时生效。
 - 棋盘右键菜单：Play here / Pass / Back / Copy SGF（SGF 文本复制到剪贴板，抽取为 `sgfText()` 复用）。
+- 最近文件：`File → Recent` 列出最近 10 个 SGF（QSettings 保存），打开/保存都会更新。
+- 状态栏新增对局信息：贴目、手数、双方提子数。

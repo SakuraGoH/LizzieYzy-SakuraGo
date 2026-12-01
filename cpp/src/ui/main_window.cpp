@@ -103,7 +103,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   statusWinrate_ = new QLabel(QString(), this);
   statusLead_ = new QLabel(QString(), this);
   statusTime_ = new QLabel(QStringLiteral("time: none"), this);
+  statusInfo_ = new QLabel(QString(), this);
   statusBar()->addWidget(statusEngine_, 1);
+  statusBar()->addPermanentWidget(statusInfo_);
   statusBar()->addPermanentWidget(statusTime_);
   statusBar()->addPermanentWidget(statusLead_);
   statusBar()->addPermanentWidget(statusWinrate_);
@@ -293,6 +295,8 @@ void MainWindow::createMenus() {
       ->setShortcut(QKeySequence::Open);
   fileMenu->addAction(QStringLiteral("Save SGF..."), this, &MainWindow::onSaveSgf)
       ->setShortcut(QKeySequence::Save);
+  recentMenu_ = fileMenu->addMenu(QStringLiteral("Recent"));
+  updateRecentMenu();
   fileMenu->addSeparator();
   fileMenu->addAction(QStringLiteral("Theme..."), this, &MainWindow::onChooseTheme);
   fileMenu->addAction(QStringLiteral("Theme settings..."), this, [this]() {
@@ -667,6 +671,25 @@ void MainWindow::onOpenSgf() {
   const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("Open SGF"), {},
                                                     QStringLiteral("SGF files (*.sgf);;All files (*)"));
   if (path.isEmpty()) return;
+  openSgfPath(path);
+}
+
+void MainWindow::updateRecentMenu() {
+  if (!recentMenu_) return;
+  recentMenu_->clear();
+  const QStringList recent = QSettings().value(QStringLiteral("recentFiles")).toStringList();
+  if (recent.isEmpty()) {
+    QAction* none = recentMenu_->addAction(QStringLiteral("(none)"));
+    none->setEnabled(false);
+    return;
+  }
+  for (const QString& path : recent) {
+    recentMenu_->addAction(QFileInfo(path).fileName(), this,
+                           [this, path]() { openSgfPath(path); });
+  }
+}
+
+void MainWindow::openSgfPath(const QString& path) {
   QFile file(path);
   if (!file.open(QIODevice::ReadOnly)) {
     QMessageBox::warning(this, QStringLiteral("SGF"), QStringLiteral("Cannot read the file."));
@@ -709,6 +732,17 @@ void MainWindow::onOpenSgf() {
   if (graph_) graph_->clear();
   statusWinrate_->setText(QStringLiteral("loaded %1 moves").arg(board_.moveNumber()));
   setWindowTitle(QStringLiteral("LizzieYzy C++ - %1").arg(QFileInfo(path).fileName()));
+  rememberRecent(path);
+}
+
+void MainWindow::rememberRecent(const QString& path) {
+  QSettings settings;
+  QStringList recent = settings.value(QStringLiteral("recentFiles")).toStringList();
+  recent.removeAll(path);
+  recent.prepend(path);
+  while (recent.size() > 10) recent.removeLast();
+  settings.setValue(QStringLiteral("recentFiles"), recent);
+  updateRecentMenu();
 }
 
 QString MainWindow::sgfText() const {
@@ -745,6 +779,7 @@ void MainWindow::onSaveSgf() {
   }
   file.write(QByteArray::fromStdString(text));
   sgfPath_ = path;
+  rememberRecent(path);
   statusWinrate_->setText(QStringLiteral("saved %1").arg(QFileInfo(path).fileName()));
 }
 
@@ -961,6 +996,14 @@ void MainWindow::restartAnalysisIfNeeded() {
 
 void MainWindow::updateStatus() {
   if (moveList_) moveList_->refresh();
+  if (statusInfo_) {
+    const BoardData& data = tree_.currentData();
+    statusInfo_->setText(QStringLiteral("komi %1  moves %2  B%3/W%4")
+                             .arg(config_.komi, 0, 'f', 1)
+                             .arg(tree_.moveNumber())
+                             .arg(data.blackCaptures)
+                             .arg(data.whiteCaptures));
+  }
 }
 
 void MainWindow::refreshMoveListForTest() {

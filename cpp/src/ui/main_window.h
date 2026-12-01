@@ -12,6 +12,7 @@
 
 class QComboBox;
 class QLabel;
+class QMenu;
 class QAction;
 
 namespace lizzie {
@@ -70,6 +71,9 @@ class MainWindow : public QMainWindow {
   void onTimeSettings();
   void onOpenSgf();
   void onSaveSgf();
+  void openSgfPath(const QString& path);
+  void rememberRecent(const QString& path);
+  void updateRecentMenu();
   void onChooseTheme();
   void onMatchMove(int number, Stone color, const QString& move);
   void onMatchFinished(const QString& result);
@@ -107,10 +111,12 @@ class MainWindow : public QMainWindow {
   VariationTreeWidget* variation_ = nullptr;
   FloatBoardDialog* floatBoard_ = nullptr;
   QString sgfPath_;
+  QMenu* recentMenu_ = nullptr;
   QLabel* statusEngine_ = nullptr;
   QLabel* statusWinrate_ = nullptr;
   QLabel* statusLead_ = nullptr;
   QLabel* statusTime_ = nullptr;
+  QLabel* statusInfo_ = nullptr;
   lizzie::AnalysisInfo lastAnalysis_;
   QAction* analyzeAction_ = nullptr;
   WinrateGraph* graph_ = nullptr;
