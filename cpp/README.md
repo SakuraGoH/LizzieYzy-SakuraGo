@@ -55,6 +55,11 @@ be reused as is.
 | `fox_test` | Fox protocol over a real TCP socket |
 | `engine_smoke` / `engine_analyze` / `engine_match_demo` / `engine_pk_test` | real KataGo integration |
 
+## Completion report
+
+See [COMPLETION.md](COMPLETION.md) for the verification matrix (build, twenty-two test
+suites, real-engine checks and the drop-in replacement run).
+
 ## Status
 
 Version 0.5.1 covers the daily-use feature set of the Java build (see
