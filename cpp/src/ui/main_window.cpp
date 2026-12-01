@@ -679,7 +679,9 @@ void MainWindow::createMenus() {
     if (engine_ && engine_->isLoaded()) engine_->setKomi(config_.komi);
     updateStatus();
     statusWinrate_->setText(QStringLiteral("game info updated"));
-  });  gameMenu->addAction(QStringLiteral("Flatten moves (no undo)"), this, &MainWindow::onFlatten);  gameMenu->addAction(QStringLiteral("Resign"), this, &MainWindow::onResign);
+  });
+  gameMenu->addAction(QStringLiteral("Flatten moves (no undo)"), this, &MainWindow::onFlatten);
+  gameMenu->addAction(QStringLiteral("Resign"), this, &MainWindow::onResign);
   gameMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass)
       ->setShortcut(QKeySequence(Qt::Key_P));
   gameMenu->addAction(QStringLiteral("Undo"), this, &MainWindow::onUndo)
@@ -2089,7 +2091,7 @@ void MainWindow::onNewGameDialog() {
   layout->addLayout(form);
 
   auto* sizeBox = new QComboBox(&dialog);
-  for (int size : {9, 13, 19}) sizeBox->addItem(QString::number(size), size);
+  for (int size : {9, 11, 13, 19}) sizeBox->addItem(QString::number(size), size);
   sizeBox->addItem(QStringLiteral("Custom"), 0);
   auto* customWidth = new QSpinBox(&dialog);
   customWidth->setRange(2, 25);
