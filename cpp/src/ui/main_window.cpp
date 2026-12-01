@@ -1,6 +1,7 @@
 #include "ui/main_window.h"
 
 #include <QAction>
+#include <QActionGroup>
 #include <QApplication>
 #include <cmath>
 #include <QClipboard>
@@ -348,6 +349,33 @@ void MainWindow::createMenus() {
   auto* floatAction = viewMenu->addAction(QStringLiteral("Floating board"));
   floatAction->setCheckable(true);
   connect(floatAction, &QAction::triggered, this, &MainWindow::onToggleFloatBoard);
+
+  QMenu* markupMenu = viewMenu->addMenu(QStringLiteral("Markup"));
+  auto* group = new QActionGroup(this);
+  group->setExclusive(true);
+  const struct {
+    const char* label;
+    BoardRenderer::MarkupTool tool;
+  } markupItems[] = {{"None", BoardRenderer::MarkupTool::None},
+                     {"Triangle", BoardRenderer::MarkupTool::Triangle},
+                     {"Square", BoardRenderer::MarkupTool::Square},
+                     {"Cross", BoardRenderer::MarkupTool::Cross},
+                     {"Circle", BoardRenderer::MarkupTool::Circle}};
+  for (const auto& item : markupItems) {
+    QAction* action = markupMenu->addAction(QString::fromLatin1(item.label));
+    action->setCheckable(true);
+    group->addAction(action);
+    if (item.tool == BoardRenderer::MarkupTool::None) action->setChecked(true);
+    connect(action, &QAction::triggered, this, [this, tool = item.tool]() {
+      renderer_->setMarkupTool(tool);
+      statusWinrate_->setText(tool == BoardRenderer::MarkupTool::None
+                                  ? QStringLiteral("markup off")
+                                  : QStringLiteral("markup on"));
+    });
+  }
+  markupMenu->addSeparator();
+  markupMenu->addAction(QStringLiteral("Clear markups"), this,
+                        [this]() { renderer_->clearMarkups(); });
 
   QMenu* helpMenu = menuBar()->addMenu(QStringLiteral("&Help"));
   helpMenu->addAction(QStringLiteral("About"), this, [this]() {

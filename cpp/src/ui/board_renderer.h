@@ -3,7 +3,9 @@
 #include <QPoint>
 #include <QRect>
 #include <QWidget>
+#include <map>
 #include <optional>
+#include <utility>
 
 #include "core/board.h"
 #include "engine/analysis.h"
@@ -12,6 +14,8 @@ namespace lizzie::ui {
 
 /** Qt port of `BoardRenderer`: draws the board, stones, coordinates and markers. */
 class BoardRenderer : public QWidget {
+ public:
+  enum class MarkupTool { None, Triangle, Square, Cross, Circle };
   Q_OBJECT
 
  public:
@@ -23,6 +27,11 @@ class BoardRenderer : public QWidget {
   /** Analysed candidates to draw on top of the stones. */
   void setAnalysis(const lizzie::AnalysisInfo& info);
   void clearAnalysis();
+
+  void setMarkupTool(MarkupTool tool);
+  MarkupTool markupTool() const { return markupTool_; }
+  void clearMarkups();
+  void addMarkupForTest(int x, int y, MarkupTool tool);
   bool showCoordinates() const { return showCoordinates_; }
 
   QPointF pointFromCoord(int x, int y) const;
@@ -51,6 +60,7 @@ class BoardRenderer : public QWidget {
   void drawHover(QPainter& p);
   void drawStatus(QPainter& p);
   void drawSuggestions(QPainter& p);
+  void drawMarkups(QPainter& p);
 
   Board* board_ = nullptr;
   QRect boardRect_;
@@ -59,6 +69,8 @@ class BoardRenderer : public QWidget {
   bool showCoordinates_ = true;
   std::optional<QPoint> hover_;
   AnalysisInfo analysis_;
+  MarkupTool markupTool_ = MarkupTool::None;
+  std::map<std::pair<int, int>, MarkupTool> markups_;
 };
 
 }  // namespace lizzie::ui

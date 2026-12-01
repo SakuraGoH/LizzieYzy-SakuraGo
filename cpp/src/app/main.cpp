@@ -74,6 +74,8 @@ int main(int argc, char** argv) {
     window.playForTest(3, 15, lizzie::Stone::White);
     window.boardRenderer()->update();
     window.refreshMoveListForTest();
+    window.boardRenderer()->addMarkupForTest(9, 3, lizzie::ui::BoardRenderer::MarkupTool::Triangle);
+    window.boardRenderer()->addMarkupForTest(9, 15, lizzie::ui::BoardRenderer::MarkupTool::Square);
     window.setFakeAnalysisForTest();
     QTimer::singleShot(700, [&window]() {
       QString target = QDir::current().filePath(QStringLiteral("smoke.png"));

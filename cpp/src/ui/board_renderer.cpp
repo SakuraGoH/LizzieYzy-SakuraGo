@@ -79,6 +79,7 @@ void BoardRenderer::paintEvent(QPaintEvent*) {
   drawStones(p);
   drawLastMove(p);
   drawSuggestions(p);
+  drawMarkups(p);
   drawHover(p);
   drawStatus(p);
 }
@@ -298,6 +299,57 @@ void BoardRenderer::drawLastMove(QPainter& p) {
   p.drawEllipse(c, radius, radius);
 }
 
+void BoardRenderer::setMarkupTool(MarkupTool tool) {
+  markupTool_ = tool;
+  update();
+}
+
+void BoardRenderer::addMarkupForTest(int x, int y, MarkupTool tool) {
+  markups_[{x, y}] = tool;
+  update();
+}
+
+void BoardRenderer::clearMarkups() {
+  markups_.clear();
+  update();
+}
+
+void BoardRenderer::drawMarkups(QPainter& p) {
+  if (markups_.empty() || !board_) return;
+  const double radius = cell_ * 0.34;
+  QPen pen(QColor(230, 40, 40, 235));
+  pen.setWidthF(std::max(1.5, cell_ * 0.06));
+  p.setPen(pen);
+  p.setBrush(Qt::NoBrush);
+  for (const auto& [point, tool] : markups_) {
+    if (!board_->isValid(point.first, point.second)) continue;
+    const QPointF c = pointFromCoord(point.first, point.second);
+    switch (tool) {
+      case MarkupTool::Triangle: {
+        QPainterPath path;
+        path.moveTo(c + QPointF(0, -radius));
+        path.lineTo(c + QPointF(radius * 0.92, radius * 0.72));
+        path.lineTo(c + QPointF(-radius * 0.92, radius * 0.72));
+        path.closeSubpath();
+        p.drawPath(path);
+        break;
+      }
+      case MarkupTool::Square:
+        p.drawRect(QRectF(c.x() - radius, c.y() - radius, radius * 2, radius * 2));
+        break;
+      case MarkupTool::Cross:
+        p.drawLine(c + QPointF(-radius, -radius), c + QPointF(radius, radius));
+        p.drawLine(c + QPointF(-radius, radius), c + QPointF(radius, -radius));
+        break;
+      case MarkupTool::Circle:
+        p.drawEllipse(c, radius, radius);
+        break;
+      case MarkupTool::None:
+        break;
+    }
+  }
+}
+
 void BoardRenderer::drawHover(QPainter& p) {
   if (!board_ || !hover_) return;
   if (board_->at(hover_->x(), hover_->y()) != Stone::Empty) return;
@@ -352,6 +404,11 @@ void BoardRenderer::mouseReleaseEvent(QMouseEvent* event) {
   }
   const auto coord = coordFromPoint(event->position());
   if (!coord) return;
+  if (markupTool_ != MarkupTool::None) {
+    markups_[{coord->x(), coord->y()}] = markupTool_;
+    update();
+    return;
+  }
   if (board_->at(coord->x(), coord->y()) != Stone::Empty) return;
   const Stone color = board_->blacksTurn() ? Stone::Black : Stone::White;
   if (board_->place(coord->x(), coord->y(), color)) {
