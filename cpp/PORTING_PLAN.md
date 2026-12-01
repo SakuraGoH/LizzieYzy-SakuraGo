@@ -162,3 +162,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 解说面板：右侧 Comment 停靠区显示当前节点解说，`Game → Edit comment...` 可直接编辑；`Game → Count score...` 用数子法给出 B+/W+ 与双方地盘/提子明细。
 - 野狐直连增强：连接状态灯（灰/黄/绿）、"Auto-play AI moves" 开关；关闭时 AI 回合只提示，由 `Engine move` 手动触发（按野狐指定的执子方 genmove）。
 - 视图缩放：滚轮或 Ctrl +/- 在 40%–100% 之间缩放棋盘；窗口几何、停靠布局与缩放比例存入 QSettings，下次启动恢复（烟测以 85% 截图验证）。
+- 逐手胜率：分析结果写入 `GameTree` 节点（黑方视角百分比），棋谱列表与变化树标签直接显示（如 `3 B Q16 57.5%`），随分析更新。

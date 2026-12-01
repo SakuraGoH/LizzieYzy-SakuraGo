@@ -270,6 +270,15 @@ bool GameTree::removeSubtree(int id) {
   return true;
 }
 
+void GameTree::setWinrate(int id, double blackWinratePercent) {
+  if (id < 0 || id >= static_cast<int>(nodes_.size())) return;
+  nodes_[static_cast<std::size_t>(id)].winrate = blackWinratePercent;
+}
+
+double GameTree::winrate(int id) const {
+  if (id < 0 || id >= static_cast<int>(nodes_.size())) return -1.0;
+  return nodes_[static_cast<std::size_t>(id)].winrate;
+}
 void GameTree::setMarkups(int id, const MarkupMap& markups) {
   if (id < 0 || id >= static_cast<int>(nodes_.size())) return;
   nodes_[static_cast<std::size_t>(id)].markups = markups;

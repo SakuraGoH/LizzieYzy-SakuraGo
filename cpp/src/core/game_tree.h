@@ -23,6 +23,7 @@ class GameTree {
     bool pass = false;
     std::string comment;
     MarkupMap markups;
+    double winrate = -1.0;  // black winrate percent, -1 when unknown
   };
 
   explicit GameTree(int width = 19, int height = 19);
@@ -57,6 +58,8 @@ class GameTree {
   bool removeSubtree(int id);
   void setComment(int id, const std::string& comment);
   void setMarkups(int id, const MarkupMap& markups);
+  void setWinrate(int id, double blackWinratePercent);
+  double winrate(int id) const;
   const MarkupMap& markups(int id) const;
   const std::string& comment(int id) const;
 

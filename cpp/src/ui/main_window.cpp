@@ -153,6 +153,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   moveDock->setObjectName(QStringLiteral("moveDock"));
   moveList_ = new MoveListWidget(moveDock);
   moveList_->setBoard(&board_);
+  moveList_->setTree(&tree_);
   moveDock->setWidget(moveList_);
   addDockWidget(Qt::LeftDockWidgetArea, moveDock);
   connect(moveList_, &MoveListWidget::moveSelected, this, &MainWindow::onMoveSelected);
@@ -236,6 +237,7 @@ void MainWindow::applyTreeToBoard() {
   }
   if (moveList_) {
     moveList_->setBoard(&board_);
+  moveList_->setTree(&tree_);
     moveList_->refresh();
   }
   if (variation_) variation_->refresh();
@@ -1091,6 +1093,12 @@ void MainWindow::onAnalysis(const AnalysisInfo& info) {
       const double black =
           board_.blacksTurn() ? best.winrate * 100.0 : (1.0 - best.winrate) * 100.0;
       graph_->setWinrate(board_.moveNumber(), black);
+      const double previous = tree_.winrate(tree_.currentId());
+      if (previous < 0.0 || std::abs(previous - black) > 0.1) {
+        tree_.setWinrate(tree_.currentId(), black);
+        if (moveList_) moveList_->refresh();
+        if (variation_) variation_->refresh();
+      }
     }
     statusWinrate_->setText(QStringLiteral("%1 %2%  visits %3")
                                 .arg(best.move)
@@ -1172,6 +1180,14 @@ void MainWindow::setFakeAnalysisForTest() {
     const double values[] = {50.0, 52.5, 51.0, 55.0, 58.0, 60.0, 59.0, 61.2};
     for (int i = 1; i <= 8; ++i) graph_->setWinrate(i, values[i - 1]);
   }
+  const std::vector<int> path = tree_.pathTo(tree_.currentId());
+  double winrate = 50.0;
+  for (const int id : path) {
+    tree_.setWinrate(id, winrate);
+    winrate += 2.5;
+  }
+  if (moveList_) moveList_->refresh();
+  if (variation_) variation_->refresh();
 }
 
 }  // namespace lizzie::ui

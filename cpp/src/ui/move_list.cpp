@@ -4,7 +4,10 @@
 #include <QSignalBlocker>
 #include <QVBoxLayout>
 
+#include <vector>
+
 #include "core/board.h"
+#include "core/game_tree.h"
 
 namespace lizzie::ui {
 
@@ -37,18 +40,31 @@ void MoveListWidget::setBoard(Board* board) {
   refresh();
 }
 
+void MoveListWidget::setTree(GameTree* tree) {
+  tree_ = tree;
+  refresh();
+}
+
 void MoveListWidget::refresh() {
   if (!board_ || !list_) return;
   const QSignalBlocker blocker(list_);
   list_->clear();
   const int head = board_->history().head();
+  const std::vector<int> path =
+      tree_ ? tree_->pathTo(tree_->currentId()) : std::vector<int>{};
   for (int i = 1; i <= head; ++i) {
     const BoardData& node = board_->history().nodeAt(i);
-    const QString text = QStringLiteral("%1  %2 %3")
-                             .arg(node.moveNumber)
-                             .arg(node.lastColor == Stone::Black ? QStringLiteral("B")
-                                                                 : QStringLiteral("W"))
-                             .arg(coordinateLabel(node, board_->height()));
+    QString text = QStringLiteral("%1  %2 %3")
+                       .arg(node.moveNumber)
+                       .arg(node.lastColor == Stone::Black ? QStringLiteral("B")
+                                                           : QStringLiteral("W"))
+                       .arg(coordinateLabel(node, board_->height()));
+    const double winrate = static_cast<int>(path.size()) > i
+                               ? tree_->winrate(path[static_cast<std::size_t>(i)])
+                               : -1.0;
+    if (winrate >= 0.0) {
+      text += QStringLiteral("  %1%").arg(winrate, 0, 'f', 1);
+    }
     auto* item = new QListWidgetItem(text, list_);
     item->setData(Qt::UserRole, i);
   }
