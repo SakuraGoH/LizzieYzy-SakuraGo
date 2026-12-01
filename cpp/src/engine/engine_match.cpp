@@ -4,32 +4,11 @@
 #include <QStringList>
 
 #include "engine/leelaz.h"
+#include "util/coordinate.h"
 
 namespace lizzie {
 
-namespace {
 
-std::optional<QPoint> parseCoord(const QString& move, int width, int height) {
-  if (move.size() < 2) return std::nullopt;
-  const QChar letter = move.at(0).toUpper();
-  if (letter < QLatin1Char('A') || letter > QLatin1Char('Z')) return std::nullopt;
-  int x = letter.unicode() - 'A';
-  if (letter > QLatin1Char('I')) --x;
-  bool ok = false;
-  const int number = move.mid(1).toInt(&ok);
-  if (!ok) return std::nullopt;
-  const int y = height - number;
-  if (x < 0 || x >= width || y < 0 || y >= height) return std::nullopt;
-  return QPoint(x, y);
-}
-
-QString coordinateFromPoint(int x, int y, int height) {
-  int letterIndex = x;
-  if (x >= 8) ++letterIndex;
-  return QString(QChar('A' + letterIndex)) + QString::number(height - y);
-}
-
-}  // namespace
 
 EngineMatch::EngineMatch(QObject* parent) : QObject(parent) {}
 
@@ -148,7 +127,7 @@ void EngineMatch::onGenmove(Stone color, const QString& move) {
     return;
   }
 
-  const auto coord = parseCoord(normalized, board_.width(), board_.height());
+  const auto coord = gtpToPoint(normalized, board_.width(), board_.height());
   if (!coord) {
     finish(QStringLiteral("illegal move: ") + normalized);
     return;
@@ -159,7 +138,7 @@ void EngineMatch::onGenmove(Stone color, const QString& move) {
   }
   consecutivePasses_ = 0;
   previousColor_ = color;
-  if (other) other->play(color, coordinateFromPoint(coord->x(), coord->y(), board_.height()));
+  if (other) other->play(color, pointToGtp(coord->x(), coord->y(), board_.height()));
   emit moveMade(board_.moveNumber(), color, normalized);
   nextTurn();
 }

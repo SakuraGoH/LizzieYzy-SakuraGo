@@ -62,26 +62,9 @@
 #include "ui/theme_settings_dialog.h"
 #include "ui/variation_tree.h"
 #include "ui/winrate_graph.h"
+#include "util/coordinate.h"
 
 namespace lizzie::ui {
-
-namespace {
-
-std::optional<QPoint> gtpToCoord(const QString& move, int width, int height) {
-  if (move.size() < 2) return std::nullopt;
-  const QChar letter = move.at(0).toUpper();
-  if (letter < QLatin1Char('A') || letter > QLatin1Char('Z')) return std::nullopt;
-  int x = letter.unicode() - 'A';
-  if (letter > QLatin1Char('I')) --x;
-  bool ok = false;
-  const int number = move.mid(1).toInt(&ok);
-  if (!ok) return std::nullopt;
-  const int y = height - number;
-  if (x < 0 || x >= width || y < 0 || y >= height) return std::nullopt;
-  return QPoint(x, y);
-}
-
-}  // namespace
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   renderer_ = new BoardRenderer(this);
@@ -345,10 +328,7 @@ void MainWindow::onNodeSelected(int nodeId) {
 }
 
 QString MainWindow::coordinateFromPoint(int x, int y) const {
-  // A..H, J..T (I is skipped by Go convention).
-  int letterIndex = x;
-  if (x >= 8) ++letterIndex;
-  return QString(QChar('A' + letterIndex)) + QString::number(board_.height() - y);
+  return lizzie::pointToGtp(x, y, board_.height());
 }
 
 void MainWindow::createActions() {
@@ -1385,7 +1365,7 @@ void MainWindow::onSaveSgf() {
 void MainWindow::onMatchMove(int number, Stone color, const QString& move) {
   if (move.compare(QStringLiteral("pass"), Qt::CaseInsensitive) == 0) {
     tree_.pass(color);
-  } else if (const auto coord = gtpToCoord(move, tree_.width(), tree_.height())) {
+  } else if (const auto coord = lizzie::gtpToPoint(move, tree_.width(), tree_.height())) {
     tree_.play(coord->x(), coord->y(), color);
   }
   applyTreeToBoard();
@@ -1588,7 +1568,7 @@ void MainWindow::onGenmove(const QString& move) {
     foxTurn_ = Stone::Empty;
     return;
   }
-  const auto coord = gtpToCoord(move, board_.width(), board_.height());
+  const auto coord = lizzie::gtpToPoint(move, board_.width(), board_.height());
   const Stone color = tree_.blacksTurn() ? Stone::Black : Stone::White;
   if (coord) {
     tree_.play(coord->x(), coord->y(), color);

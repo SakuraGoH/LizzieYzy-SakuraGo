@@ -7,6 +7,7 @@
 
 #include "engine/leelaz.h"
 #include "ui/board_renderer.h"
+#include "util/coordinate.h"
 
 namespace lizzie::ui {
 
@@ -48,9 +49,7 @@ IndependentBoardDialog::IndependentBoardDialog(const EngineEntry& engine, QWidge
         if (node.pass) {
           engine_->playPass(node.color);
         } else {
-          int letter = node.x + (node.x >= 8 ? 1 : 0);
-          engine_->play(node.color,
-                        QString(QChar('A' + letter)) + QString::number(tree_.height() - node.y));
+          engine_->play(node.color, lizzie::pointToGtp(node.x, node.y, tree_.height()));
         }
       }
     }
@@ -110,15 +109,8 @@ void IndependentBoardDialog::onAiReply(const QString& move) {
   } else if (text == QLatin1String("resign")) {
     status_->setText(QStringLiteral("engine resigned"));
     return;
-  } else if (text.size() >= 2) {
-    int x = text.at(0).toUpper().unicode() - 'A';
-    if (text.at(0).toUpper() > QLatin1Char('I')) --x;
-    bool ok = false;
-    const int number = text.mid(1).toInt(&ok);
-    if (ok) {
-      const int y = tree_.height() - number;
-      tree_.play(x, y, color);
-    }
+  } else if (const auto point = lizzie::gtpToPoint(text, tree_.width(), tree_.height())) {
+    tree_.play(point->x(), point->y(), color);
   }
   applyTree();
   status_->setText(QStringLiteral("engine played %1").arg(text));

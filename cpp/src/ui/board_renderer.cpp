@@ -11,6 +11,7 @@
 #include <cmath>
 
 #include "ui/theme.h"
+#include "util/coordinate.h"
 
 namespace lizzie::ui {
 
@@ -248,24 +249,7 @@ void BoardRenderer::clearAnalysis() {
   update();
 }
 
-namespace {
 
-/** "Q16" / "D4" -> board coordinates; returns nullopt for pass/resign/out of range. */
-std::optional<QPoint> gtpToCoord(const QString& move, int width, int height) {
-  if (move.size() < 2) return std::nullopt;
-  const QChar letter = move.at(0).toUpper();
-  if (letter < QLatin1Char('A') || letter > QLatin1Char('Z')) return std::nullopt;
-  int x = letter.unicode() - 'A';
-  if (letter > QLatin1Char('I')) --x;  // Go coordinates skip the letter I
-  bool ok = false;
-  const int number = move.mid(1).toInt(&ok);
-  if (!ok) return std::nullopt;
-  const int y = height - number;
-  if (x < 0 || x >= width || y < 0 || y >= height) return std::nullopt;
-  return QPoint(x, y);
-}
-
-}  // namespace
 
 void BoardRenderer::startCapture() {
   capturing_ = true;
@@ -336,7 +320,7 @@ void BoardRenderer::drawSuggestions(QPainter& p) {
   const int shown = std::min<int>(suggestionLimit_, static_cast<int>(analysis_.moves.size()));
   for (int i = shown - 1; i >= 0; --i) {
     const MoveInfo& m = analysis_.moves[static_cast<std::size_t>(i)];
-    const auto coord = gtpToCoord(m.move, board_->width(), board_->height());
+    const auto coord = lizzie::gtpToPoint(m.move, board_->width(), board_->height());
     if (!coord) continue;
     if (board_->at(coord->x(), coord->y()) != Stone::Empty) continue;
 
