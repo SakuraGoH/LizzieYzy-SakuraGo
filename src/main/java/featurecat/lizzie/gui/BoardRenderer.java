@@ -7,6 +7,7 @@ import static java.lang.Math.max;
 import static java.lang.Math.min;
 import static java.lang.Math.round;
 
+import featurecat.lizzie.Config;
 import featurecat.lizzie.Lizzie;
 import featurecat.lizzie.analysis.Branch;
 import featurecat.lizzie.analysis.EngineManager;
@@ -724,11 +725,15 @@ public class BoardRenderer {
     g0.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     boolean isKoreanBlack = isKoreanName(black);
     boolean isKoreanWhite = isKoreanName(white);
+    String nameFontName =
+        isKoreanWhite || isKoreanBlack ? "Malgun Gothic" : Lizzie.config.uiFontName;
+    if (!isKoreanWhite && !isKoreanBlack && (blackTag.length() > 0 || whiteTag.length() > 0)) {
+      // 玩家名用的界面字体可能缺少「飞 / 镰」等字形（会显示成 □），带道具标记时改用中文字体。
+      nameFontName = Config.sysDefaultFontName;
+    }
     g0.setFont(
         new Font(
-            isKoreanWhite || isKoreanBlack ? "Malgun Gothic" : Lizzie.config.uiFontName,
-            Font.PLAIN,
-            (int) (Math.min(28, this.scaledMarginHeight * 53 / 100))));
+            nameFontName, Font.PLAIN, (int) (Math.min(28, this.scaledMarginHeight * 53 / 100))));
 
     int lengthB = g0.getFontMetrics().stringWidth(black);
     int height = g0.getFontMetrics().getHeight();
@@ -810,9 +815,7 @@ public class BoardRenderer {
     if (black.length() > 0) {
       Font font =
           new Font(
-              isKoreanBlack ? "Malgun Gothic" : Lizzie.config.uiFontName,
-              Font.PLAIN,
-              (int) (Math.min(28, this.scaledMarginHeight * 53 / 100)));
+              nameFontName, Font.PLAIN, (int) (Math.min(28, this.scaledMarginHeight * 53 / 100)));
       g0.setFont(font);
       FontRenderContext frcb = g0.getFontRenderContext();
 
@@ -832,9 +835,7 @@ public class BoardRenderer {
     if (white.length() > 0) {
       Font font =
           new Font(
-              isKoreanWhite ? "Malgun Gothic" : Lizzie.config.uiFontName,
-              Font.PLAIN,
-              (int) (Math.min(28, this.scaledMarginHeight * 53 / 100)));
+              nameFontName, Font.PLAIN, (int) (Math.min(28, this.scaledMarginHeight * 53 / 100)));
       g0.setFont(font);
       FontRenderContext frc = g0.getFontRenderContext();
       TextLayout tl = new TextLayout(white, font, frc);

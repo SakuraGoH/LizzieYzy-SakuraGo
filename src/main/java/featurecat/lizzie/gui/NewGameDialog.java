@@ -861,6 +861,21 @@ public class NewGameDialog extends JDialog {
     buttonBar.add(
         okButton,
         new GridBagConstraints(1, 2, 1, 1, 0.0, 0.0, center, both, new Insets(0, 0, 0, 0), 0, 0));
+    // 飞刀围棋：在人机对弈设置窗口里以勾选形式开关。
+    buttonBar.add(
+        FeidaoControls.create(),
+        new GridBagConstraints(
+            0,
+            2,
+            1,
+            1,
+            1.0,
+            0.0,
+            GridBagConstraints.WEST,
+            GridBagConstraints.HORIZONTAL,
+            new Insets(0, 0, 0, 6),
+            0,
+            0));
 
     dialogPane.add(buttonBar, BorderLayout.SOUTH);
   }
