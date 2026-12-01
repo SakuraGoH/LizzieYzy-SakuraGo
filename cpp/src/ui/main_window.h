@@ -14,12 +14,15 @@ class QAction;
 
 namespace lizzie {
 class Leelaz;
+class EngineMatch;
+class FoxBridge;
 }
 
 namespace lizzie::ui {
 
 class BoardRenderer;
 class WinrateGraph;
+class FoxDialog;
 
 /** Main window: board + menus + toolbar + live engine analysis. */
 class MainWindow : public QMainWindow {
@@ -43,6 +46,11 @@ class MainWindow : public QMainWindow {
   void onLoadEngine();
   void onStartSelectedEngine();
   void onNewGameDialog();
+  void onEngineMatch();
+  void onFoxDialog();
+  void onFoxAiTurn(Stone color);
+  void onMatchMove(int number, Stone color, const QString& move);
+  void onMatchFinished(const QString& result);
   void onToggleAnalyze();
   void onEngineMove();
   void onMovePlayed(int x, int y, Stone color);
@@ -61,6 +69,10 @@ class MainWindow : public QMainWindow {
   Board board_{19, 19};
   BoardRenderer* renderer_ = nullptr;
   std::unique_ptr<Leelaz> engine_;
+  std::unique_ptr<EngineMatch> match_;
+  FoxBridge* fox_ = nullptr;
+  Stone foxTurn_ = Stone::Empty;
+  FoxDialog* foxDialog_ = nullptr;
   QLabel* statusEngine_ = nullptr;
   QLabel* statusWinrate_ = nullptr;
   QAction* analyzeAction_ = nullptr;

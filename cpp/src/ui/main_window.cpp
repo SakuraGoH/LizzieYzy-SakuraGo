@@ -18,8 +18,12 @@
 #include <QVBoxLayout>
 #include <QToolBar>
 
+#include "engine/engine_match.h"
+#include "engine/fox_bridge.h"
 #include "engine/leelaz.h"
 #include "ui/board_renderer.h"
+#include "ui/engine_match_dialog.h"
+#include "ui/fox_dialog.h"
 #include "ui/winrate_graph.h"
 
 namespace lizzie::ui {
@@ -77,12 +81,42 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     engineCombo_->setEnabled(false);
   }
 
-  auto* dock = new QDockWidget(QStringLiteral("Winrate"), this);
-  dock->setObjectName(QStringLiteral("winrateDock"));
+  auto* dock = new QDockWidget(QStringLiteral("Winrate"), this);  dock->setObjectName(QStringLiteral("winrateDock"));
   dock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
   graph_ = new WinrateGraph(dock);
   dock->setWidget(graph_);
   addDockWidget(Qt::RightDockWidgetArea, dock);
+
+  fox_ = new FoxBridge(this);
+  connect(fox_, &FoxBridge::foxMove, this, [this](int x, int y, Stone color) {
+    board_.place(x, y, color);
+    renderer_->update();
+  });
+  connect(fox_, &FoxBridge::ruleChanged, this, [this](int size, double komi, const QStringList&) {
+    if (size >= 2) {
+      board_ = Board(size, size);
+      renderer_->setBoard(&board_);
+      renderer_->update();
+      if (engine_ && engine_->isLoaded()) {
+        engine_->setBoardSize(size, size);
+        engine_->setKomi(komi);
+      }
+    }
+    statusWinrate_->setText(QStringLiteral("fox: %1x%1, komi %2").arg(size).arg(komi));
+  });
+  connect(fox_, &FoxBridge::aiTurn, this, &MainWindow::onFoxAiTurn);
+  connect(fox_, &FoxBridge::gameEnded, this, [this]() {
+    foxTurn_ = Stone::Empty;
+    statusWinrate_->setText(QStringLiteral("fox: game ended"));
+  });
+  connect(fox_, &FoxBridge::connectionChanged, this, [this](bool connected) {
+    if (foxDialog_) foxDialog_->refreshState();
+    statusEngine_->setText(connected ? QStringLiteral("fox: client connected")
+                                     : QStringLiteral("fox: waiting for client"));
+  });
+  connect(fox_, &FoxBridge::log, this, [this](const QString& line) {
+    if (foxDialog_) foxDialog_->appendLog(line);
+  });
 }
 
 MainWindow::~MainWindow() = default;
@@ -114,6 +148,8 @@ void MainWindow::createMenus() {
   QMenu* engineMenu = menuBar()->addMenu(QStringLiteral("&Engine"));
   engineMenu->addAction(QStringLiteral("Start selected engine"), this,
                         &MainWindow::onStartSelectedEngine);
+  engineMenu->addAction(QStringLiteral("Engine match..."), this, &MainWindow::onEngineMatch);
+  engineMenu->addAction(QStringLiteral("Fox direct..."), this, &MainWindow::onFoxDialog);
   engineMenu->addAction(QStringLiteral("Load engine..."), this, &MainWindow::onLoadEngine);
   engineMenu->addAction(analyzeAction_);
   engineMenu->addAction(QStringLiteral("Play move for side to move"), this,
@@ -219,6 +255,99 @@ void MainWindow::onStartSelectedEngine() {
     return;
   }
   statusEngine_->setText(QStringLiteral("starting %1...").arg(entry.name));
+}
+
+void MainWindow::onEngineMatch() {
+  if (config_.engines.size() < 2) {
+    QMessageBox::information(
+        this, QStringLiteral("Engine match"),
+        QStringLiteral("config.txt needs at least two engines."));
+    return;
+  }
+  EngineMatchDialog dialog(config_.engines, this);
+  if (dialog.exec() != QDialog::Accepted) return;
+  if (dialog.blackIndex() == dialog.whiteIndex()) {
+    QMessageBox::warning(this, QStringLiteral("Engine match"),
+                         QStringLiteral("Black and white engine must differ."));
+    return;
+  }
+
+  const int width = dialog.boardWidth();
+  const int height = dialog.boardHeight();
+  board_ = Board(width, height);
+  renderer_->setBoard(&board_);
+  renderer_->clearAnalysis();
+  if (graph_) graph_->clear();
+
+  if (engine_) {
+    engine_->stop();
+    engine_.reset();
+  }
+  match_ = std::make_unique<EngineMatch>(this);
+  connect(match_.get(), &EngineMatch::moveMade, this, &MainWindow::onMatchMove);
+  connect(match_.get(), &EngineMatch::finished, this, &MainWindow::onMatchFinished);
+
+  const EngineEntry& black = config_.engines.at(dialog.blackIndex());
+  const EngineEntry& white = config_.engines.at(dialog.whiteIndex());
+  statusEngine_->setText(QStringLiteral("match: %1 vs %2").arg(black.name, white.name));
+  if (!match_->start(black.command, white.command, width, height, dialog.komi(),
+                     dialog.maxMoves())) {
+    QMessageBox::warning(this, QStringLiteral("Engine match"),
+                         QStringLiteral("Failed to start the engines."));
+    match_.reset();
+  }
+}
+
+void MainWindow::onFoxDialog() {
+  if (!foxDialog_) {
+    foxDialog_ = new FoxDialog(fox_, this);
+    connect(foxDialog_, &FoxDialog::startRequested, this, [this](quint16 port) {
+      if (!fox_->listen(port)) {
+        if (foxDialog_) foxDialog_->appendLog(QStringLiteral("failed to listen on port %1").arg(port));
+      } else if (foxDialog_) {
+        foxDialog_->appendLog(QStringLiteral("listening on %1").arg(fox_->port()));
+      }
+    });
+    connect(foxDialog_, &FoxDialog::stopRequested, this, [this]() {
+      fox_->close();
+      if (foxDialog_) foxDialog_->appendLog(QStringLiteral("stopped"));
+    });
+    connect(foxDialog_, &QObject::destroyed, this, [this]() { foxDialog_ = nullptr; });
+  }
+  foxDialog_->show();
+  foxDialog_->raise();
+  foxDialog_->refreshState();
+}
+
+void MainWindow::onFoxAiTurn(Stone color) {
+  foxTurn_ = color;
+  if (!engine_ || !engine_->isLoaded()) {
+    statusWinrate_->setText(QStringLiteral("fox: no engine loaded"));
+    foxTurn_ = Stone::Empty;
+    return;
+  }
+  engine_->genmove(color);
+  statusEngine_->setText(QStringLiteral("fox: engine thinking (%1)")
+                             .arg(color == Stone::Black ? QStringLiteral("B") : QStringLiteral("W")));
+}
+
+void MainWindow::onMatchMove(int number, Stone color, const QString& move) {
+  if (move.compare(QStringLiteral("pass"), Qt::CaseInsensitive) == 0) {
+    board_.pass(color);
+  } else if (const auto coord = gtpToCoord(move, board_.width(), board_.height())) {
+    board_.place(coord->x(), coord->y(), color);
+  }
+  renderer_->update();
+  statusWinrate_->setText(QStringLiteral("move %1  %2 %3")
+                              .arg(number)
+                              .arg(color == Stone::Black ? QStringLiteral("B") : QStringLiteral("W"))
+                              .arg(move));
+}
+
+void MainWindow::onMatchFinished(const QString& result) {
+  statusEngine_->setText(QStringLiteral("match finished: %1").arg(result));
+  QMessageBox::information(this, QStringLiteral("Engine match"),
+                           QStringLiteral("Finished: %1").arg(result));
 }
 
 bool MainWindow::startEngine(const QString& command, int width, int height, double komi) {
@@ -369,6 +498,11 @@ void MainWindow::onAnalysis(const AnalysisInfo& info) {
 }
 
 void MainWindow::onGenmove(const QString& move) {
+  if (foxTurn_ != Stone::Empty && fox_ && fox_->isConnected()) {
+    fox_->sendPlay(foxTurn_, move);
+    foxTurn_ = Stone::Empty;
+    return;
+  }
   const auto coord = gtpToCoord(move, board_.width(), board_.height());
   const Stone color = board_.blacksTurn() ? Stone::Black : Stone::White;
   if (coord) {

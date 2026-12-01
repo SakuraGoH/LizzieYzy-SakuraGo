@@ -36,6 +36,8 @@ if(LIZZIE_WITH_QT)
     src/ui/board_renderer.cpp
     src/ui/main_window.cpp
     src/ui/winrate_graph.cpp
+    src/ui/engine_match_dialog.cpp
+    src/ui/fox_dialog.cpp
     src/app/app_config.cpp
   )
   target_link_libraries(lizzie_ui PUBLIC lizzie_core lizzie_engine Qt6::Widgets)

@@ -120,7 +120,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | 1 规则核心 | ✅ | 棋盘/提子/劫/自杀/pass/undo/Zobrist/SGF、规则集（中国/日本/韩国/AGA）、数子与形势判断、终局结果字符串 |
 | 2 引擎层 | 🚧 | `GtpEngine` FIFO 队列、`Leelaz` 封装、`AnalysisInfo` 解析、`EngineMatch` 双引擎整局对战、野狐 AI 协议服务端（FARULE/FASTATUS/FAMOVE/FASKIP/FARESULT/AFPLAY/AFSKIP/AFGIVEUP）已通；与真实野狐客户端联调待做 |
 | 3 渲染 | 🚧 | 木纹/棋子/网格/星位/坐标/最后一手/落子交互 + 候选点圆圈 + 胜率图 WinrateGraph |
-| 4 主界面 | 🚧 | 主窗口 + 菜单（File/Game/Engine/Help）+ 工具栏 + 加载引擎 + 实时分析 |
+| 4 主界面 | 🚧 | 主窗口 + 菜单 + 工具栏 + 引擎下拉/新局对话框 + 引擎对战对话框 + 野狐直连对话框 + 实时分析 |
 | 5 对话框 | ⬜ | 未开始 |
 | 6 外部工具 | ⬜ | 未开始 |
 | 7 打包 | 🚧 | 已能直接读取现有 `config.txt`（10 个引擎、棋盘尺寸、飞刀设置） |
@@ -136,3 +136,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - `engine_match_demo`：两个真实 KataGo 在 9 路上下了 20 手，逐手输出、终局棋盘一致，`max moves reached` 正常结束。
 - `fox_test`：21 项断言通过（包校验和、坐标换算、FARULE/FASTATUS/FAMOVE/FASKIP/FARESULT 分发、重复落子去重、AFPLAY 回包、TCP 收发）。
 - `config_test`：解析真实 `C:\Users\10632\Desktop\LizzieYzy-FoxDist\config.txt` 成功——10 个引擎（Knife test / Knife / PhoenixGo / b40c256 / KataGo / …）、19 路、飞刀开启。
+- 引擎对战对话框（双引擎、尺寸、贴目、手数）与野狐直连对话框（端口、状态、日志）已接入主窗口；野狐 AI 回合自动 genmove 并回包 AFPLAY。
