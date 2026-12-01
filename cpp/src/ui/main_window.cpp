@@ -384,6 +384,10 @@ void MainWindow::createMenus() {
   fileMenu->addAction(QStringLiteral("Open GIB..."), this, &MainWindow::onOpenGib);
   fileMenu->addAction(QStringLiteral("Open SGF..."), this, &MainWindow::onOpenSgf)
       ->setShortcut(QKeySequence::Open);
+  fileMenu->addAction(QStringLiteral("Copy SGF to clipboard"), this, [this]() {
+    QApplication::clipboard()->setText(sgfText());
+    statusWinrate_->setText(QStringLiteral("SGF copied to clipboard"));
+  });
   fileMenu->addAction(QStringLiteral("Paste SGF from clipboard"), this, [this]() {
     const QString text = QApplication::clipboard()->text().trimmed();
     if (text.isEmpty()) {
@@ -1938,6 +1942,8 @@ void MainWindow::updateStatus() {
 }
 
 bool MainWindow::pasteForTest(const QString& text) { return applySgfText(text); }
+
+QString MainWindow::currentSgfForTest() const { return sgfText(); }
 
 void MainWindow::showMoveNumbersForTest() {
   showMoveNumbers_ = true;

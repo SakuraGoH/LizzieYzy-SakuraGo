@@ -65,6 +65,7 @@ class MainWindow : public QMainWindow {
   void showEstimateForTest();
   void showMoveNumbersForTest();
   bool pasteForTest(const QString& text);
+  QString currentSgfForTest() const;
   /** Open an SGF file (command line / drag and drop / recent files). */
   void openSgfFile(const QString& path);
   bool applySgfText(const QString& text);

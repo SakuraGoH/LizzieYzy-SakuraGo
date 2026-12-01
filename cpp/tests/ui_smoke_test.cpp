@@ -34,6 +34,12 @@ int main(int argc, char** argv) {
   check(window.board()->at(4, 4) == lizzie::Stone::Black, "pasted move on the board");
   check(window.board()->moveNumber() == 2, "pasted record has two moves");
 
+  const QString sgf = window.currentSgfForTest();
+  check(sgf.startsWith(QStringLiteral("(;")) && sgf.contains(QStringLiteral("B[ee]")),
+        "sgf text generated");
+  check(window.pasteForTest(sgf), "round trip paste");
+  check(window.board()->moveNumber() == 2, "round trip moves");
+
   const QString report = QDir::current().filePath(QStringLiteral("ui_smoke_report.html"));
   const bool exported = window.exportReportTo(report);
   check(exported, "report exported");
