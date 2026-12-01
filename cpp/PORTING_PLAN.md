@@ -244,3 +244,5 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 对弈模式细化：`Game → Engine colour` 可选引擎执黑/执白（QSettings 记忆）；引擎执黑时开启对弈会立即应手。
 - 让子对局：New Game 的 Handicap 生效（按星位/天元摆放黑子、轮白先），引擎同步时用 `set_free_handicap` 下发；`handicap_test` 覆盖 0/2/5/7/9 与 9 路（10 项通过）。
 - 让子持久化：SGF 支持 `HA[n]AB[..]` 读写（让子局面保存/载入不丢子），新开局选让子时贴目自动切到 0.5、取消后回到 7.5；`sgf_tree_test` 增加 AB/HA 断言。
+- 状态栏坐标：悬停棋盘时在状态栏永久区域显示 GTP 坐标（如 Q16），离开棋盘清空。
+- 第 76 轮回归：11 个套件（新增 handicap_test）全部 PASS；重新打包 zip 15.4 MB。

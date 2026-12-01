@@ -608,6 +608,7 @@ void BoardRenderer::mouseMoveEvent(QMouseEvent* event) {
   const auto coord = coordFromPoint(event->position());
   if (coord != hover_) {
     hover_ = coord;
+    emit hoverChanged(coord.value_or(QPoint(-1, -1)));
     update();
   }
   QWidget::mouseMoveEvent(event);
@@ -650,6 +651,7 @@ void BoardRenderer::mouseReleaseEvent(QMouseEvent* event) {
 
 void BoardRenderer::leaveEvent(QEvent* event) {
   hover_.reset();
+  emit hoverChanged(QPoint(-1, -1));
   update();
   QWidget::leaveEvent(event);
 }

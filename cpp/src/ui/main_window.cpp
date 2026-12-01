@@ -132,15 +132,24 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   });
 
   statusEngine_ = new QLabel(QStringLiteral("no engine"), this);
+  coordLabel_ = new QLabel(this);
   statusWinrate_ = new QLabel(QString(), this);
   statusLead_ = new QLabel(QString(), this);
   statusTime_ = new QLabel(QStringLiteral("time: none"), this);
   statusInfo_ = new QLabel(QString(), this);
   statusBar()->addWidget(statusEngine_, 1);
+  statusBar()->addPermanentWidget(coordLabel_);
   statusBar()->addPermanentWidget(statusInfo_);
   statusBar()->addPermanentWidget(statusTime_);
   statusBar()->addPermanentWidget(statusLead_);
   statusBar()->addPermanentWidget(statusWinrate_);
+  connect(renderer_, &BoardRenderer::hoverChanged, this, [this](const QPoint& point) {
+    if (!board_.isValid(point.x(), point.y())) {
+      coordLabel_->clear();
+      return;
+    }
+    coordLabel_->setText(lizzie::pointToGtp(point.x(), point.y(), board_.width()));
+  });
 
   createActions();
   createMenus();

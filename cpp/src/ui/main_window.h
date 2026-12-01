@@ -161,6 +161,7 @@ class MainWindow : public QMainWindow {
   QMenu* recentMenu_ = nullptr;
   QLabel* statusEngine_ = nullptr;
   QLabel* statusWinrate_ = nullptr;
+  QLabel* coordLabel_ = nullptr;
   QLabel* statusLead_ = nullptr;
   QLabel* statusTime_ = nullptr;
   QLabel* statusInfo_ = nullptr;
