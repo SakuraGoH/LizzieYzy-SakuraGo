@@ -220,3 +220,5 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 
 因此 C++ 版的等价实现是「启动外部 readboard 程序 + 解析其协议行 + 把识别结果同步到棋谱树」。这件事不需要 OpenCV 等新依赖，可在后续用 `GtpEngine` 类似的方式实现 `ReadBoardClient`（QProcess + QTcpSocket，解析 `line` 协议）。当前版本未包含该客户端，其余功能不受影响。
 - ReadBoard 客户端：新增 `engine/readboard_client`（TCP 行协议：ready/version/start/re=/end/clear）与 `Engine → Read board...` 对话框；`readboard_test` 用假服务器验证 7 项行为；识别结果会作为根局面载入主棋盘并同步引擎。
+- 回归脚本 `scripts/test.ps1`：一键构建 + 运行 8 个测试套件，全部 PASS。
+- 发布走查（第 55 轮）：`package.ps1` 产出 165 个文件 / 30.2 MB（Qt DLL + assets + config + sound + save），打包目录 `lizzie.exe --smoke` 正常读主题并出图。

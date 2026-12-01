@@ -55,6 +55,16 @@ be reused as is.
 | `fox_test` | Fox protocol over a real TCP socket |
 | `engine_smoke` / `engine_analyze` / `engine_match_demo` / `engine_pk_test` | real KataGo integration |
 
+## Test suite
+
+```powershell
+pwsh cpp/scripts/test.ps1
+```
+
+Builds in Release and runs every console test (rules, game tree, SGF tree, GIB,
+coordinates, analysis parsing, theme, and the headless UI smoke test with the
+offscreen platform). All eight suites currently pass.
+
 ## Packaging
 
 ```powershell
