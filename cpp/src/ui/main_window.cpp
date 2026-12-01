@@ -1773,10 +1773,9 @@ void MainWindow::setFakeAnalysisForTest() {
     for (int i = 1; i <= 8; ++i) graph_->setWinrate(i, values[i - 1]);
   }
   const std::vector<int> path = tree_.pathTo(tree_.currentId());
-  double winrate = 50.0;
-  for (const int id : path) {
-    tree_.setWinrate(id, winrate);
-    winrate += 2.5;
+  const double pathWinrates[] = {50.0, 35.0, 37.0, 50.0, 52.0};
+  for (std::size_t i = 0; i < path.size() && i < 5; ++i) {
+    tree_.setWinrate(path[i], pathWinrates[i]);
   }
   if (moveList_) moveList_->refresh();
   if (variation_) variation_->refresh();

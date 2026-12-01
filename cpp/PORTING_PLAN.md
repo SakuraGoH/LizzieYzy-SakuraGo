@@ -226,3 +226,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 模块文档：为核心（board/game_tree/sgf/scoring）、引擎（analysis/leelaz/engine_match/fox_bridge）与主窗口头文件补写文件级说明，交代职责、数据流与对应 Java 类。
 - 悬停归属：分析含 ownership 时，悬停任意交叉点会在上方显示 `B 62%` 气泡（黑方视角），烟测截图验证。
 - 归属热力图：`View → Ownership heatmap` 按 ownership 给每个交叉点着色（黑正白负、透明度随置信度），开关状态存入 QSettings；烟测截图验证。
+- 失误标记：棋谱列表在胜率下降超过 10%（黑方看下降、白方看上升）的着法后显示 ⚠；烟测把首手设为 50%→35% 验证显示。

@@ -64,6 +64,13 @@ void MoveListWidget::refresh() {
                                : -1.0;
     if (winrate >= 0.0) {
       text += QStringLiteral("  %1%").arg(winrate, 0, 'f', 1);
+      const double previous =
+          i >= 1 ? tree_->winrate(path[static_cast<std::size_t>(i - 1)]) : -1.0;
+      if (previous >= 0.0) {
+        const double drop = node.lastColor == Stone::Black ? previous - winrate
+                                                           : winrate - previous;
+        if (drop > 10.0) text += QStringLiteral("  ⚠");
+      }
     }
     auto* item = new QListWidgetItem(text, list_);
     item->setData(Qt::UserRole, i);
