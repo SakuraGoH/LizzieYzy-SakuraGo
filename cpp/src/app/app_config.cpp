@@ -65,6 +65,49 @@ QString AppConfig::defaultPath() {
   return QDir::current().filePath("config.txt");
 }
 
+bool AppConfig::saveTo(const QString& filePath) const {
+  QJsonObject root;
+  QFile input(filePath);
+  if (input.open(QIODevice::ReadOnly)) {
+    const QJsonDocument document = QJsonDocument::fromJson(input.readAll());
+    if (document.isObject()) root = document.object();
+    input.close();
+  }
+
+  QJsonObject leelaz = root.value(QStringLiteral("leelaz")).toObject();
+  QJsonArray engineArray;
+  for (const EngineEntry& entry : engines) {
+    QJsonObject object;
+    object.insert(QStringLiteral("name"), entry.name);
+    object.insert(QStringLiteral("command"), entry.command);
+    object.insert(QStringLiteral("width"), entry.width);
+    object.insert(QStringLiteral("height"), entry.height);
+    object.insert(QStringLiteral("komi"), entry.komi);
+    object.insert(QStringLiteral("isDefault"), entry.isDefault);
+    object.insert(QStringLiteral("preload"), false);
+    object.insert(QStringLiteral("ip"), QString());
+    object.insert(QStringLiteral("port"), QString());
+    object.insert(QStringLiteral("userName"), QString());
+    object.insert(QStringLiteral("password"), QString());
+    object.insert(QStringLiteral("initialCommand"), QString());
+    object.insert(QStringLiteral("useJavaSSH"), false);
+    object.insert(QStringLiteral("useKeyGen"), false);
+    object.insert(QStringLiteral("keyGenPath"), QString());
+    engineArray.append(object);
+  }
+  leelaz.insert(QStringLiteral("engine-settings-list"), engineArray);
+  root.insert(QStringLiteral("leelaz"), leelaz);
+
+  QJsonObject ui = root.value(QStringLiteral("ui")).toObject();
+  ui.insert(QStringLiteral("board-width"), boardWidth);
+  ui.insert(QStringLiteral("board-height"), boardHeight);
+  root.insert(QStringLiteral("ui"), ui);
+
+  QFile output(filePath);
+  if (!output.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
+  output.write(QJsonDocument(root).toJson(QJsonDocument::Indented));
+  return true;
+}
 int AppConfig::defaultEngineIndex() const {
   for (int i = 0; i < engines.size(); ++i) {
     if (engines.at(i).isDefault) return i;

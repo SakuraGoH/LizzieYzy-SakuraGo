@@ -33,6 +33,9 @@ struct AppConfig {
 
   static AppConfig load(const QString& filePath, bool* ok = nullptr);
 
+  /** Write the engine list / board size back, preserving every other key. */
+  bool saveTo(const QString& filePath) const;
+
   /** Candidate config.txt locations: next to the executable, then the CWD. */
   static QString defaultPath();
 

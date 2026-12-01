@@ -2,6 +2,8 @@
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 #include <cstdio>
 
@@ -88,6 +90,19 @@ int main(int argc, char** argv) {
     for (const EngineEntry& entry : real.engines) {
       std::printf("  engine: %s (%dx%d)\n", qPrintable(entry.name), entry.width, entry.height);
     }
+
+    QTemporaryDir outDir;
+    const QString outPath = QDir(outDir.path()).filePath("config.txt");
+    check(real.saveTo(outPath), "saveTo writes config.txt");
+    bool againOk = false;
+    const AppConfig again = AppConfig::load(outPath, &againOk);
+    check(againOk && again.engines.size() == real.engines.size(),
+          "engine list survives save/load");
+    QFile saved(outPath);
+    saved.open(QIODevice::ReadOnly);
+    const QByteArray savedBytes = saved.readAll();
+    check(savedBytes.contains("\"engine-settings-list\""), "engine list key written");
+    check(savedBytes.contains("\"play-ponder\""), "unrelated keys preserved");
   }
 
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");

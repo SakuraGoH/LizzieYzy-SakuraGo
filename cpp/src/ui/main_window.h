@@ -61,6 +61,8 @@ class MainWindow : public QMainWindow {
   void onPromoteNode(int nodeId);
   void onDeleteNode(int nodeId);
   void onEditNodeComment(int nodeId);
+  void onForward();
+  void onManageEngines();
   void onOpenSgf();
   void onSaveSgf();
   void onChooseTheme();

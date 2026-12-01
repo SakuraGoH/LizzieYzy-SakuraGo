@@ -15,6 +15,7 @@
 #include <QFormLayout>
 #include <QIcon>
 #include <QInputDialog>
+#include <QKeySequence>
 #include <QLabel>
 #include <QMenuBar>
 #include <QMessageBox>
@@ -30,6 +31,7 @@
 #include "engine/leelaz.h"
 #include "ui/board_renderer.h"
 #include "ui/engine_match_dialog.h"
+#include "ui/engine_manager_dialog.h"
 #include "ui/fox_dialog.h"
 #include "ui/move_list.h"
 #include "ui/theme.h"
@@ -247,23 +249,35 @@ void MainWindow::createActions() {
 
 void MainWindow::createMenus() {
   QMenu* fileMenu = menuBar()->addMenu(QStringLiteral("&File"));
-  fileMenu->addAction(QStringLiteral("New game..."), this, &MainWindow::onNewGameDialog);
+  fileMenu->addAction(QStringLiteral("New game..."), this, &MainWindow::onNewGameDialog)
+      ->setShortcut(QKeySequence::New);
   fileMenu->addAction(QStringLiteral("Clear board"), this, &MainWindow::onNewGame);
   fileMenu->addSeparator();
-  fileMenu->addAction(QStringLiteral("Open SGF..."), this, &MainWindow::onOpenSgf);
-  fileMenu->addAction(QStringLiteral("Save SGF..."), this, &MainWindow::onSaveSgf);
+  fileMenu->addAction(QStringLiteral("Open SGF..."), this, &MainWindow::onOpenSgf)
+      ->setShortcut(QKeySequence::Open);
+  fileMenu->addAction(QStringLiteral("Save SGF..."), this, &MainWindow::onSaveSgf)
+      ->setShortcut(QKeySequence::Save);
   fileMenu->addSeparator();
   fileMenu->addAction(QStringLiteral("Theme..."), this, &MainWindow::onChooseTheme);
   fileMenu->addSeparator();
-  fileMenu->addAction(QStringLiteral("Quit"), qApp, &QApplication::quit);
+  fileMenu->addAction(QStringLiteral("Quit"), qApp, &QApplication::quit)
+      ->setShortcut(QKeySequence::Quit);
 
   QMenu* gameMenu = menuBar()->addMenu(QStringLiteral("&Game"));
-  gameMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass);
-  gameMenu->addAction(QStringLiteral("Undo"), this, &MainWindow::onUndo);
+  gameMenu->addAction(QStringLiteral("Back"), this, &MainWindow::onUndo)
+      ->setShortcut(QKeySequence(Qt::Key_Left));
+  gameMenu->addAction(QStringLiteral("Forward"), this, &MainWindow::onForward)
+      ->setShortcut(QKeySequence(Qt::Key_Right));
+  gameMenu->addSeparator();
+  gameMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass)
+      ->setShortcut(QKeySequence(Qt::Key_P));
+  gameMenu->addAction(QStringLiteral("Undo"), this, &MainWindow::onUndo)
+      ->setShortcut(QKeySequence::Undo);
 
   QMenu* engineMenu = menuBar()->addMenu(QStringLiteral("&Engine"));
   engineMenu->addAction(QStringLiteral("Start selected engine"), this,
                         &MainWindow::onStartSelectedEngine);
+  engineMenu->addAction(QStringLiteral("Manage engines..."), this, &MainWindow::onManageEngines);
   engineMenu->addAction(QStringLiteral("Engine match..."), this, &MainWindow::onEngineMatch);
   engineMenu->addAction(QStringLiteral("Fox direct..."), this, &MainWindow::onFoxDialog);
   engineMenu->addAction(QStringLiteral("Load engine..."), this, &MainWindow::onLoadEngine);
@@ -274,8 +288,8 @@ void MainWindow::createMenus() {
   QMenu* helpMenu = menuBar()->addMenu(QStringLiteral("&Help"));
   helpMenu->addAction(QStringLiteral("About"), this, [this]() {
     QMessageBox::about(this, QStringLiteral("About"),
-                       QStringLiteral("LizzieYzy C++ port\nPhase 2: rules, renderer, GTP engine, "
-                                      "engine match, Fox protocol."));
+                       QStringLiteral("LizzieYzy C++ port\nPhase 3: rules, game tree, SGF "
+                                      "variations, GTP engine, engine match, Fox protocol."));
   });
 }
 
@@ -461,6 +475,35 @@ void MainWindow::onMoveSelected(int moveNumber) {
   if (moveList_) moveList_->selectMove(moveNumber);
   restartAnalysisIfNeeded();
   updateStatus();
+}
+
+void MainWindow::onForward() {
+  if (!tree_.forward()) return;
+  applyTreeToBoard();
+  syncEnginePosition();
+  restartAnalysisIfNeeded();
+  updateStatus();
+}
+
+void MainWindow::onManageEngines() {
+  const QString path = AppConfig::defaultPath();
+  EngineManagerDialog dialog(config_.engines, this);
+  if (dialog.exec() != QDialog::Accepted) return;
+  config_.engines = dialog.engines();
+  if (!config_.saveTo(path)) {
+    QMessageBox::warning(this, QStringLiteral("Engines"),
+                         QStringLiteral("Cannot write config.txt."));
+    return;
+  }
+  if (engineCombo_) {
+    engineCombo_->clear();
+    for (const EngineEntry& entry : config_.engines) {
+      engineCombo_->addItem(entry.name.isEmpty() ? entry.command : entry.name);
+    }
+    engineCombo_->setCurrentIndex(config_.defaultEngineIndex());
+    engineCombo_->setEnabled(!config_.engines.isEmpty());
+  }
+  statusWinrate_->setText(QStringLiteral("saved %1 engines").arg(config_.engines.size()));
 }
 
 void MainWindow::onChooseTheme() {

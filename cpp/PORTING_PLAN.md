@@ -123,7 +123,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | 4 主界面 | 🚧 | 主窗口（落子/悔棋/跳转全部走 GameTree）+ 变化树面板 + 棋谱列表 + SGF + 主题切换 + 引擎/对战/野狐对话框 |
 | 5 对话框 | ⬜ | 未开始 |
 | 6 外部工具 | ⬜ | 未开始 |
-| 7 打包 | 🚧 | `scripts/package.ps1`：构建 + windeployqt + 捆绑 assets/config，产出可双击运行的 `dist\LizzieYzyCpp\lizzie.exe`（已实测启动） |
+| 7 打包 | 🚧 | `scripts/package.ps1` 产出独立 `lizzie.exe`；引擎列表可在 GUI 内增删改并写回 `config.txt`（保留其他键） |
 
 已验证：
 - `lizzie_rules_test`：22 项断言全部通过。
@@ -146,3 +146,5 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 变化树面板（QTreeWidget 版）显示 root→主线/分支，点击节点切换。
 - 变化树右键菜单：设为主线（promote）、删除分支、编辑解说；解说写入 SGF `C[]`。
 - SGF 读写升级为完整树：`parseSgfTree` / `writeSgfTree` 支持分支 `(;B[..])(;W[..])`、解说、pass（`B[]`/`W[tt]`），`sgf_tree_test` 15 项断言通过。
+- 引擎管理对话框：表格增/删/改引擎（名称/命令/尺寸/贴目/默认），保存回 `config.txt`（`AppConfig::saveTo` 只改 engine-settings-list 与 ui 尺寸，其余键原样保留，已用真实 config 验证）。
+- 快捷键：Ctrl+N 新局、Ctrl+O 打开 SGF、Ctrl+S 保存、Ctrl+Z 悔棋、←/→ 后退/前进、P 停一手。
