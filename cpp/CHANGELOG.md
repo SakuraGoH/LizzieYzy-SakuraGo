@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1 — drawing and deployment checks
+
+- Freehand drawing on the board (View -> Draw on board, Clear drawing), the local
+  counterpart of the Java painting tool.
+- `--smoke` reports the resolved config path/engine count and sound availability;
+  scripts/verify_dropin.ps1 checks a packaged build against the deployed Java config.
+- Tests: twenty-two suites, including Java config compatibility and a two-engine
+  KataGo match demo.
+
 ## 0.5.0 — board workspace
 
 - Embedded board workspace: several independent boards as tabs in one window, each
