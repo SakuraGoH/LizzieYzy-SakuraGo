@@ -123,7 +123,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | 4 主界面 | 🚧 | 主窗口 + 菜单 + 工具栏 + 引擎下拉/新局/对战/野狐对话框 + 棋谱列表 + SGF 打开保存 + 实时分析 |
 | 5 对话框 | ⬜ | 未开始 |
 | 6 外部工具 | ⬜ | 未开始 |
-| 7 打包 | 🚧 | 已能直接读取现有 `config.txt`（10 个引擎、棋盘尺寸、飞刀设置） |
+| 7 打包 | 🚧 | `scripts/package.ps1`：构建 + windeployqt + 捆绑 assets/config，产出可双击运行的 `dist\LizzieYzyCpp\lizzie.exe`（已实测启动） |
 
 已验证：
 - `lizzie_rules_test`：22 项断言全部通过。
@@ -139,3 +139,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 引擎对战对话框（双引擎、尺寸、贴目、手数）与野狐直连对话框（端口、状态、日志）已接入主窗口；野狐 AI 回合自动 genmove 并回包 AFPLAY。
 - 棋谱列表（手数/颜色/坐标，点击跳转到该手）与 SGF 打开/保存已接入主窗口；`Board::moveTo` 支持跳转，`redo` 支持前进。
 - `theme_test`：14 项断言通过（真实 `newtheme/theme.txt` 的字体/阴影/纯色开关 + 合成主题的自定义文件名与标志）。
+- 打包实测：`dist\LizzieYzyCpp\lizzie.exe --smoke` 独立启动（Qt DLL 齐全），自动找到 `assets/newtheme`，读取捆绑的 `config.txt`（引擎下拉显示 Knife test）。

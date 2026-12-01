@@ -1,0 +1,55 @@
+param(
+  [string]$QtBin = "D:\Qt\6.8.0\msvc2022_64\bin",
+  [string]$CMake = "D:\bin\cmake.exe",
+  [string]$OutDir = "",
+  [string]$ConfigSource = ""
+)
+
+$ErrorActionPreference = "Stop"
+$cpp = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$build = Join-Path $cpp "build"
+if ([string]::IsNullOrEmpty($OutDir)) {
+  $OutDir = Join-Path (Split-Path $cpp -Parent) "dist\LizzieYzyCpp"
+}
+
+Write-Host "== configure =="
+& $CMake -S $cpp -B $build -G "Visual Studio 18 2026" -A x64 `
+  -DLIZZIE_WITH_QT=ON -DCMAKE_PREFIX_PATH=(Split-Path $QtBin)
+
+Write-Host "== build =="
+& $CMake --build $build --config Release --target lizzie_qt
+if ($LASTEXITCODE -ne 0) { throw "build failed" }
+
+Write-Host "== assemble $OutDir =="
+New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+Copy-Item (Join-Path $build "Release\lizzie_qt.exe") (Join-Path $OutDir "lizzie.exe") -Force
+
+$windeployqt = Join-Path $QtBin "windeployqt.exe"
+if (Test-Path $windeployqt) {
+  & $windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw `
+    (Join-Path $OutDir "lizzie.exe")
+} else {
+  Write-Warning "windeployqt not found at $windeployqt"
+}
+
+$assets = Join-Path (Split-Path $cpp -Parent) "src\main\resources\assets"
+$themeDest = Join-Path $OutDir "assets"
+New-Item -ItemType Directory -Force -Path $themeDest | Out-Null
+Copy-Item (Join-Path $assets "newtheme") (Join-Path $themeDest "newtheme") -Recurse -Force
+Get-ChildItem -Path $assets -Filter *.png | Copy-Item -Destination $themeDest -Force
+
+if ([string]::IsNullOrEmpty($ConfigSource)) {
+  $candidates = @(
+    (Join-Path (Split-Path $cpp -Parent) "LizzieYzy-FoxDist\config.txt"),
+    (Join-Path ([Environment]::GetFolderPath("Desktop")) "LizzieYzy-FoxDist\config.txt")
+  )
+  foreach ($candidate in $candidates) {
+    if (Test-Path $candidate) { $ConfigSource = $candidate; break }
+  }
+}
+if (-not [string]::IsNullOrEmpty($ConfigSource) -and (Test-Path $ConfigSource)) {
+  Copy-Item $ConfigSource (Join-Path $OutDir "config.txt") -Force
+  Write-Host "config.txt copied from $ConfigSource"
+}
+
+Write-Host "== done: $OutDir =="

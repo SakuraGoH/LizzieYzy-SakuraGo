@@ -1,13 +1,38 @@
 #include <QApplication>
 #include <QDir>
+#include <QFileInfo>
 #include <QFont>
 #include <QPixmap>
+#include <QStringList>
 #include <QTimer>
 #include <cstdio>
 
 #include "ui/board_renderer.h"
 #include "ui/main_window.h"
 #include "ui/theme.h"
+
+namespace {
+
+bool looksLikeThemeDir(const QString& dir) {
+  return QFileInfo::exists(QDir(dir).filePath(QStringLiteral("theme.txt"))) ||
+         QFileInfo::exists(QDir(dir).filePath(QStringLiteral("board.png")));
+}
+
+/** Explicit argument first, then the assets bundled next to the executable. */
+QString resolveThemeDir(const QString& requested) {
+  QStringList candidates{requested};
+  const QString exeDir = QCoreApplication::applicationDirPath();
+  candidates << QDir(exeDir).filePath(QStringLiteral("assets/newtheme"))
+             << QDir(exeDir).filePath(QStringLiteral("newtheme"))
+             << QDir::current().filePath(QStringLiteral("assets/newtheme"))
+             << QDir::current().filePath(QStringLiteral("newtheme"));
+  for (const QString& candidate : candidates) {
+    if (looksLikeThemeDir(candidate)) return candidate;
+  }
+  return requested;
+}
+
+}  // namespace
 
 int main(int argc, char** argv) {
   QApplication app(argc, argv);
@@ -23,7 +48,7 @@ int main(int argc, char** argv) {
     }
   }
 
-  lizzie::ui::Theme::instance().load(themeDir);
+  lizzie::ui::Theme::instance().load(resolveThemeDir(themeDir));
   {
     const lizzie::ui::Theme& theme = lizzie::ui::Theme::instance();
     std::printf("theme: font='%s' uiFont='%s' shadow=%d pureStone=%d pureBoard=%d\n",
