@@ -1,0 +1,51 @@
+# Changelog
+
+## 0.3.0 — milestone 100
+
+The C++ port now covers the daily-use feature set of the Java build and ships a
+working Windows distribution.
+
+Core
+
+- Board rules (captures, ko, suicide, pass), game tree with variations, SGF
+  (including `HA`/`AB` handicap setup), GIB import, scoring and territory maps,
+  rule sets (Chinese/Japanese/Korean/AGA) and handicap placement.
+- Clock/time control, game info editing, automatic game end on two passes and
+  resign.
+
+Engine
+
+- GTP transport with a FIFO reply queue, KataGo/Leela Zero handshake, genmove,
+  continuous analysis, ownership parsing, engine parameters (`kata-set-param`),
+  engine match, engine PK and self-play, GTP console, engine exit detection.
+- Fox Weiqi protocol server with auto-play, readboard protocol client, batch
+  analysis (single and multi-file with CSV export).
+
+Interface
+
+- Themed board renderer: coordinates, last move, candidates, markups, territory,
+  ownership heatmap and hover ownership, hints, PV ghost stones, move numbers,
+  move quality marks, flipping, zoom, stone sounds.
+- Docks: moves, variations, comment, winrate graph, candidates; independent
+  boards (multiple, modeless, with their own engine, analysis and two-way sync).
+- Dialogs: new game (with handicap), game info, engine manager, match, PK, Fox,
+  readboard, tsumego browser with progress, settings, theme, board editor, batch
+  analysis, first-use.
+- Import/export: SGF open/save, GIB, clipboard SGF, HTML report, board/winrate
+  images, HTML report with embedded board.
+
+Packaging
+
+- `scripts/package.ps1` builds a runnable directory and an optional zip
+  (~15 MB), `scripts/test.ps1` runs fifteen test suites.
+
+## 0.2.0
+
+- Multiple independent boards, two-way syncing, sub-board analysis.
+- Move numbers, quality marks, candidate list with score column, PV ghosts.
+- Handicap games end-to-end, game info editor, CSV export, winrate image export.
+
+## 0.1.0
+
+- First complete vertical slice: rules, game tree, SGF/GIB, GTP engine, analysis
+  panel, engine match/PK, Fox protocol, packaging script.

@@ -55,6 +55,13 @@ be reused as is.
 | `fox_test` | Fox protocol over a real TCP socket |
 | `engine_smoke` / `engine_analyze` / `engine_match_demo` / `engine_pk_test` | real KataGo integration |
 
+## Status
+
+Version 0.3.0 covers the daily-use feature set of the Java build (see
+[CHANGELOG.md](CHANGELOG.md)). Fifteen test suites cover rules, trees, SGF/GIB,
+handicap, analysis parsing, GTP/Leelaz transport, the readboard protocol, the UI
+panels and an end-to-end UI run.
+
 ## Recent additions
 
 - Multiple modeless independent boards with two-way position sync and their own
