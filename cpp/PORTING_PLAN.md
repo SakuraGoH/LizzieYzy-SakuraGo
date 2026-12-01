@@ -258,3 +258,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 副盘分析：副盘新增 `Analyze` 开关（独立引擎实时分析，结果画在副盘并显示最佳手），并补上副盘引擎局面同步（每次局面变化重放着法），避免分析与实际局面不一致。
 - 引擎管理：`Engine → Restart current engine`（按当前引擎重启）与 `Shut down all engines`（关闭主引擎和所有副盘）。
 - 第 88 轮：版本号提升到 0.2.0；11 个测试套件全 PASS；打包 zip 15.4 MB、发布目录 smoke 正常。
+- 图像导出：`File → Save winrate graph...` 把胜率图保存为 PNG（`Save board image...` 与 `Copy board image` 此前已有）。

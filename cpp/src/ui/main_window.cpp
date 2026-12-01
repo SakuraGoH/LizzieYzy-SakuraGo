@@ -423,6 +423,16 @@ void MainWindow::createMenus() {
   });
   fileMenu->addAction(QStringLiteral("Copy board image"), this,
                       [this]() { QApplication::clipboard()->setPixmap(renderer_->grab()); });
+  fileMenu->addAction(QStringLiteral("Save winrate graph..."), this, [this]() {
+    if (!graph_) return;
+    const QString path = QFileDialog::getSaveFileName(
+        this, QStringLiteral("Save winrate graph"), QStringLiteral("winrate.png"),
+        QStringLiteral("PNG image (*.png)"));
+    if (path.isEmpty()) return;
+    if (graph_->grab().save(path, "PNG")) {
+      statusWinrate_->setText(QStringLiteral("saved %1").arg(QFileInfo(path).fileName()));
+    }
+  });
   fileMenu->addAction(QStringLiteral("Open GIB..."), this, &MainWindow::onOpenGib);
   fileMenu->addAction(QStringLiteral("Open SGF..."), this, &MainWindow::onOpenSgf)
       ->setShortcut(QKeySequence::Open);
