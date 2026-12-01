@@ -79,7 +79,6 @@ void GtpEngine::send(const QString& command) {
   pending_.push_back(nullptr);  // setup commands still answer, keep the FIFO aligned
   process_->write(command.toUtf8());
   process_->write("\n");
-  process_->waitForBytesWritten(50);
 }
 
 void GtpEngine::command(const QString& cmd, std::function<void(const QString&)> onReply) {
@@ -87,7 +86,6 @@ void GtpEngine::command(const QString& cmd, std::function<void(const QString&)> 
   pending_.push_back(std::move(onReply));
   process_->write(cmd.toUtf8());
   process_->write("\n");
-  process_->waitForBytesWritten(50);
 }
 
 void GtpEngine::handleStdout() {

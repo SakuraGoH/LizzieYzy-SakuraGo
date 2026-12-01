@@ -71,7 +71,7 @@ int main(int argc, char** argv) {
   QObject::connect(&guard, &QTimer::timeout, []() { QCoreApplication::quit(); });
   guard.start(300000);
 
-  batch.start(1500, true);
+  batch.start(400, true);
   app.exec();
   batch.stop();
 

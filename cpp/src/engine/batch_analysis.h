@@ -34,10 +34,15 @@ class BatchAnalysis : public QObject {
   void finishPosition();
   void onAnalysis(const lizzie::AnalysisInfo& info);
   void syncEngineToNode(int nodeId);
+  void startAnalysisForCurrent();
 
   Leelaz* engine_ = nullptr;
   GameTree* tree_ = nullptr;
   QTimer timer_;
+  QTimer delayTimer_;
+  int timePerMoveMs_ = 1000;
+  int currentNode_ = -1;
+  int extensionCount_ = 0;
   std::vector<int> line_;
   std::size_t index_ = 0;
   int analyzed_ = 0;

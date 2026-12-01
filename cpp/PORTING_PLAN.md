@@ -325,4 +325,7 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 版本 **0.4.3**；20 个测试套件（含 feidao 规则/演示、5 个 UI 套件、GTP/Leelaz、readboard、Fox、退出路径、棋谱浏览器）全部 PASS。
 - 证据：`test.ps1` 全绿、`package.ps1 -Zip` 产出可运行目录与 zip、发布目录 `--smoke` 出图、`--version` 输出 0.4.3。
 - 与 Java 的功能对照见 `PARITY.md`；剩余差异仅为外部服务（跑谱贡献/分布式训练，已用本地导出替代）与少量装饰性渲染。
-- 批量分析真机验证：`batch_engine_demo` 在 KataGo 上对 9 路 7 个局面逐手分析（1.5s/手），`progress 0..6/7`，`analyzed=7`、6 个节点写入胜率；间隔过短（<1s）时可能采不到 info，属引擎启动/同步开销所致，界面默认 1s 可通过设置调整。
+- 批量分析真机验证与改进：`batch_engine_demo` 在 KataGo 上分析 9 路 7 个局面，现在 400ms/手 也能拿到胜率（`analyzed=7`、6 个节点写入）。改进点：
+  - 每个局面同步后先等 150ms 再开始计时分析；
+  - 若计时结束仍无 info，自动延长最多 2 次，避免短间隔丢数据；
+  - 移除 GTP 发送时每命令 `waitForBytesWritten(50)` 的阻塞等待，命令下发更快（UI 更顺）。
