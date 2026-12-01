@@ -44,7 +44,7 @@ not applicable (external service or platform specific), ❌ not ported.
 | MoveListFrame / VariationTree | ✅ | `ui/move_list`, `ui/variation_tree` |
 | WinrateGraph | ✅ | series, save as image |
 | Candidate list / analysis panel | ✅ | table with winrate, score, visits, PV |
-| Comment / game info | ✅ | comment edit, game info dialog |
+| Comment / game info / node info | ✅ | comment edit, game info dialog, current-node information |
 | Tsumego capture + browser + progress | ✅ | capture region, browser, progress JSON |
 | Board editor | ✅ | set up position |
 | Menus: New/Open/Save/Export/Share helpers | ✅ | SGF/GIB/clipboard/HTML report/images/CSV |

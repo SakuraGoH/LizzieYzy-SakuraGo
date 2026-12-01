@@ -700,7 +700,21 @@ void MainWindow::createMenus() {
   feidaoMenu->addAction(QStringLiteral("Sickle (3 in a row)"), this, [this]() { startFeidao(1); });
   gameMenu->addAction(QStringLiteral("Flatten moves (no undo)"), this, &MainWindow::onFlatten);
   gameMenu->addAction(QStringLiteral("Resign"), this, &MainWindow::onResign);
-  gameMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass)
+  gameMenu->addAction(QStringLiteral("Current node info..."), this, [this]() {
+    const GameTree::Node& node = tree_.node(tree_.currentId());
+    const QString move =
+        node.parent < 0 ? QStringLiteral("root")
+                        : (node.pass ? QStringLiteral("pass")
+                                     : lizzie::pointToGtp(node.x, node.y, tree_.width()));
+    QString info = QStringLiteral("move #%1  %2\nwinrate: %3\nchildren: %4\ncomment: %5")
+                       .arg(node.data.moveNumber)
+                       .arg(move)
+                       .arg(node.winrate >= 0.0 ? QStringLiteral("%1%").arg(node.winrate, 0, 'f', 1)
+                                                : QStringLiteral("-"))
+                       .arg(tree_.children(tree_.currentId()).size())
+                       .arg(QString::fromStdString(node.comment));
+    QMessageBox::information(this, QStringLiteral("Node info"), info);
+  });  gameMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass)
       ->setShortcut(QKeySequence(Qt::Key_P));
   gameMenu->addAction(QStringLiteral("Undo"), this, &MainWindow::onUndo)
       ->setShortcut(QKeySequence::Undo);
