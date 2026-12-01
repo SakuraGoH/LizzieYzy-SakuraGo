@@ -2,7 +2,8 @@ param(
   [string]$QtBin = "D:\Qt\6.8.0\msvc2022_64\bin",
   [string]$CMake = "D:\bin\cmake.exe",
   [string]$OutDir = "",
-  [string]$ConfigSource = ""
+  [string]$ConfigSource = "",
+  [switch]$Zip
 )
 
 $ErrorActionPreference = "Stop"
@@ -62,6 +63,13 @@ $soundSource = Join-Path ([Environment]::GetFolderPath("Desktop")) "LizzieYzy-Fo
 if (Test-Path $soundSource) {
   Copy-Item $soundSource (Join-Path $OutDir "sound") -Recurse -Force
   Write-Host "sound effects copied"
+}
+
+if ($Zip) {
+  $zipPath = Join-Path (Split-Path $OutDir -Parent) ("LizzieYzyCpp-" + (Get-Date -Format "yyyyMMdd") + ".zip")
+  if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+  Compress-Archive -Path (Join-Path $OutDir "*") -DestinationPath $zipPath -CompressionLevel Optimal
+  Write-Host "zip: $zipPath"
 }
 
 Write-Host "== done: $OutDir =="

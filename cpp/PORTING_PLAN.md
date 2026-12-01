@@ -228,3 +228,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 归属热力图：`View → Ownership heatmap` 按 ownership 给每个交叉点着色（黑正白负、透明度随置信度），开关状态存入 QSettings；烟测截图验证。
 - 失误标记：棋谱列表在胜率下降超过 10%（黑方看下降、白方看上升）的着法后显示 ⚠；烟测把首手设为 50%→35% 验证显示。
 - 提示功能：`Game → Hint (best move)` 分析 2 秒后用蓝色圆环 + H 标出推荐点并在状态栏给出胜率；落子/跳转会清除提示。烟测截图验证 Q16 处的 H 标记。
+- 发布完善：窗口图标取 `assets/logo.png`；About 显示版本（CMake `PROJECT_VERSION`）；`package.ps1 -Zip` 额外产出 `dist/LizzieYzyCpp-YYYYMMDD.zip`（本次 15.4 MB）。

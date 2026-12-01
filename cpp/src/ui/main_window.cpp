@@ -78,6 +78,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   resize(820, 900);
   setWindowTitle(QStringLiteral("LizzieYzy C++"));
   setAcceptDrops(true);
+  const QString iconPath =
+      QDir(Theme::instance().assetsDirectory()).filePath(QStringLiteral("logo.png"));
+  if (QFileInfo::exists(iconPath)) setWindowIcon(QIcon(iconPath));
 
   connect(renderer_, &BoardRenderer::movePlayed, this, &MainWindow::onMovePlayed);
   connect(renderer_, &BoardRenderer::capturedRegion, this, [this](const QRect& region) {
@@ -708,9 +711,11 @@ void MainWindow::createMenus() {
 
   QMenu* helpMenu = menuBar()->addMenu(QStringLiteral("&Help"));
   helpMenu->addAction(QStringLiteral("About"), this, [this]() {
-    QMessageBox::about(this, QStringLiteral("About"),
-                       QStringLiteral("LizzieYzy C++ port\nPhase 3: rules, game tree, SGF "
-                                      "variations, GTP engine, engine match, Fox protocol."));
+    const QString text =
+        QStringLiteral("LizzieYzy C++ port\nVersion ") + QStringLiteral(LIZZIE_VERSION) +
+        QStringLiteral("\nrules, game tree, SGF/GIB, GTP analysis, engine match/PK, "
+                       "Fox protocol, readboard, tsumego.");
+    QMessageBox::about(this, QStringLiteral("About"), text);
   });
 }
 
