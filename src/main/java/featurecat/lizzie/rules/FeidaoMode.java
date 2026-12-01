@@ -10,8 +10,9 @@ import java.util.Random;
 /**
  * 飞刀围棋：11 路棋盘，黑白双方每局各有 3 把飞刀或 3 把镰刀，双方道具类型相同。
  *
- * <p>道具在第 11~48 手之间随机发动：飞刀让该方连下 2 手，镰刀连下 3 手。发动前会在对手落子 结束、轮到该方时先提示一次，然后该方连续落子（棋盘记录里就是同一方连着几个子，不插入假
- * pass）； 引擎那边则用 {@code play <对手> pass} 让出这一手，保证 GTP 局面与棋盘一致。
+ * <p>道具在固定区间内随机发动：飞刀 11~54 手，镰刀 11~60 手（把连下产生的 pass 也算进手数）。 飞刀让该方连下 2 手，镰刀连下 3
+ * 手。发动前会在对手落子结束、轮到该方时先提示一次，然后该方连续落子 （棋盘记录里就是同一方连着几个子，不插入假 pass）；引擎那边则用 {@code play <对手> pass}
+ * 让出这一手， 保证 GTP 局面与棋盘一致。
  */
 public final class FeidaoMode {
   /** 飞刀：连下 2 手。 */
@@ -21,10 +22,14 @@ public final class FeidaoMode {
 
   public static final int USES_PER_SIDE = 3;
   public static final int BOARD_SIZE = 11;
-  /** 发动窗口：第 11~48 手（按落子手数，不数 pass）。 */
+  /** 发动窗口从第 11 手开始。 */
   public static final int MIN_STONE = 11;
 
-  public static final int MAX_STONE = 48;
+  /** 飞刀：双方各 3 次、每次 1 手 pass，共 6 手 pass，窗口到 48 + 6 = 54 手。 */
+  public static final int MAX_STONE_DAGGER = 54;
+
+  /** 镰刀：双方各 3 次、每次 2 手 pass，共 12 手 pass，窗口到 48 + 12 = 60 手。 */
+  public static final int MAX_STONE_SICKLE = 60;
 
   private static final Random RANDOM = new Random();
 
@@ -38,6 +43,8 @@ public final class FeidaoMode {
 
   private static int stoneCount = 0;
   private static List<List<Integer>> triggers = new ArrayList<>();
+  /** 每一方下一次要检查的发动点下标（防止连下跳过某个发动点）。 */
+  private static int[] triggerPos = new int[] {0, 0};
   /** 连下进行中：下一手必须由这一方落子。 */
   private static Stone forcedColor = null;
   /** 刚落子的一方还需要再下一手（供引擎对战/人机对弈继续调用 genmove）。 */
@@ -89,6 +96,11 @@ public final class FeidaoMode {
     return result;
   }
 
+  /** 本局道具的发动窗口上限：飞刀 54 手，镰刀 60 手（把连下产生的 pass 算进手数）。 */
+  public static int maxStone() {
+    return type == TYPE_SICKLE ? MAX_STONE_SICKLE : MAX_STONE_DAGGER;
+  }
+
   /** 开始新的一局：随机决定道具类型，并随机决定双方各 3 次的发动时机。 */
   public static void startGame() {
     resetState();
@@ -96,7 +108,17 @@ public final class FeidaoMode {
     type = Lizzie.config.feidaoType >= 0 ? Lizzie.config.feidaoType : RANDOM.nextInt(2);
     generateTriggers();
     running = true;
-    BoardToast.show("飞刀围棋：本局道具【" + typeName() + "】，双方各 " + USES_PER_SIDE + " 把", 2500);
+    BoardToast.show(
+        "飞刀围棋：本局道具【"
+            + typeName()
+            + "】，双方各 "
+            + USES_PER_SIDE
+            + " 把，第 "
+            + MIN_STONE
+            + "~"
+            + maxStone()
+            + " 手随机发动",
+        3000);
   }
 
   /** 结束本局（清盘、退出对局时调用）。 */
@@ -123,6 +145,7 @@ public final class FeidaoMode {
     extra = new int[] {0, 0};
     plays = new int[] {0, 0};
     stoneCount = 0;
+    triggerPos = new int[] {0, 0};
     forcedColor = null;
     pendingChain = null;
     triggers = new ArrayList<>();
@@ -159,9 +182,15 @@ public final class FeidaoMode {
   private static void armForNext(Stone color) {
     int idx = color.isBlack() ? 0 : 1;
     int nextStoneNumber = stoneCount + 1;
-    if (nextStoneNumber < MIN_STONE || nextStoneNumber > MAX_STONE) return;
+    if (nextStoneNumber < MIN_STONE) return;
     if (remaining[idx] <= 0) return;
-    if (!triggers.get(idx).contains(plays[idx] + 1)) return;
+    List<Integer> list = triggers.get(idx);
+    int pos = triggerPos[idx];
+    if (pos >= list.size()) return;
+    // 到达这个发动点就发动；连下时该方可能一手接一手地走，把发动点“越过”了，
+    // 这里用 >= 判断，让被越过的发动点落在下一手补发，保证每方 3 次都能用完。
+    if (plays[idx] + 1 < list.get(pos)) return;
+    triggerPos[idx] = pos + 1;
     remaining[idx]--;
     extra[idx] = chainLength() - 1;
     BoardToast.show(
@@ -178,14 +207,16 @@ public final class FeidaoMode {
   /**
    * 为每一方随机挑 3 个发动点。
    *
-   * <p>发动点按“该方自己的第几手”计算：11~48 手大致对应每方第 7~21 手，因此在这个区间里挑 3 个 互相至少隔 3 手的点。
+   * <p>发动点按“该方自己的第几手”计算：飞刀窗口 11~54 手大致对应每方第 6~27 手，镰刀窗口 11~60 手 大致对应第 6~30 手，因此在这个区间里挑 3 个互相至少隔 3
+   * 手的点。
    */
   private static void generateTriggers() {
+    int maxOrdinal = (maxStone() + 1) / 2;
     for (int c = 0; c < 2; c++) {
       List<Integer> list = new ArrayList<>();
       int guard = 0;
       while (list.size() < USES_PER_SIDE && guard++ < 2000) {
-        int k = 7 + RANDOM.nextInt(15);
+        int k = 6 + RANDOM.nextInt(maxOrdinal - 6 + 1);
         boolean ok = true;
         for (int t : list) {
           if (Math.abs(t - k) < 3) {

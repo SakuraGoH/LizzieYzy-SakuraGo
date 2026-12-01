@@ -40,7 +40,7 @@ The project remains a desktop Swing application and keeps the original LizzieYzy
 - 11x11 board variant for **human vs engine (Genmove mode)** and **engine matches (Genmove mode)**.
 - Enable it in **Game → 飞刀围棋(11路)**; the item type is picked at game start, or fixed in **Game → 飞刀道具**.
 - Both sides carry three items of the same type: 飞刀 (flying dagger) plays 2 stones in a row, 镰刀 (sickle) plays 3 in a row.
-- Items fire at random between stone 11 and 48; each side gets exactly three uses.
+- Items fire at random between stone 11 and 54 for 飞刀 (6 passes in the game) or 11 and 60 for 镰刀 (12 passes); each side gets exactly three uses.
 - The prompt appears right after the opponent's last stone, i.e. just before the item takes effect, as a non-blocking toast that disappears by itself.
 - A chain is recorded as the same side placing consecutive stones; the engines stay in sync through a compensating `play <opponent> pass`, so no fake move appears in the game record.
 - Analysis-mode games are not supported yet; feidao is skipped there and a notice is shown.
