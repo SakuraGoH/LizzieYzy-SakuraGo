@@ -271,6 +271,7 @@ void MainWindow::applyTreeToBoard() {
   renderer_->setBoard(&board_);
   renderer_->setMarkups(tree_.markups(tree_.currentId()));
   renderer_->setHint(std::nullopt);
+  updateMoveNumbers();
   if (showEstimate_) renderer_->setTerritory(territoryMap(board_));
   renderer_->update();
   if (commentView_) {
@@ -723,6 +724,15 @@ void MainWindow::createMenus() {
     IndependentBoardDialog dialog(config_.engines.at(index), this);
     dialog.exec();
   });
+  auto* numbersAction = viewMenu->addAction(QStringLiteral("Move numbers"));
+  numbersAction->setCheckable(true);
+  numbersAction->setChecked(QSettings().value(QStringLiteral("view/moveNumbers"), false).toBool());
+  showMoveNumbers_ = numbersAction->isChecked();
+  connect(numbersAction, &QAction::toggled, this, [this](bool enabled) {
+    showMoveNumbers_ = enabled;
+    QSettings().setValue(QStringLiteral("view/moveNumbers"), enabled);
+    updateMoveNumbers();
+  });
   auto* heatmapAction = viewMenu->addAction(QStringLiteral("Ownership heatmap"));
   heatmapAction->setCheckable(true);
   heatmapAction->setChecked(QSettings().value(QStringLiteral("view/heatmap"), false).toBool());
@@ -821,6 +831,20 @@ void MainWindow::onNewGame() {
   }
   restartAnalysisIfNeeded();
   updateStatus();
+}
+
+void MainWindow::updateMoveNumbers() {
+  std::map<std::pair<int, int>, int> numbers;
+  if (showMoveNumbers_) {
+    const std::vector<int> path = tree_.pathTo(tree_.currentId());
+    for (const int id : path) {
+      const GameTree::Node& node = tree_.node(id);
+      if (node.parent < 0 || node.pass) continue;
+      numbers[{node.x, node.y}] = node.data.moveNumber;
+    }
+  }
+  renderer_->setShowMoveNumbers(showMoveNumbers_);
+  renderer_->setMoveNumbers(numbers);
 }
 
 void MainWindow::checkGameEnd() {
@@ -1856,6 +1880,11 @@ void MainWindow::updateStatus() {
                              .arg(data.blackCaptures)
                              .arg(data.whiteCaptures));
   }
+}
+
+void MainWindow::showMoveNumbersForTest() {
+  showMoveNumbers_ = true;
+  updateMoveNumbers();
 }
 
 void MainWindow::showEstimateForTest() {

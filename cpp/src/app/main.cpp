@@ -93,6 +93,7 @@ int main(int argc, char** argv) {
     window.boardRenderer()->setHint(QPoint(15, 3));
     window.boardRenderer()->setZoom(0.85);
     window.showEstimateForTest();
+    window.showMoveNumbersForTest();
     const QString report = QDir::current().filePath(QStringLiteral("lizzie_report.html"));
     std::printf("report=%d\n", window.exportReportTo(report) ? 1 : 0);
     window.setFakeAnalysisForTest();

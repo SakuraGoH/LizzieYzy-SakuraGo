@@ -237,6 +237,19 @@ void BoardRenderer::drawStones(QPainter& p) {
         p.setPen(QPen(QColor(0, 0, 0, 120), 1));
         p.drawEllipse(c, radius, radius);
       }
+
+      if (showMoveNumbers_) {
+        const auto it = moveNumbers_.find({x, y});
+        if (it != moveNumbers_.end()) {
+          QFont font = p.font();
+          font.setPointSizeF(std::max(6.0, cell_ * 0.3));
+          font.setBold(true);
+          p.setFont(font);
+          p.setPen(s == Stone::Black ? QColor(240, 240, 240) : QColor(20, 20, 20));
+          p.drawText(QRectF(c.x() - radius, c.y() - radius, radius * 2, radius * 2),
+                     Qt::AlignCenter, QString::number(it->second));
+        }
+      }
     }
   }
 }
@@ -281,6 +294,16 @@ void BoardRenderer::setEditMode(bool enabled, Stone color) {
   editing_ = enabled;
   editColor_ = color;
   setCursor(enabled ? Qt::CrossCursor : Qt::ArrowCursor);
+  update();
+}
+
+void BoardRenderer::setShowMoveNumbers(bool show) {
+  showMoveNumbers_ = show;
+  update();
+}
+
+void BoardRenderer::setMoveNumbers(const std::map<std::pair<int, int>, int>& numbers) {
+  moveNumbers_ = numbers;
   update();
 }
 

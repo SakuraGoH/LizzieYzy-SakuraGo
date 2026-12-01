@@ -63,6 +63,7 @@ class MainWindow : public QMainWindow {
   /** Used by the smoke test: play through the game tree. */
   void playForTest(int x, int y, Stone color);
   void showEstimateForTest();
+  void showMoveNumbersForTest();
   /** Open an SGF file (command line / drag and drop / recent files). */
   void openSgfFile(const QString& path);
   /** Write an HTML analysis report (used by File -> Export report). */
@@ -100,6 +101,7 @@ class MainWindow : public QMainWindow {
   void showFirstUse();
   void applyEngineParameters();
   void checkGameEnd();
+  void updateMoveNumbers();
   void onResign();
   void saveAutoSgf();
   void onExportReport();
@@ -171,6 +173,7 @@ class MainWindow : public QMainWindow {
   bool soundEnabled_ = true;
   bool autoPlayMode_ = false;
   bool showEstimate_ = false;
+  bool showMoveNumbers_ = false;
   std::unique_ptr<ReadBoardClient> readBoard_;
   ReadBoardDialog* readBoardDialog_ = nullptr;
   QString autoSaveDir_;
