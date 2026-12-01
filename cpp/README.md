@@ -55,6 +55,17 @@ be reused as is.
 | `fox_test` | Fox protocol over a real TCP socket |
 | `engine_smoke` / `engine_analyze` / `engine_match_demo` / `engine_pk_test` | real KataGo integration |
 
+## Recent additions
+
+- Multiple modeless independent boards with two-way position sync and their own
+  analysis.
+- Handicap games (placement, `HA`/`AB` in SGF, 0.5 komi default).
+- Game info editor, automatic game end on two passes, resign.
+- Move numbers, move quality marks (A-E), candidate list with scores, PV ghost
+  stones, ownership heatmap and hover ownership, hints.
+- Rule set selection (Chinese/Japanese/Korean/AGA) and KataGo engine parameters.
+- Batch analysis CSV export, HTML report export, clipboard SGF import/export.
+
 ## Test suite
 
 ```powershell
