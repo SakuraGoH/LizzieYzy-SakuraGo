@@ -343,3 +343,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 第 163 轮：版本 **0.5.0**（内嵌多盘工作区、浏览器结果预览、编辑器预填、测试 21 套件）；打包 zip 15.5 MB、发布目录 smoke 正常、`--version` 显示 0.5.0。
 - 配置兼容测试：`config_java_test` 直接读取已部署的 Java 版 `LizzieYzy-FoxDist/config.txt`，验证引擎列表与命令均解析成功（5 项）；套件总数 22。
 - 启动自检与布局修复：`--smoke` 额外打印 `config: ok= engines= path=`（便于确认配置文件来源）；工具栏设置 `objectName`，消除 `saveState(): 'objectName' not set` 警告，布局持久化完整。
+- 直接替换验证：新增 `scripts/verify_dropin.ps1`，把打包产物复制到临时目录并放入 Java 版 `config.txt`，运行 `--smoke` 得到 `config: ok=1 engines=10`、主题加载、出图成功，证明可直接替代现有 jar 的部署方式。

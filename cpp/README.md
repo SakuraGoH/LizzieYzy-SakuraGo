@@ -73,6 +73,12 @@ panels and an end-to-end UI run.
 - Rule set selection (Chinese/Japanese/Korean/AGA) and KataGo engine parameters.
 - Batch analysis CSV export, HTML report export, clipboard SGF import/export.
 
+## Drop-in check
+
+`cpp/scripts/verify_dropin.ps1` copies the packaged build to a temporary folder,
+places the deployed Java `config.txt` next to `lizzie.exe` and runs `--smoke`,
+asserting that the config (engines), theme and rendering all work.
+
 ## Command line
 
 ```
