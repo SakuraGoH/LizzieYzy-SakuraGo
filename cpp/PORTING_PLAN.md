@@ -345,3 +345,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 启动自检与布局修复：`--smoke` 额外打印 `config: ok= engines= path=`（便于确认配置文件来源）；工具栏设置 `objectName`，消除 `saveState(): 'objectName' not set` 警告，布局持久化完整。
 - 直接替换验证：新增 `scripts/verify_dropin.ps1`，把打包产物复制到临时目录并放入 Java 版 `config.txt`，运行 `--smoke` 得到 `config: ok=1 engines=10`、主题加载、出图成功，证明可直接替代现有 jar 的部署方式。
 - 音效自检：`--smoke` 打印 `sound: available= dir=`；`verify_dropin.ps1` 增加音效断言，替换验证覆盖配置、主题、渲染、音效四项。
+- 双引擎对局真机验证：`match_engine_demo` 启动两个 KataGo 实例在 9 路上对弈 4 手，输出着法并得到 `result=max moves reached`，PASS。

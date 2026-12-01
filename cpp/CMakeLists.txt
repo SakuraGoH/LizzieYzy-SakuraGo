@@ -100,6 +100,9 @@ if(LIZZIE_WITH_QT)
   add_executable(ui_smoke_test tests/ui_smoke_test.cpp)
   target_link_libraries(ui_smoke_test PRIVATE lizzie_ui)
 
+  add_executable(match_engine_demo tests/match_engine_demo.cpp)
+  target_link_libraries(match_engine_demo PRIVATE lizzie_engine)
+
   add_executable(batch_engine_demo tests/batch_engine_demo.cpp)
   target_link_libraries(batch_engine_demo PRIVATE lizzie_engine)
 
