@@ -42,6 +42,9 @@ struct SgfTree {
   double komi = 7.5;
   std::string playerBlack;
   std::string playerWhite;
+  std::string date;
+  std::string event;
+  std::string result;
   std::string comment;
   std::vector<SgfTreeNode> children;  // first moves (the main line comes first)
 };

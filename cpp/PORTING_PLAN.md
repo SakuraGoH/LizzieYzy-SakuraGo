@@ -163,3 +163,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 野狐直连增强：连接状态灯（灰/黄/绿）、"Auto-play AI moves" 开关；关闭时 AI 回合只提示，由 `Engine move` 手动触发（按野狐指定的执子方 genmove）。
 - 视图缩放：滚轮或 Ctrl +/- 在 40%–100% 之间缩放棋盘；窗口几何、停靠布局与缩放比例存入 QSettings，下次启动恢复（烟测以 85% 截图验证）。
 - 逐手胜率：分析结果写入 `GameTree` 节点（黑方视角百分比），棋谱列表与变化树标签直接显示（如 `3 B Q16 57.5%`），随分析更新。
+- 对局信息编辑：`Game → Game info...` 编辑对局者、日期、赛事、结果与贴目，写入 SGF 的 `PB/PW/DT/EV/RE/KM`；打开棋谱时读回（`sgf_tree_test` 新增 7 项断言）。

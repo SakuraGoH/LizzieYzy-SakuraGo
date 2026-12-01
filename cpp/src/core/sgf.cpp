@@ -211,6 +211,12 @@ class TreeParser {
       tree.playerBlack = value;
     } else if (ident == "PW") {
       tree.playerWhite = value;
+    } else if (ident == "DT") {
+      tree.date = value;
+    } else if (ident == "EV") {
+      tree.event = value;
+    } else if (ident == "RE") {
+      tree.result = value;
     }
   }
 
@@ -331,6 +337,9 @@ std::string writeSgfTree(const SgfTree& tree) {
   os << "(;GM[1]FF[4]CA[UTF-8]SZ[" << tree.size << "]KM[" << tree.komi << "]";
   if (!tree.playerBlack.empty()) os << "PB[" << escapeValue(tree.playerBlack) << "]";
   if (!tree.playerWhite.empty()) os << "PW[" << escapeValue(tree.playerWhite) << "]";
+  if (!tree.date.empty()) os << "DT[" << escapeValue(tree.date) << "]";
+  if (!tree.event.empty()) os << "EV[" << escapeValue(tree.event) << "]";
+  if (!tree.result.empty()) os << "RE[" << escapeValue(tree.result) << "]";
   if (tree.children.size() == 1) {
     writeNodeInline(os, tree.children.front());
   } else {

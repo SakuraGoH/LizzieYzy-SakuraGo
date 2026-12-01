@@ -102,6 +102,19 @@ int main() {
     check(text.find("SQ[qq]") != std::string::npos, "square written back");
   }
 
+  // Root metadata.
+  {
+    const SgfTree meta = parseSgfTree("(;SZ[19]KM[6.5]PB[Lee]PW[Cho]DT[2024-05-01]EV[Test Cup]RE[W+R])");
+    check(meta.playerBlack == "Lee" && meta.playerWhite == "Cho", "players parsed");
+    check(meta.date == "2024-05-01", "date parsed");
+    check(meta.event == "Test Cup", "event parsed");
+    check(meta.result == "W+R", "result parsed");
+    const std::string text = writeSgfTree(meta);
+    check(text.find("DT[2024-05-01]") != std::string::npos, "date written");
+    check(text.find("EV[Test Cup]") != std::string::npos, "event written");
+    check(text.find("RE[W+R]") != std::string::npos, "result written");
+  }
+
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }

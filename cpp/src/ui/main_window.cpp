@@ -23,6 +23,7 @@
 #include <QInputDialog>
 #include <QKeySequence>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMenuBar>
 #include <QPlainTextEdit>
 #include <QMimeData>
@@ -361,6 +362,7 @@ void MainWindow::createMenus() {
   gameMenu->addAction(QStringLiteral("Edit comment..."), this,
                       [this]() { onEditNodeComment(tree_.currentId()); });
   gameMenu->addAction(QStringLiteral("Count score..."), this, &MainWindow::onShowScore);
+  gameMenu->addAction(QStringLiteral("Game info..."), this, &MainWindow::onGameInfo);
 
   QMenu* engineMenu = menuBar()->addMenu(QStringLiteral("&Engine"));
   engineMenu->addAction(QStringLiteral("Start selected engine"), this,
@@ -696,6 +698,48 @@ void MainWindow::onShowScore() {
   QMessageBox::information(this, QStringLiteral("Score"), text);
 }
 
+void MainWindow::onGameInfo() {
+  QDialog dialog(this);
+  dialog.setWindowTitle(QStringLiteral("Game info"));
+  auto* layout = new QVBoxLayout(&dialog);
+  auto* form = new QFormLayout();
+  layout->addLayout(form);
+
+  auto* black = new QLineEdit(QString::fromStdString(info_.playerBlack), &dialog);
+  auto* white = new QLineEdit(QString::fromStdString(info_.playerWhite), &dialog);
+  auto* date = new QLineEdit(QString::fromStdString(info_.date), &dialog);
+  auto* event = new QLineEdit(QString::fromStdString(info_.event), &dialog);
+  auto* result = new QLineEdit(QString::fromStdString(info_.result), &dialog);
+  auto* komi = new QDoubleSpinBox(&dialog);
+  komi->setRange(0.0, 400.0);
+  komi->setDecimals(1);
+  komi->setSingleStep(0.5);
+  komi->setValue(info_.komi);
+
+  form->addRow(QStringLiteral("Black"), black);
+  form->addRow(QStringLiteral("White"), white);
+  form->addRow(QStringLiteral("Date"), date);
+  form->addRow(QStringLiteral("Event"), event);
+  form->addRow(QStringLiteral("Result"), result);
+  form->addRow(QStringLiteral("Komi"), komi);
+
+  auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+  layout->addWidget(buttons);
+  connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+  connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+
+  if (dialog.exec() != QDialog::Accepted) return;
+  info_.playerBlack = black->text().toStdString();
+  info_.playerWhite = white->text().toStdString();
+  info_.date = date->text().toStdString();
+  info_.event = event->text().toStdString();
+  info_.result = result->text().toStdString();
+  info_.komi = komi->value();
+  config_.komi = info_.komi;
+  if (engine_ && engine_->isLoaded()) engine_->setKomi(info_.komi);
+  updateStatus();
+}
+
 void MainWindow::onForward() {
   if (!tree_.forward()) return;
   applyTreeToBoard();
@@ -854,6 +898,12 @@ void MainWindow::openSgfPath(const QString& path) {
     visit(child);
     tree_.goTo(0);
   }
+  info_.playerBlack = sgf.playerBlack;
+  info_.playerWhite = sgf.playerWhite;
+  info_.date = sgf.date;
+  info_.event = sgf.event;
+  info_.result = sgf.result;
+  info_.komi = sgf.komi;
   sgfPath_ = path;
   applyTreeToBoard();
   syncEnginePosition();
@@ -878,6 +928,11 @@ QString MainWindow::sgfText() const {
   SgfTree sgfOut;
   sgfOut.size = tree_.width();
   sgfOut.komi = config_.komi;
+  sgfOut.playerBlack = info_.playerBlack;
+  sgfOut.playerWhite = info_.playerWhite;
+  sgfOut.date = info_.date;
+  sgfOut.event = info_.event;
+  sgfOut.result = info_.result;
   std::function<SgfTreeNode(int)> convert = [&](int id) {
     const GameTree::Node& node = tree_.node(id);
     SgfTreeNode out;

@@ -6,6 +6,7 @@
 
 #include "app/app_config.h"
 #include "core/board.h"
+#include "core/game_info.h"
 #include "core/game_tree.h"
 #include "core/time_control.h"
 #include "engine/analysis.h"
@@ -78,6 +79,7 @@ class MainWindow : public QMainWindow {
   void onEnginePk();
   void onTimeSettings();
   void onShowScore();
+  void onGameInfo();
   void onOpenSgf();
   void onSaveSgf();
   void openSgfPath(const QString& path);
@@ -134,6 +136,7 @@ class MainWindow : public QMainWindow {
   QComboBox* engineCombo_ = nullptr;
   AppConfig config_;
   TimeControl timeControl_;
+  lizzie::GameInfo info_;
   bool analyzing_ = false;
 };
 
