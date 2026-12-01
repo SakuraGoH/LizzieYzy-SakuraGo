@@ -24,7 +24,7 @@ not applicable (external service or platform specific), ❌ not ported.
 |---|---|---|
 | Leelaz transport, GTP handshake | ✅ | `engine/gtp_engine`, `engine/leelaz` (FIFO queue) |
 | Analysis parsing (winrate/pv/ownership) | ✅ | `engine/analysis` |
-| Genmove, pass, resign, hint | ✅ | via `Leelaz::genmove` + UI |
+| Genmove, pass, resign, hint, start failures | ✅ | via `Leelaz::genmove` + UI; engine start failures show a diagnostic dialog |
 | Engine match / PK / self-play | ✅ | `engine/engine_match`, `engine/engine_pk` |
 | Engine parameters | ✅ | `kata-set-param` dialog |
 | Batch analysis (single/multi, CSV) | ✅ | `engine/batch_analysis` + dialog |
@@ -50,7 +50,7 @@ not applicable (external service or platform specific), ❌ not ported.
 | Board editor / board size | ✅ | set up position, drag painting, quick 9/11/13/19 size switch |
 | Menus: New/Open/Save/Export/Share helpers | ✅ | SGF (normal, pure main line, pure branch), GIB import, clipboard, HTML report, images, CSV |
 | Theme + config | ✅ | theme.txt assets, config.txt engine list and ui keys |
-| First use / about / shortcuts / system info / update check | ✅ | first-use dialog, About, shortcut list, system information (Qt/OS/paths) and Check for updates |
+| First use / about / manual / shortcuts / system info / update | ✅ | first-use dialog, About, online manual link, shortcut list, system information and Check for updates |
 | Feidao UI (menu, status, engine pass) | ✅ | `Game → Feidao game` |
 
 ## Intentionally not ported

@@ -1228,7 +1228,10 @@ void MainWindow::createMenus() {
   });
 
   QMenu* helpMenu = menuBar()->addMenu(QStringLiteral("&Help"));
-  helpMenu->addAction(QStringLiteral("System information"), this, [this]() {
+  helpMenu->addAction(QStringLiteral("Manual (online)"), this, []() {
+    QDesktopServices::openUrl(
+        QUrl(QStringLiteral("https://github.com/SakuraGoH/LizzieYzy-SakuraGo#readme")));
+  });  helpMenu->addAction(QStringLiteral("System information"), this, [this]() {
     const QString info =
         QStringLiteral("LizzieYzy C++ %1\nQt %2\n%3\n\nApplication: %4\nConfig: %5\nAssets: %6\nEngines: %7")
             .arg(QStringLiteral(LIZZIE_VERSION))
@@ -2295,6 +2298,11 @@ bool MainWindow::startEngine(const QString& command, int width, int height, doub
 
   if (!engine_->start(command.trimmed())) {
     engine_.reset();
+    QMessageBox::warning(
+        this, QStringLiteral("Engine"),
+        QStringLiteral("Failed to start the engine:\n%1\n\nCheck the command in the engine "
+                       "manager or the model paths.")
+            .arg(command));
     return false;
   }
   statusEngine_->setText(QStringLiteral("starting engine..."));
