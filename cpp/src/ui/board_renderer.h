@@ -4,6 +4,7 @@
 #include <QRect>
 #include <QWidget>
 #include <optional>
+#include <vector>
 
 #include "core/board.h"
 #include "core/markup.h"
@@ -33,6 +34,8 @@ class BoardRenderer : public QWidget {
   void addMarkupForTest(int x, int y, MarkupTool tool);
   void setMarkups(const MarkupMap& markups);
   MarkupMap markups() const { return markups_; }
+  void setTerritory(const std::vector<Stone>& territory);
+  void clearTerritory();
   bool showCoordinates() const { return showCoordinates_; }
   void setZoom(double zoom);
   double zoom() const { return zoom_; }
@@ -66,6 +69,7 @@ class BoardRenderer : public QWidget {
   void drawStatus(QPainter& p);
   void drawSuggestions(QPainter& p);
   void drawMarkups(QPainter& p);
+  void drawTerritory(QPainter& p);
 
   Board* board_ = nullptr;
   QRect boardRect_;
@@ -77,6 +81,7 @@ class BoardRenderer : public QWidget {
   MarkupTool markupTool_ = MarkupTool::None;
   MarkupMap markups_;
   double zoom_ = 1.0;
+  std::vector<Stone> territory_;
 };
 
 }  // namespace lizzie::ui

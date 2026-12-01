@@ -144,6 +144,19 @@ int main() {
     check(!none.enabled() && none.describe() == "none", "disabled time control");
   }
 
+  // ---- territory map ----
+  {
+    Board b(9, 9);
+    for (int y = 0; y < 9; ++y) b.place(2, y, Stone::Black);
+    for (int y = 0; y < 9; ++y) b.place(6, y, Stone::White);
+    const std::vector<Stone> map = territoryMap(b);
+    check(map.size() == 81, "territory map size");
+    check(map[0] == Stone::Black, "left side belongs to black");
+    check(map[static_cast<std::size_t>(b.index(8, 4))] == Stone::White,
+          "right side belongs to white");
+    check(map[static_cast<std::size_t>(b.index(4, 4))] == Stone::Empty, "middle is neutral");
+  }
   std::cout << (failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }
+

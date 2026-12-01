@@ -244,6 +244,7 @@ void MainWindow::applyTreeToBoard() {
   }
   renderer_->setBoard(&board_);
   renderer_->setMarkups(tree_.markups(tree_.currentId()));
+  if (showEstimate_) renderer_->setTerritory(territoryMap(board_));
   renderer_->update();
   if (commentView_) {
     commentView_->setPlainText(QString::fromStdString(tree_.comment(tree_.currentId())));
@@ -411,6 +412,18 @@ void MainWindow::createMenus() {
   gameMenu->addAction(QStringLiteral("Edit comment..."), this,
                       [this]() { onEditNodeComment(tree_.currentId()); });
   gameMenu->addAction(QStringLiteral("Count score..."), this, &MainWindow::onShowScore);
+  auto* estimateAction = gameMenu->addAction(QStringLiteral("Show estimate"));
+  estimateAction->setCheckable(true);
+  connect(estimateAction, &QAction::triggered, this, [this](bool enabled) {
+    showEstimate_ = enabled;
+    if (enabled) {
+      renderer_->setTerritory(territoryMap(board_));
+      const ScoreResult score = scoreBoard(board_, config_.komi, ScoringRule::Area);
+      statusWinrate_->setText(QString::fromStdString(score.resultString()));
+    } else {
+      renderer_->clearTerritory();
+    }
+  });
   gameMenu->addAction(QStringLiteral("Game info..."), this, &MainWindow::onGameInfo);
   gameMenu->addAction(QStringLiteral("Batch analysis..."), this, &MainWindow::onBatchAnalysis);
   auto* autoPlayAction = gameMenu->addAction(QStringLiteral("Auto play (engine vs engine)"));
@@ -1462,6 +1475,11 @@ void MainWindow::updateStatus() {
                              .arg(data.blackCaptures)
                              .arg(data.whiteCaptures));
   }
+}
+
+void MainWindow::showEstimateForTest() {
+  showEstimate_ = true;
+  renderer_->setTerritory(territoryMap(board_));
 }
 
 void MainWindow::refreshMoveListForTest() {

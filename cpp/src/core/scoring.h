@@ -29,4 +29,7 @@ struct ScoreResult {
 
 ScoreResult scoreBoard(const Board& board, double komi, ScoringRule rule);
 
+/** Per-point ownership for the empty area (Black/White territory, Empty = neutral). */
+std::vector<Stone> territoryMap(const Board& board);
+
 }  // namespace lizzie

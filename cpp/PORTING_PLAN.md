@@ -193,8 +193,9 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | FoxDirectWindow / FoxSgfsLauncher / BrowserFrame | ⏳ 野狐协议与直连窗口；❌ 棋谱浏览/下载界面 |
 | CaptureTsumeGo* / Tsumego | ❌ 死活题工具 |
 | DrawPainting / Input* / IndependentMainBoard | ❌ 画板与多棋盘输入 |
-| EstimateResults / ZenEstimate / Estimat | ❌ 形式判断工具 |
+| EstimateResults / ZenEstimate | ⏳ 数子 + 地盘标记（`Show estimate`）；❌ ZenEstimate 外部工具集成 |
 | CheckVersion / DeviceInfoDialog / HtmlMessage | ❌ 版本与设备信息 |
 | Contribute* / EditShareFrame / BatchShareFrame | ❌ 在线共享功能 |
 | Menu（9325 行） | ⏳ 主要菜单已具备；⏳ 细节项待补 |
 - 自动对局：`Game → Auto play (engine vs engine)`，引擎每手间隔 800ms 自战，双方连续 pass 时结束并提示。
+- 形势判断：`Game → Show estimate` 用 `territoryMap()` 在地盘空点画黑/白小方块，状态栏显示 `B+/W+`；`rules_test` 新增 4 项领土归属断言。

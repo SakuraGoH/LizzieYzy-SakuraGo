@@ -51,6 +51,7 @@ class MainWindow : public QMainWindow {
   void refreshMoveListForTest();
   /** Used by the smoke test: play through the game tree. */
   void playForTest(int x, int y, Stone color);
+  void showEstimateForTest();
   /** Open an SGF file (command line / drag and drop / recent files). */
   void openSgfFile(const QString& path);
 
@@ -150,6 +151,7 @@ class MainWindow : public QMainWindow {
   bool autoSave_ = false;
   bool soundEnabled_ = true;
   bool autoPlayMode_ = false;
+  bool showEstimate_ = false;
   int autoPlayDelayMs_ = 800;
   int analyzeIntervalMs_ = 100;
   QTimer* clockTimer_ = nullptr;

@@ -80,6 +80,7 @@ void BoardRenderer::paintEvent(QPaintEvent*) {
   drawStarPoints(p);
   drawCoordinates(p);
   drawStones(p);
+  drawTerritory(p);
   drawLastMove(p);
   drawSuggestions(p);
   drawMarkups(p);
@@ -259,6 +260,33 @@ std::optional<QPoint> gtpToCoord(const QString& move, int width, int height) {
 }
 
 }  // namespace
+
+void BoardRenderer::setTerritory(const std::vector<Stone>& territory) {
+  territory_ = territory;
+  update();
+}
+
+void BoardRenderer::clearTerritory() {
+  territory_.clear();
+  update();
+}
+
+void BoardRenderer::drawTerritory(QPainter& p) {
+  if (territory_.empty() || !board_) return;
+  const double side = cell_ * 0.24;
+  p.setPen(Qt::NoPen);
+  for (int y = 0; y < board_->height(); ++y) {
+    for (int x = 0; x < board_->width(); ++x) {
+      const std::size_t index = static_cast<std::size_t>(board_->index(x, y));
+      if (index >= territory_.size()) continue;
+      const Stone owner = territory_[index];
+      if (owner == Stone::Empty) continue;
+      const QPointF c = pointFromCoord(x, y);
+      p.setBrush(owner == Stone::Black ? QColor(20, 20, 20, 170) : QColor(250, 250, 250, 190));
+      p.drawRect(QRectF(c.x() - side / 2, c.y() - side / 2, side, side));
+    }
+  }
+}
 
 void BoardRenderer::drawSuggestions(QPainter& p) {
   if (!board_ || analysis_.moves.empty()) return;
