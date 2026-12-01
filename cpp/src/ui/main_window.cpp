@@ -160,6 +160,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     engineCombo_->addItem(QStringLiteral("(no config.txt)"));
     engineCombo_->setEnabled(false);
     if (!QCoreApplication::arguments().contains(QStringLiteral("--smoke"))) {
+    QSettings startup;
+    if (startup.value(QStringLiteral("openLast"), false).toBool()) {
+      const QStringList recent = startup.value(QStringLiteral("recentFiles")).toStringList();
+      if (!recent.isEmpty()) QTimer::singleShot(0, this, [this, recent]() { openSgfFile(recent.first()); });
+    }
       QTimer::singleShot(0, this, [this]() { showFirstUse(); });
     }
   }
@@ -376,6 +381,15 @@ void MainWindow::createMenus() {
       ->setShortcut(QKeySequence::Open);
   fileMenu->addAction(QStringLiteral("Save SGF..."), this, &MainWindow::onSaveSgf)
       ->setShortcut(QKeySequence::Save);
+  auto* openLastAction = fileMenu->addAction(QStringLiteral("Open last game on start"));
+  openLastAction->setCheckable(true);
+  openLastAction->setChecked(QSettings().value(QStringLiteral("openLast"), false).toBool());
+  connect(openLastAction, &QAction::toggled, this, [](bool enabled) {
+    QSettings().setValue(QStringLiteral("openLast"), enabled);
+  });
+  fileMenu->addAction(QStringLiteral("Reload current game"), this, [this]() {
+    if (!sgfPath_.isEmpty()) openSgfFile(sgfPath_);
+  });
   recentMenu_ = fileMenu->addMenu(QStringLiteral("Recent"));
   updateRecentMenu();
   fileMenu->addSeparator();
