@@ -88,6 +88,7 @@ class MainWindow : public QMainWindow {
   void startFeidaoForTest(int type);
   bool feidaoRunningForTest() const;
   QString feidaoStatusForTest() const;
+  QString analysisSummaryForTest() const;
   int candidateRowCountForTest() const;
   void forwardForTest();
   QString currentSgfForTest() const;
@@ -136,6 +137,7 @@ class MainWindow : public QMainWindow {
   void onFlatten();
   void startFeidao(int type);
   void updateFeidaoStatus();
+  QString analysisSummary() const;
   QString saveAutoSgf();
   void onExportReport();
   void playStoneSound(Stone color);

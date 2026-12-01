@@ -484,7 +484,14 @@ void MainWindow::createMenus() {
   fileMenu->addAction(QStringLiteral("Open GIB..."), this, &MainWindow::onOpenGib);
   fileMenu->addAction(QStringLiteral("Open SGF..."), this, &MainWindow::onOpenSgf)
       ->setShortcut(QKeySequence::Open);
-  fileMenu->addAction(QStringLiteral("Copy SGF to clipboard"), this, [this]() {
+  fileMenu->addAction(QStringLiteral("Copy analysis summary"), this, [this]() {
+    if (lastAnalysis_.moves.empty()) {
+      statusWinrate_->setText(QStringLiteral("no analysis to copy"));
+      return;
+    }
+    QApplication::clipboard()->setText(analysisSummary());
+    statusWinrate_->setText(QStringLiteral("analysis summary copied"));
+  });  fileMenu->addAction(QStringLiteral("Copy SGF to clipboard"), this, [this]() {
     QApplication::clipboard()->setText(sgfText());
     statusWinrate_->setText(QStringLiteral("SGF copied to clipboard"));
   });
@@ -2397,6 +2404,29 @@ void MainWindow::startFeidaoForTest(int type) { startFeidao(type); }
 
 bool MainWindow::feidaoRunningForTest() const { return FeidaoMode::isRunning(); }
 
+QString MainWindow::analysisSummaryForTest() const { return analysisSummary(); }
+
+QString MainWindow::analysisSummary() const {
+  QString summary = QStringLiteral("LizzieYzy C++ analysis\n");
+  const int count = std::min<int>(5, static_cast<int>(lastAnalysis_.moves.size()));
+  for (int i = 0; i < count; ++i) {
+    const MoveInfo& move = lastAnalysis_.moves[static_cast<std::size_t>(i)];
+    QString pv;
+    for (const QString& token : move.pv) {
+      if (!pv.isEmpty()) pv += QLatin1Char(' ');
+      pv += token;
+    }
+    summary += QStringLiteral("#%1 %2  %3%  score %4  visits %5  pv %6\n")
+                   .arg(i + 1)
+                   .arg(move.move)
+                   .arg(move.winrate * 100.0, 0, 'f', 1)
+                   .arg(move.scoreMean, 0, 'f', 1)
+                   .arg(move.visits)
+                   .arg(pv);
+  }
+  return summary;
+}
+
 QString MainWindow::feidaoStatusForTest() const {
   return statusFeidao_ ? statusFeidao_->text() : QString();
 }
@@ -2498,6 +2528,7 @@ void MainWindow::setFakeAnalysisForTest() {
   }
   info.hasOwnership = true;
   info.ownership.assign(static_cast<std::size_t>(board_.width() * board_.height()), 0.24f);
+  lastAnalysis_ = info;
   renderer_->setAnalysis(info);
   if (candidates_) candidates_->setAnalysis(info);
   tree_.setComment(tree_.currentId(), "Sample comment: candidate K10 is worth about 58%.");
