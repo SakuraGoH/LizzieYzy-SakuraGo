@@ -95,6 +95,7 @@ void BoardRenderer::paintEvent(QPaintEvent*) {
   drawLastMove(p);
   drawSuggestions(p);
   drawHint(p);
+  drawPv(p);
   drawMarkups(p);
   drawHover(p);
   if (capturing_ && captureStart_ != captureEnd_) {
@@ -306,6 +307,42 @@ void BoardRenderer::setEditMode(bool enabled, Stone color) {
   editColor_ = color;
   setCursor(enabled ? Qt::CrossCursor : Qt::ArrowCursor);
   update();
+}
+
+void BoardRenderer::setShowPv(bool show) {
+  showPv_ = show;
+  update();
+}
+
+void BoardRenderer::drawPv(QPainter& p) {
+  if (!showPv_ || analysis_.moves.empty() || !board_) return;
+  const std::vector<QString>& pv = analysis_.moves.front().pv;
+  if (pv.empty()) return;
+  Stone color = board_->blacksTurn() ? Stone::Black : Stone::White;
+  std::vector<std::pair<int, int>> placed;
+  const double radius = cell_ * 0.42;
+  QFont font = p.font();
+  font.setPointSizeF(std::max(6.0, cell_ * 0.26));
+  p.setFont(font);
+  for (std::size_t i = 0; i < pv.size() && i < 6; ++i) {
+    const auto point = lizzie::gtpToPoint(pv[i], board_->width(), board_->height());
+    if (!point) break;
+    bool occupied = board_->at(point->x(), point->y()) != Stone::Empty;
+    for (const auto& previous : placed) {
+      if (previous.first == point->x() && previous.second == point->y()) occupied = true;
+    }
+    if (!occupied) {
+      placed.push_back({point->x(), point->y()});
+      const QPointF c = pointFromCoord(point->x(), point->y());
+      p.setPen(Qt::NoPen);
+      p.setBrush(color == Stone::Black ? QColor(20, 20, 20, 120) : QColor(250, 250, 250, 140));
+      p.drawEllipse(c, radius, radius);
+      p.setPen(color == Stone::Black ? QColor(255, 255, 255) : QColor(20, 20, 20));
+      p.drawText(QRectF(c.x() - radius, c.y() - radius, radius * 2, radius * 2), Qt::AlignCenter,
+                 QString::number(static_cast<int>(i) + 1));
+    }
+    color = color == Stone::Black ? Stone::White : Stone::Black;
+  }
 }
 
 void BoardRenderer::setFlipped(bool flipped) {

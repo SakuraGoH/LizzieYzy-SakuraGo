@@ -95,6 +95,7 @@ int main(int argc, char** argv) {
     window.showEstimateForTest();
     window.showMoveNumbersForTest();
     window.boardRenderer()->setFlipped(true);
+    window.boardRenderer()->setShowPv(true);
     const QString report = QDir::current().filePath(QStringLiteral("lizzie_report.html"));
     std::printf("report=%d\n", window.exportReportTo(report) ? 1 : 0);
     window.setFakeAnalysisForTest();

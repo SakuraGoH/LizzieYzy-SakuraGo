@@ -774,6 +774,14 @@ void MainWindow::createMenus() {
     show();
     setGeometry(geometry);
   });
+  auto* pvAction = viewMenu->addAction(QStringLiteral("Show principal variation"));
+  pvAction->setCheckable(true);
+  pvAction->setChecked(QSettings().value(QStringLiteral("view/pv"), false).toBool());
+  renderer_->setShowPv(pvAction->isChecked());
+  connect(pvAction, &QAction::toggled, this, [this](bool enabled) {
+    renderer_->setShowPv(enabled);
+    QSettings().setValue(QStringLiteral("view/pv"), enabled);
+  });
   auto* numbersAction = viewMenu->addAction(QStringLiteral("Move numbers"));
   numbersAction->setCheckable(true);
   numbersAction->setChecked(QSettings().value(QStringLiteral("view/moveNumbers"), false).toBool());
@@ -1977,6 +1985,10 @@ void MainWindow::setFakeAnalysisForTest() {
     m.scoreMean = 3.4;
     m.pv.push_back(m.move);
     info.moves.push_back(m);
+  }
+  if (!info.moves.empty()) {
+    info.moves[0].pv = {QStringLiteral("D10"), QStringLiteral("Q10"), QStringLiteral("D14"),
+                        QStringLiteral("Q14"), QStringLiteral("K16")};
   }
   info.hasOwnership = true;
   info.ownership.assign(static_cast<std::size_t>(board_.width() * board_.height()), 0.24f);
