@@ -214,3 +214,8 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 分析报告导出：`File → Export report (HTML)...` 生成含棋盘截图（内嵌 base64）、对局信息、逐手胜率与解说的单文件 HTML（烟测验证成功，~1.2MB）。
 - 无界面 UI 回归：`ui_smoke_test`（QT_QPA_PLATFORM=offscreen）构建主窗口、落 4 子、导出 HTML 报告并校验内容，7 项断言通过。
 - 死活题浏览器：`Game → Tsumego...` 扫描目录（默认 exe 同级 `captureTsumeGo/`），列出 SGF/GIB/PNG，支持预览、随机选题、双击载入主棋盘。
+## 8. 关于 readboard（棋盘识别）
+
+Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个**外部进程/网络客户端**：启动 `readboard-*.jar`（或 exe），通过 TCP 收发行协议（`ready`、`version`、棋盘尺寸、逐手同步等），识别逻辑在外部程序里。
+
+因此 C++ 版的等价实现是「启动外部 readboard 程序 + 解析其协议行 + 把识别结果同步到棋谱树」。这件事不需要 OpenCV 等新依赖，可在后续用 `GtpEngine` 类似的方式实现 `ReadBoardClient`（QProcess + QTcpSocket，解析 `line` 协议）。当前版本未包含该客户端，其余功能不受影响。

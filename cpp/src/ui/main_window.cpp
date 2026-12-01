@@ -1190,6 +1190,7 @@ void MainWindow::openSgfFile(const QString& path) {
 }
 
 void MainWindow::closeEvent(QCloseEvent* event) {
+  saveAutoSgf();
   QSettings settings;
   settings.setValue(QStringLiteral("window/geometry"), saveGeometry());
   settings.setValue(QStringLiteral("window/state"), saveState());
