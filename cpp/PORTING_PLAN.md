@@ -187,7 +187,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | GameInfoDialog | ✅ |
 | GtpConsolePane | ✅ 新增 GTP 控制台 |
 | ConfigDialog2 / FirstUseSettings / AnalysisSettings | ⏳ 引擎管理 + 主题设置 + 设置对话框（ponder/音效/自动保存/坐标/分析间隔）；⏳ 其余配置项 |
-| AnalysisFrame / AnalysisTable / AnalysisPartGame | ❌ 多局批量分析界面 |
+| AnalysisFrame / AnalysisTable / AnalysisPartGame | ⏳ 多文件批量分析对话框（逐盘统计手数/分析数/平均胜率）；❌ 多盘并排表格 |
 | AutoPlay | ✅ 引擎自战（可设间隔、两次 pass 自动结束）|
 | EnginePkConfig | ⏳ 引擎对战/PK 对话框 |
 | FoxDirectWindow / FoxSgfsLauncher / BrowserFrame | ⏳ 野狐协议与直连窗口；❌ 棋谱浏览/下载界面 |
@@ -199,3 +199,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | Menu（9325 行） | ⏳ 主要菜单已具备；⏳ 细节项待补 |
 - 自动对局：`Game → Auto play (engine vs engine)`，引擎每手间隔 800ms 自战，双方连续 pass 时结束并提示。
 - 形势判断：`Game → Show estimate` 用 `territoryMap()` 在地盘空点画黑/白小方块，状态栏显示 `B+/W+`；`rules_test` 新增 4 项领土归属断言。
+- 多文件批量分析：`Engine → Batch analysis (files)...` 依次载入多个 SGF，逐盘跑主线分析，表格统计手数/已分析数/平均胜率。

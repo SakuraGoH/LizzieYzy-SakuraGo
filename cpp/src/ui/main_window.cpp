@@ -49,6 +49,7 @@
 #include "ui/engine_manager_dialog.h"
 #include "ui/engine_pk_dialog.h"
 #include "ui/fox_dialog.h"
+#include "ui/analysis_batch_dialog.h"
 #include "ui/gtp_console_dialog.h"
 #include "ui/settings_dialog.h"
 #include "ui/float_board.h"
@@ -456,6 +457,17 @@ void MainWindow::createMenus() {
   engineMenu->addAction(QStringLiteral("Start selected engine"), this,
                         &MainWindow::onStartSelectedEngine);
   engineMenu->addAction(QStringLiteral("Manage engines..."), this, &MainWindow::onManageEngines);
+  engineMenu->addAction(QStringLiteral("Batch analysis (files)..."), this, [this]() {
+    if (!engine_ || !engine_->isLoaded()) {
+      QMessageBox::information(this, QStringLiteral("Batch analysis"),
+                               QStringLiteral("Start an engine first."));
+      return;
+    }
+    AnalysisBatchDialog dialog(engine_.get(), this);
+    dialog.exec();
+    engine_->stopAnalyze();
+    syncEnginePosition();
+  });
   engineMenu->addAction(QStringLiteral("GTP console..."), this, [this]() {
     if (!engine_) {
       QMessageBox::information(this, QStringLiteral("GTP console"),
