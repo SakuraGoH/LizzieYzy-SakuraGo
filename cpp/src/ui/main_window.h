@@ -149,6 +149,8 @@ class MainWindow : public QMainWindow {
   lizzie::GameInfo info_;
   bool autoSave_ = false;
   bool soundEnabled_ = true;
+  bool autoPlayMode_ = false;
+  int autoPlayDelayMs_ = 800;
   int analyzeIntervalMs_ = 100;
   QTimer* clockTimer_ = nullptr;
   int blackSeconds_ = 0;

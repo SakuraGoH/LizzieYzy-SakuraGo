@@ -188,7 +188,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | GtpConsolePane | ✅ 新增 GTP 控制台 |
 | ConfigDialog2 / FirstUseSettings / AnalysisSettings | ⏳ 引擎管理 + 主题设置 + 设置对话框（ponder/音效/自动保存/坐标/分析间隔）；⏳ 其余配置项 |
 | AnalysisFrame / AnalysisTable / AnalysisPartGame | ❌ 多局批量分析界面 |
-| AutoPlay | ❌ 自动对局调度 |
+| AutoPlay | ✅ 引擎自战（可设间隔、两次 pass 自动结束）|
 | EnginePkConfig | ⏳ 引擎对战/PK 对话框 |
 | FoxDirectWindow / FoxSgfsLauncher / BrowserFrame | ⏳ 野狐协议与直连窗口；❌ 棋谱浏览/下载界面 |
 | CaptureTsumeGo* / Tsumego | ❌ 死活题工具 |
@@ -197,3 +197,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | CheckVersion / DeviceInfoDialog / HtmlMessage | ❌ 版本与设备信息 |
 | Contribute* / EditShareFrame / BatchShareFrame | ❌ 在线共享功能 |
 | Menu（9325 行） | ⏳ 主要菜单已具备；⏳ 细节项待补 |
+- 自动对局：`Game → Auto play (engine vs engine)`，引擎每手间隔 800ms 自战，双方连续 pass 时结束并提示。

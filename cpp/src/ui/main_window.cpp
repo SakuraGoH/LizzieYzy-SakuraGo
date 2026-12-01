@@ -413,6 +413,23 @@ void MainWindow::createMenus() {
   gameMenu->addAction(QStringLiteral("Count score..."), this, &MainWindow::onShowScore);
   gameMenu->addAction(QStringLiteral("Game info..."), this, &MainWindow::onGameInfo);
   gameMenu->addAction(QStringLiteral("Batch analysis..."), this, &MainWindow::onBatchAnalysis);
+  auto* autoPlayAction = gameMenu->addAction(QStringLiteral("Auto play (engine vs engine)"));
+  autoPlayAction->setCheckable(true);
+  connect(autoPlayAction, &QAction::triggered, this, [this](bool enabled) {
+    if (enabled && (!engine_ || !engine_->isLoaded())) {
+      QMessageBox::information(this, QStringLiteral("Auto play"),
+                               QStringLiteral("Start an engine first."));
+      return;
+    }
+    autoPlayMode_ = enabled;
+    if (enabled) {
+      engine_->stopAnalyze();
+      engine_->genmove(tree_.blacksTurn() ? Stone::Black : Stone::White);
+      statusWinrate_->setText(QStringLiteral("auto play running"));
+    } else {
+      statusWinrate_->setText(QStringLiteral("auto play stopped"));
+    }
+  });
   auto* clockAction = gameMenu->addAction(QStringLiteral("Start clock"));
   clockAction->setCheckable(true);
   connect(clockAction, &QAction::triggered, this, [this](bool checked) {
@@ -1412,6 +1429,21 @@ void MainWindow::onGenmove(const QString& move) {
     statusWinrate_->setText(QStringLiteral("engine resigned"));
   }
   updateStatus();
+  if (autoPlayMode_ && engine_ && engine_->isLoaded()) {
+    const GameTree::Node& current = tree_.node(tree_.currentId());
+    const bool bothPassed =
+        current.pass && current.parent > 0 && tree_.node(current.parent).pass;
+    if (bothPassed) {
+      autoPlayMode_ = false;
+      statusWinrate_->setText(QStringLiteral("auto play finished (two passes)"));
+      return;
+    }
+    QTimer::singleShot(autoPlayDelayMs_, this, [this]() {
+      if (autoPlayMode_ && engine_ && engine_->isLoaded()) {
+        engine_->genmove(tree_.blacksTurn() ? Stone::Black : Stone::White);
+      }
+    });
+  }
 }
 
 void MainWindow::restartAnalysisIfNeeded() {
