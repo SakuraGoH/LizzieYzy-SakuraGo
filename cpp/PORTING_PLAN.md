@@ -277,3 +277,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 仍缺（记录在差距表）：Java 的在线跑谱贡献/分享服务器、部分专有面板（如飞刀模式）、少量配置页细节。
 - 便利入口：`File → Open save folder`、`File → Recent → Clear recent files`、`Engine → Open engine folder`（用系统文件管理器打开对应目录）。
 - 修复：KataGo 分析命令未带 `ownership true`，真实引擎下热力图/悬停归属永远为空；现已改为 `kata-analyze <c> <ms> ownership true`（用 engine_command 对真实 KataGo 验证 info 行含 ownership）。`engine_command` 也改为打印指定时长内的全部输出，便于抓分析流。
+- 真机验证（KataGo 1.18.2+feidao，9 路）：`engine_analyze` 输出 `candidates: 79`、`ownership: 81 values (first=+0.26)`，确认 ownership 修复在真实引擎下生效；genmove 也正常（E5 / C4）。

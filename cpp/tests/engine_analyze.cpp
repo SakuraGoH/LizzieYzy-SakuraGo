@@ -114,6 +114,12 @@ int main(int argc, char** argv) {
 
   const AnalysisInfo& best = samples.back();
   std::printf("candidates: %zu\n", best.moves.size());
+  if (best.hasOwnership && !best.ownership.empty()) {
+    std::printf("ownership: %zu values (first=%+.2f)\n", best.ownership.size(),
+                best.ownership.front());
+  } else {
+    std::printf("ownership: none\n");
+  }
   for (size_t i = 0; i < best.moves.size() && i < 3; ++i) {
     const MoveInfo& m = best.moves[i];
     std::printf("  #%zu %-4s visits=%-6d winrate=%.3f scoreMean=%+.2f pv=", i + 1,
