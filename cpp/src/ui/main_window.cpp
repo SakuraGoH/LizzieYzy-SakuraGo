@@ -1183,7 +1183,16 @@ void MainWindow::createMenus() {
     renderer_->setShowPv(enabled);
     QSettings().setValue(QStringLiteral("view/pv"), enabled);
   });
-  auto* namesAction = viewMenu->addAction(QStringLiteral("Show player names"));
+  auto* drawAction = viewMenu->addAction(QStringLiteral("Draw on board"));
+  drawAction->setCheckable(true);
+  connect(drawAction, &QAction::toggled, this, [this](bool enabled) {
+    renderer_->setDrawMode(enabled);
+    statusWinrate_->setText(enabled ? QStringLiteral("drawing on the board")
+                                    : QStringLiteral("drawing mode off"));
+  });
+  viewMenu->addAction(QStringLiteral("Clear drawing"), this, [this]() {
+    renderer_->clearDrawings();
+  });  auto* namesAction = viewMenu->addAction(QStringLiteral("Show player names"));
   namesAction->setCheckable(true);
   namesAction->setChecked(QSettings().value(QStringLiteral("view/playerNames"), false).toBool());
   renderer_->setShowPlayerNames(namesAction->isChecked());

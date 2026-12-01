@@ -346,3 +346,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 直接替换验证：新增 `scripts/verify_dropin.ps1`，把打包产物复制到临时目录并放入 Java 版 `config.txt`，运行 `--smoke` 得到 `config: ok=1 engines=10`、主题加载、出图成功，证明可直接替代现有 jar 的部署方式。
 - 音效自检：`--smoke` 打印 `sound: available= dir=`；`verify_dropin.ps1` 增加音效断言，替换验证覆盖配置、主题、渲染、音效四项。
 - 双引擎对局真机验证：`match_engine_demo` 启动两个 KataGo 实例在 9 路上对弈 4 手，输出着法并得到 `result=max moves reached`，PASS。
+- 自由绘图：`View → Draw on board` 打开后可用左键在棋盘上自由画线（红色圆头笔画），`Clear drawing` 清除；对应 Java 的 DrawPainting。

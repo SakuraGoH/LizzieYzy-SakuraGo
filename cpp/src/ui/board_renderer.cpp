@@ -408,6 +408,31 @@ void BoardRenderer::drawPlayerNames(QPainter& p) {
              Qt::AlignRight | Qt::AlignVCenter, QStringLiteral("W: ") + white);
 }
 
+void BoardRenderer::setDrawMode(bool enabled) {
+  drawing_ = enabled;
+  strokeActive_ = false;
+  setCursor(enabled ? Qt::CrossCursor : (editing_ ? Qt::CrossCursor : Qt::ArrowCursor));
+  update();
+}
+
+void BoardRenderer::clearDrawings() {
+  strokes_.clear();
+  currentStroke_.clear();
+  strokeActive_ = false;
+  update();
+}
+
+void BoardRenderer::drawStrokes(QPainter& p) {
+  if (strokes_.isEmpty() && currentStroke_.isEmpty()) return;
+  QPen pen(QColor(220, 60, 60, 220));
+  pen.setWidthF(std::max(2.0, cell_ * 0.09));
+  pen.setCapStyle(Qt::RoundCap);
+  p.setPen(pen);
+  p.setBrush(Qt::NoBrush);
+  for (const QPolygonF& stroke : strokes_) p.drawPolyline(stroke);
+  if (!currentStroke_.isEmpty()) p.drawPolyline(currentStroke_);
+}
+
 void BoardRenderer::setFlipped(bool flipped) {
   flipped_ = flipped;
   update();
@@ -680,6 +705,12 @@ void BoardRenderer::mouseMoveEvent(QMouseEvent* event) {
     return;
   }
   const auto coord = coordFromPoint(event->position());
+  if (strokeActive_) {
+    currentStroke_ << event->position();
+    update();
+    return;
+  }
+
   // In edit mode dragging paints stones (left) or erases them (right).
   if (editing_ && board_ && coord && !dragSource_ &&
       (event->buttons() & (Qt::LeftButton | Qt::RightButton))) {
