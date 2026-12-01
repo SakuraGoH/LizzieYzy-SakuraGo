@@ -30,6 +30,10 @@ int main(int argc, char** argv) {
   check(window.board()->at(15, 15) == lizzie::Stone::White, "second stone placed");
   check(window.board()->moveNumber() == 4, "four moves recorded");
 
+  check(window.pasteForTest(QStringLiteral("(;GM[1]SZ[9];B[ee];W[cc])")), "pasted SGF applied");
+  check(window.board()->at(4, 4) == lizzie::Stone::Black, "pasted move on the board");
+  check(window.board()->moveNumber() == 2, "pasted record has two moves");
+
   const QString report = QDir::current().filePath(QStringLiteral("ui_smoke_report.html"));
   const bool exported = window.exportReportTo(report);
   check(exported, "report exported");
@@ -38,7 +42,7 @@ int main(int argc, char** argv) {
   QFile file(report);
   if (file.open(QIODevice::ReadOnly)) {
     const QByteArray content = file.readAll();
-    check(content.contains("B D16") || content.contains("B Q16"), "report contains moves");
+    check(content.contains("B E5") || content.contains("W C7"), "report contains moves");
     check(content.contains("base64"), "board image embedded");
   } else {
     check(false, "report readable");

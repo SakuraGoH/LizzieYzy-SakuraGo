@@ -237,3 +237,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 手数显示：`View → Move numbers` 在棋子上标出手数（按当前路径计算，pass 跳过），状态存 QSettings；烟测放大截图确认 D16 显示 "1"。
 - 窗口选项：`View → Full screen`（F11）与 `Always on top`（QSettings 记忆，启动时恢复置顶）。
 - 棋盘翻转：`View → Flip board` 旋转 180° 视图（坐标字母/数字同步反向、点击坐标反向映射），状态存 QSettings；放大截图确认手数 1 移到右下角。
+- 剪贴板导入：`File → Paste SGF from clipboard` 直接载入剪贴板里的 SGF（载入逻辑抽成 `applySgfText`，与文件打开共用）；顺带修正打开棋谱后停在**主线最后一手**而不是空盘。

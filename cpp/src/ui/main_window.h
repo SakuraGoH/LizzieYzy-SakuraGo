@@ -64,8 +64,10 @@ class MainWindow : public QMainWindow {
   void playForTest(int x, int y, Stone color);
   void showEstimateForTest();
   void showMoveNumbersForTest();
+  bool pasteForTest(const QString& text);
   /** Open an SGF file (command line / drag and drop / recent files). */
   void openSgfFile(const QString& path);
+  bool applySgfText(const QString& text);
   /** Write an HTML analysis report (used by File -> Export report). */
   bool exportReportTo(const QString& path) const;
 

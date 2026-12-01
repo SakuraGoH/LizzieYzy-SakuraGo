@@ -384,6 +384,21 @@ void MainWindow::createMenus() {
   fileMenu->addAction(QStringLiteral("Open GIB..."), this, &MainWindow::onOpenGib);
   fileMenu->addAction(QStringLiteral("Open SGF..."), this, &MainWindow::onOpenSgf)
       ->setShortcut(QKeySequence::Open);
+  fileMenu->addAction(QStringLiteral("Paste SGF from clipboard"), this, [this]() {
+    const QString text = QApplication::clipboard()->text().trimmed();
+    if (text.isEmpty()) {
+      statusWinrate_->setText(QStringLiteral("clipboard is empty"));
+      return;
+    }
+    if (!applySgfText(text)) {
+      QMessageBox::warning(this, QStringLiteral("SGF"),
+                           QStringLiteral("The clipboard does not contain an SGF record."));
+      return;
+    }
+    sgfPath_.clear();
+    setWindowTitle(QStringLiteral("LizzieYzy C++ - pasted record"));
+    statusWinrate_->setText(QStringLiteral("loaded record from clipboard"));
+  });
   fileMenu->addAction(QStringLiteral("Save SGF..."), this, &MainWindow::onSaveSgf)
       ->setShortcut(QKeySequence::Save);
   auto* openLastAction = fileMenu->addAction(QStringLiteral("Open last game on start"));
@@ -1549,17 +1564,9 @@ void MainWindow::updateRecentMenu() {
   }
 }
 
-void MainWindow::openSgfPath(const QString& path) {
-  QFile file(path);
-  if (!file.open(QIODevice::ReadOnly)) {
-    QMessageBox::warning(this, QStringLiteral("SGF"), QStringLiteral("Cannot read the file."));
-    return;
-  }
-  const SgfTree sgf = parseSgfTree(file.readAll().toStdString());
-  if (sgf.children.empty() && sgf.size < 2) {
-    QMessageBox::warning(this, QStringLiteral("SGF"), QStringLiteral("No moves found."));
-    return;
-  }
+bool MainWindow::applySgfText(const QString& text) {
+  const SgfTree sgf = parseSgfTree(text.toStdString());
+  if (sgf.children.empty() && sgf.size < 2) return false;
   if (engine_) {
     engine_->stop();
     engine_.reset();
@@ -1586,18 +1593,35 @@ void MainWindow::openSgfPath(const QString& path) {
     visit(child);
     tree_.goTo(0);
   }
+  // Leave the board on the last move of the main line.
+  while (!tree_.children(tree_.currentId()).empty()) {
+    if (!tree_.forward(0)) break;
+  }
   info_.playerBlack = sgf.playerBlack;
   info_.playerWhite = sgf.playerWhite;
   info_.date = sgf.date;
   info_.event = sgf.event;
   info_.result = sgf.result;
   info_.komi = sgf.komi;
-  sgfPath_ = path;
   applyTreeToBoard();
   syncEnginePosition();
   renderer_->clearAnalysis();
   if (graph_) graph_->clear();
   statusWinrate_->setText(QStringLiteral("loaded %1 moves").arg(board_.moveNumber()));
+  return true;
+}
+
+void MainWindow::openSgfPath(const QString& path) {
+  QFile file(path);
+  if (!file.open(QIODevice::ReadOnly)) {
+    QMessageBox::warning(this, QStringLiteral("SGF"), QStringLiteral("Cannot read the file."));
+    return;
+  }
+  if (!applySgfText(QString::fromUtf8(file.readAll()))) {
+    QMessageBox::warning(this, QStringLiteral("SGF"), QStringLiteral("No moves found."));
+    return;
+  }
+  sgfPath_ = path;
   setWindowTitle(QStringLiteral("LizzieYzy C++ - %1").arg(QFileInfo(path).fileName()));
   rememberRecent(path);
 }
@@ -1912,6 +1936,8 @@ void MainWindow::updateStatus() {
                              .arg(data.whiteCaptures));
   }
 }
+
+bool MainWindow::pasteForTest(const QString& text) { return applySgfText(text); }
 
 void MainWindow::showMoveNumbersForTest() {
   showMoveNumbers_ = true;
