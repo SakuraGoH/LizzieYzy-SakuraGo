@@ -83,7 +83,8 @@ Builds in Release and runs every test (rules, game tree, SGF tree, GIB,
 coordinates, feidao items, handicap placement, analysis parsing, theme, tsumego progress,
 readboard protocol, GTP transport and the Leelaz wrapper against a fake engine,
 the UI panels/dialogs, the Fox move path, teardown safety, the UI engine round
-trip and the headless UI smoke test). All eighteen suites currently pass.
+trip and the the feidao end-to-end demo and the headless UI smoke test). All nineteen suites
+currently pass.
 
 ## Packaging
 
