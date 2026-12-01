@@ -84,6 +84,7 @@ class MainWindow : public QMainWindow {
   quint16 foxPortForTest() const;
   void setFoxAutoPlayForTest(bool enabled);
   void flattenForTest();
+  void setHandicapPositionForTest(int count);
   int candidateRowCountForTest() const;
   void forwardForTest();
   QString currentSgfForTest() const;

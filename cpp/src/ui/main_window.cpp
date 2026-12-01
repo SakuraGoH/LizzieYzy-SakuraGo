@@ -2333,6 +2333,23 @@ quint16 MainWindow::foxPortForTest() const { return fox_ ? fox_->port() : 0; }
 
 void MainWindow::flattenForTest() { onFlatten(); }
 
+void MainWindow::setHandicapPositionForTest(int count) {
+  tree_.setSize(19, 19);
+  Board scratch(19, 19);
+  for (const auto& point : handicapPoints(count, 19, 19)) {
+    scratch.setStone(point.first, point.second, Stone::Black);
+  }
+  BoardData data = scratch.data();
+  data.blackToPlay = false;
+  data.lastX = -1;
+  data.lastY = -1;
+  data.lastColor = Stone::Empty;
+  data.moveNumber = 0;
+  tree_.setRootData(data);
+  applyTreeToBoard();
+  syncEnginePosition();
+}
+
 void MainWindow::setFoxAutoPlayForTest(bool enabled) { foxAutoPlay_ = enabled; }
 
 void MainWindow::stopAnalysisForTest() {

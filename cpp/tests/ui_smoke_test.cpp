@@ -87,6 +87,12 @@ int main(int argc, char** argv) {
   window.undoForTest();
   check(window.board()->moveNumber() == 2, "flatten clears the history");
 
+  window.setHandicapPositionForTest(2);
+  check(window.board()->at(3, 15) == lizzie::Stone::Black, "handicap stone lower-left");
+  check(window.board()->at(15, 3) == lizzie::Stone::Black, "handicap stone upper-right");
+  check(window.board()->blacksTurn() == false, "white to play in a handicap game");
+  check(window.board()->moveNumber() == 0, "handicap stones are not moves");
+
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }
