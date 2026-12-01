@@ -7,6 +7,9 @@
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
 #include <QDockWidget>
+#include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QInputDialog>
 #include <QLabel>
@@ -18,12 +21,14 @@
 #include <QVBoxLayout>
 #include <QToolBar>
 
+#include "core/sgf.h"
 #include "engine/engine_match.h"
 #include "engine/fox_bridge.h"
 #include "engine/leelaz.h"
 #include "ui/board_renderer.h"
 #include "ui/engine_match_dialog.h"
 #include "ui/fox_dialog.h"
+#include "ui/move_list.h"
 #include "ui/winrate_graph.h"
 
 namespace lizzie::ui {
@@ -87,10 +92,19 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   dock->setWidget(graph_);
   addDockWidget(Qt::RightDockWidgetArea, dock);
 
+  auto* moveDock = new QDockWidget(QStringLiteral("Moves"), this);
+  moveDock->setObjectName(QStringLiteral("moveDock"));
+  moveList_ = new MoveListWidget(moveDock);
+  moveList_->setBoard(&board_);
+  moveDock->setWidget(moveList_);
+  addDockWidget(Qt::LeftDockWidgetArea, moveDock);
+  connect(moveList_, &MoveListWidget::moveSelected, this, &MainWindow::onMoveSelected);
+
   fox_ = new FoxBridge(this);
   connect(fox_, &FoxBridge::foxMove, this, [this](int x, int y, Stone color) {
     board_.place(x, y, color);
     renderer_->update();
+    updateStatus();
   });
   connect(fox_, &FoxBridge::ruleChanged, this, [this](int size, double komi, const QStringList&) {
     if (size >= 2) {
@@ -138,6 +152,9 @@ void MainWindow::createMenus() {
   QMenu* fileMenu = menuBar()->addMenu(QStringLiteral("&File"));
   fileMenu->addAction(QStringLiteral("New game..."), this, &MainWindow::onNewGameDialog);
   fileMenu->addAction(QStringLiteral("Clear board"), this, &MainWindow::onNewGame);
+  fileMenu->addSeparator();
+  fileMenu->addAction(QStringLiteral("Open SGF..."), this, &MainWindow::onOpenSgf);
+  fileMenu->addAction(QStringLiteral("Save SGF..."), this, &MainWindow::onSaveSgf);
   fileMenu->addSeparator();
   fileMenu->addAction(QStringLiteral("Quit"), qApp, &QApplication::quit);
 
@@ -194,10 +211,12 @@ void MainWindow::onNewGame() {
 }
 
 void MainWindow::onPass() {
-  board_.pass(board_.blacksTurn() ? Stone::Black : Stone::White);
-  if (engine_) engine_->playPass(board_.blacksTurn() ? Stone::White : Stone::Black);
+  const Stone color = board_.blacksTurn() ? Stone::Black : Stone::White;
+  board_.pass(color);
+  if (engine_) engine_->playPass(color);
   renderer_->update();
   restartAnalysisIfNeeded();
+  updateStatus();
 }
 
 void MainWindow::onUndo() {
@@ -331,6 +350,71 @@ void MainWindow::onFoxAiTurn(Stone color) {
                              .arg(color == Stone::Black ? QStringLiteral("B") : QStringLiteral("W")));
 }
 
+void MainWindow::onMoveSelected(int moveNumber) {
+  if (!board_.moveTo(moveNumber)) return;
+  renderer_->update();
+  if (moveList_) moveList_->selectMove(moveNumber);
+  restartAnalysisIfNeeded();
+  updateStatus();
+}
+
+void MainWindow::onOpenSgf() {
+  const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("Open SGF"), {},
+                                                    QStringLiteral("SGF files (*.sgf);;All files (*)"));
+  if (path.isEmpty()) return;
+  QFile file(path);
+  if (!file.open(QIODevice::ReadOnly)) {
+    QMessageBox::warning(this, QStringLiteral("SGF"), QStringLiteral("Cannot read the file."));
+    return;
+  }
+  const SgfGame game = parseSgf(file.readAll().toStdString());
+  if (game.moves.empty() && game.size < 2) {
+    QMessageBox::warning(this, QStringLiteral("SGF"), QStringLiteral("No moves found."));
+    return;
+  }
+  if (engine_) {
+    engine_->stop();
+    engine_.reset();
+  }
+  board_ = Board(game.size, game.size);
+  renderer_->setBoard(&board_);
+  renderer_->clearAnalysis();
+  if (graph_) graph_->clear();
+  for (const SgfMove& move : game.moves) {
+    if (move.pass) {
+      board_.pass(move.color);
+    } else {
+      board_.place(move.x, move.y, move.color);
+    }
+  }
+  sgfPath_ = path;
+  renderer_->update();
+  if (moveList_) moveList_->refresh();
+  statusWinrate_->setText(QStringLiteral("loaded %1 moves").arg(board_.moveNumber()));
+  setWindowTitle(QStringLiteral("LizzieYzy C++ - %1").arg(QFileInfo(path).fileName()));
+}
+
+void MainWindow::onSaveSgf() {
+  const QString suggested = sgfPath_.isEmpty()
+                                ? QStringLiteral("game.sgf")
+                                : QFileInfo(sgfPath_).fileName();
+  const QString path = QFileDialog::getSaveFileName(
+      this, QStringLiteral("Save SGF"), suggested, QStringLiteral("SGF files (*.sgf)"));
+  if (path.isEmpty()) return;
+  SgfGame info;
+  info.size = board_.width();
+  info.komi = 7.5;
+  const std::string text = writeSgf(board_, info);
+  QFile file(path);
+  if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+    QMessageBox::warning(this, QStringLiteral("SGF"), QStringLiteral("Cannot write the file."));
+    return;
+  }
+  file.write(QByteArray::fromStdString(text));
+  sgfPath_ = path;
+  statusWinrate_->setText(QStringLiteral("saved %1").arg(QFileInfo(path).fileName()));
+}
+
 void MainWindow::onMatchMove(int number, Stone color, const QString& move) {
   if (move.compare(QStringLiteral("pass"), Qt::CaseInsensitive) == 0) {
     board_.pass(color);
@@ -338,6 +422,7 @@ void MainWindow::onMatchMove(int number, Stone color, const QString& move) {
     board_.place(coord->x(), coord->y(), color);
   }
   renderer_->update();
+  updateStatus();
   statusWinrate_->setText(QStringLiteral("move %1  %2 %3")
                               .arg(number)
                               .arg(color == Stone::Black ? QStringLiteral("B") : QStringLiteral("W"))
@@ -525,7 +610,11 @@ void MainWindow::restartAnalysisIfNeeded() {
 }
 
 void MainWindow::updateStatus() {
-  if (!engine_) statusEngine_->setText(QStringLiteral("no engine"));
+  if (moveList_) moveList_->refresh();
+}
+
+void MainWindow::refreshMoveListForTest() {
+  if (moveList_) moveList_->refresh();
 }
 
 void MainWindow::setFakeAnalysisForTest() {

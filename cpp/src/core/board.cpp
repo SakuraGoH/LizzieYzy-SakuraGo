@@ -53,6 +53,17 @@ Stone Board::at(int x, int y) const {
   return data().stones[static_cast<std::size_t>(index(x, y))];
 }
 
+bool Board::moveTo(int moveNumber) {
+  if (moveNumber < 0 || moveNumber >= history_.size()) return false;
+  while (history_.head() > moveNumber) {
+    if (!history_.undo()) return false;
+  }
+  while (history_.head() < moveNumber) {
+    if (!history_.redo()) return false;
+  }
+  return true;
+}
+
 void Board::clear() { history_.reset(); }
 
 std::vector<int> Board::collectChain(int x, int y, const std::vector<Stone>& stones) const {

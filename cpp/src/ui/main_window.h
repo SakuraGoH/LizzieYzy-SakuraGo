@@ -23,6 +23,7 @@ namespace lizzie::ui {
 class BoardRenderer;
 class WinrateGraph;
 class FoxDialog;
+class MoveListWidget;
 
 /** Main window: board + menus + toolbar + live engine analysis. */
 class MainWindow : public QMainWindow {
@@ -37,6 +38,8 @@ class MainWindow : public QMainWindow {
 
   /** Used by the smoke test: show a fake analysis without an engine. */
   void setFakeAnalysisForTest();
+  /** Used by the smoke test: rebuild the move list after placing stones. */
+  void refreshMoveListForTest();
 
  private slots:
   void onNewGame();
@@ -49,6 +52,9 @@ class MainWindow : public QMainWindow {
   void onEngineMatch();
   void onFoxDialog();
   void onFoxAiTurn(Stone color);
+  void onMoveSelected(int moveNumber);
+  void onOpenSgf();
+  void onSaveSgf();
   void onMatchMove(int number, Stone color, const QString& move);
   void onMatchFinished(const QString& result);
   void onToggleAnalyze();
@@ -73,6 +79,8 @@ class MainWindow : public QMainWindow {
   FoxBridge* fox_ = nullptr;
   Stone foxTurn_ = Stone::Empty;
   FoxDialog* foxDialog_ = nullptr;
+  MoveListWidget* moveList_ = nullptr;
+  QString sgfPath_;
   QLabel* statusEngine_ = nullptr;
   QLabel* statusWinrate_ = nullptr;
   QAction* analyzeAction_ = nullptr;

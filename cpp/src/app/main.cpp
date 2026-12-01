@@ -33,6 +33,7 @@ int main(int argc, char** argv) {
     window.board()->place(15, 3, lizzie::Stone::Black);
     window.board()->place(3, 15, lizzie::Stone::White);
     window.boardRenderer()->update();
+    window.refreshMoveListForTest();
     window.setFakeAnalysisForTest();
     QTimer::singleShot(700, [&window]() {
       QString target = QDir::current().filePath(QStringLiteral("smoke.png"));

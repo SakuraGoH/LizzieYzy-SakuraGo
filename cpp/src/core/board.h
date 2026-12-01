@@ -75,6 +75,9 @@ class Board {
   bool place(int x, int y, Stone color);
   bool pass(Stone color);
   bool undo() { return history_.undo(); }
+  bool redo() { return history_.redo(); }
+  /** Jump to the position after `moveNumber` moves (0 = empty board). */
+  bool moveTo(int moveNumber);
   void clear();
 
   std::string toAscii() const;  // debugging aid
