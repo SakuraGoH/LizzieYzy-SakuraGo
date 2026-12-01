@@ -31,6 +31,7 @@ class AnalysisBatchDialog : public QDialog {
   void startNextFile();
   void onFileFinished(int analyzed);
   void stop();
+  void exportCsv();
 
   lizzie::Leelaz* engine_ = nullptr;
   lizzie::GameTree tree_{19, 19};

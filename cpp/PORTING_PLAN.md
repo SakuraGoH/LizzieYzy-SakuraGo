@@ -248,3 +248,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 第 76 轮回归：11 个套件（新增 handicap_test）全部 PASS；重新打包 zip 15.4 MB。
 - 候选列表：新增 `Candidates` 停靠面板（Move / Winrate / Visits / PV 前 5 行），随分析实时刷新；双击一行可直接在当前局面落子。
 - 候选列表增强：新增 Score（scoreMean）列，右键菜单支持 Copy move / Copy PV / Play move；烟测显示 3.4/2.6/1.8/1.0/0.2。
+- 批量分析导出：多盘分析对话框新增 `Export CSV...`，把文件名/手数/分析手数/平均胜率写成 CSV（含逗号与引号转义）。

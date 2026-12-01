@@ -36,12 +36,14 @@ AnalysisBatchDialog::AnalysisBatchDialog(Leelaz* engine, QWidget* parent)
   seconds_->setSuffix(QStringLiteral(" s/move"));
   auto* startButton = new QPushButton(QStringLiteral("Start"), this);
   auto* stopButton = new QPushButton(QStringLiteral("Stop"), this);
+  auto* exportButton = new QPushButton(QStringLiteral("Export CSV..."), this);
   row->addWidget(addButton);
   row->addWidget(clearButton);
   row->addWidget(seconds_);
   row->addStretch();
   row->addWidget(startButton);
   row->addWidget(stopButton);
+  row->addWidget(exportButton);
   layout->addLayout(row);
 
   fileList_ = new QListWidget(this);
@@ -83,6 +85,7 @@ AnalysisBatchDialog::AnalysisBatchDialog(Leelaz* engine, QWidget* parent)
     startNextFile();
   });
   connect(stopButton, &QPushButton::clicked, this, &AnalysisBatchDialog::stop);
+  connect(exportButton, &QPushButton::clicked, this, &AnalysisBatchDialog::exportCsv);
 }
 
 AnalysisBatchDialog::~AnalysisBatchDialog() { stop(); }
@@ -169,6 +172,45 @@ void AnalysisBatchDialog::onFileFinished(int analyzed) {
   }
   ++index_;
   startNextFile();
+}
+
+void AnalysisBatchDialog::exportCsv() {
+  if (results_->rowCount() == 0) {
+    log_->appendPlainText(QStringLiteral("nothing to export"));
+    return;
+  }
+  const QString path = QFileDialog::getSaveFileName(
+      this, QStringLiteral("Export batch analysis"), QStringLiteral("batch_analysis.csv"),
+      QStringLiteral("CSV (*.csv)"));
+  if (path.isEmpty()) return;
+  QFile file(path);
+  if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+    log_->appendPlainText(QStringLiteral("cannot write %1").arg(path));
+    return;
+  }
+  auto escape = [](const QString& text) {
+    QString escaped = text;
+    escaped.replace(QLatin1Char('"'), QStringLiteral("\"\""));
+    if (escaped.contains(QLatin1Char(',')) || escaped.contains(QLatin1Char('"'))) {
+      escaped = QLatin1Char('"') + escaped + QLatin1Char('"');
+    }
+    return escaped;
+  };
+  QStringList header;
+  for (int column = 0; column < results_->columnCount(); ++column) {
+    header << escape(results_->horizontalHeaderItem(column)->text());
+  }
+  file.write((header.join(QLatin1Char(',')) + QLatin1Char('\n')).toUtf8());
+  for (int row = 0; row < results_->rowCount(); ++row) {
+    QStringList values;
+    for (int column = 0; column < results_->columnCount(); ++column) {
+      const QTableWidgetItem* item = results_->item(row, column);
+      values << escape(item ? item->text() : QString());
+    }
+    file.write((values.join(QLatin1Char(',')) + QLatin1Char('\n')).toUtf8());
+  }
+  log_->appendPlainText(
+      QStringLiteral("exported %1 rows to %2").arg(results_->rowCount()).arg(path));
 }
 
 void AnalysisBatchDialog::stop() {
