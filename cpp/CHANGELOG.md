@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 — feidao and rendering fixes
+
+- Feidao (飞刀围棋): ported the item state machine (11x11, three daggers/sickles per
+  side, random trigger window, forced chains) and wired it into the UI with a
+  status readout; engine replays insert opponent passes to keep GTP alternation.
+- Fixed: the board renderer ignored root stones, so handicap/setup/flattened
+  positions appeared empty; added `Board::replaceData` and now root positions are
+  applied before replaying moves.
+- Added: Game -> Flatten moves (no undo); 11x11 New Game preset.
+- Tests: eighteen suites, including `feidao_test` and root-position coverage in
+  `ui_smoke_test`.
+
 ## 0.3.1 — stability pass
 
 - Fixed: KataGo analysis now requests `ownership` so the heatmap and hover
