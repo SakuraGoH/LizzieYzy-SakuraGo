@@ -326,6 +326,28 @@ void MainWindow::syncEnginePosition() {
   engine_->clearBoard();
   engine_->setBoardSize(tree_.width(), tree_.height());
   const BoardData& rootData = tree_.node(0).data;
+  if (rootData.blackToPlay) {
+    // Positions created with the board editor are replayed as ordinary plays.
+    bool hasStones = false;
+    for (const Stone stone : rootData.stones) {
+      if (stone != Stone::Empty) {
+        hasStones = true;
+        break;
+      }
+    }
+    if (hasStones) {
+      for (const Stone colour : {Stone::Black, Stone::White}) {
+        for (int y = 0; y < tree_.height(); ++y) {
+          for (int x = 0; x < tree_.width(); ++x) {
+            const std::size_t index = static_cast<std::size_t>(y * tree_.width() + x);
+            if (index < rootData.stones.size() && rootData.stones[index] == colour) {
+              engine_->play(colour, coordinateFromPoint(x, y));
+            }
+          }
+        }
+      }
+    }
+  }
   if (!rootData.blackToPlay) {
     QStringList handicap;
     for (int y = 0; y < tree_.height(); ++y) {

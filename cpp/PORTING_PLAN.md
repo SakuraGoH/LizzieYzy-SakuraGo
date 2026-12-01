@@ -281,3 +281,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 真机验证（让子/时间/规则/参数）：`engine_options` 在 KataGo 上依次下发 `set_free_handicap D4 Q16`、`time_settings 60 10 3`、`time_left W 60 3`、`kata-set-rules`(日本)、`kata-set-param maxVisits 200` 后 genmove 正常返回 `B18`（296ms），全部命令被引擎接受。
 - 真机验证（对战/PK）：`engine_match_demo` 两个 KataGo 实例自战 6 手正常（E5/D5/D6/E4/F4/C6，`max moves reached`）；`engine_pk_test` 两盘 PK 颜色轮换正确、结果为 `A 1 - 1 B`。
 - 真机验证（界面 + 真实引擎）：新增 `ui_real_engine_demo`，KataGo 下依次验证「引擎就绪 → 分析产生 5 个候选 → 开启对弈模式后玩家落子、引擎自动应手（B17）」。同时修正 `playForTest` 绕过 `onMovePlayed` 导致对弈模式/引擎同步未被触发的测试辅助路径。
+- 修复：棋盘编辑器摆出的局面（根节点有子且黑先）此前不会同步给引擎，导致引擎看到空盘；现在按黑白分组用 `play` 重放根节点棋子。`engine_options` 用真实 KataGo 验证（`play B D4`、`play W Q16` 后 genmove 正常返回 S12）。

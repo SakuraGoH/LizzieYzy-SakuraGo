@@ -73,6 +73,13 @@ int main(int argc, char** argv) {
   const QString move = genmoveBlocking(engine, lizzie::Stone::White, 120000, ok);
   std::printf("handicap game white genmove: '%s' ok=%d elapsed=%lldms\n", qPrintable(move),
               ok ? 1 : 0, static_cast<long long>(clock.elapsed()));
+  // Board-editor style setup: arbitrary stones replayed as ordinary plays.
+  engine.clearBoard();
+  engine.play(lizzie::Stone::Black, QStringLiteral("D4"));
+  engine.play(lizzie::Stone::White, QStringLiteral("Q16"));
+  const QString setupMove = genmoveBlocking(engine, lizzie::Stone::Black, 120000, ok);
+  std::printf("setup position black genmove: '%s' ok=%d\n", qPrintable(setupMove), ok ? 1 : 0);
+
   engine.stop();
-  return ok && !move.isEmpty() ? 0 : 6;
+  return ok && !move.isEmpty() && !setupMove.isEmpty() ? 0 : 6;
 }
