@@ -1951,7 +1951,7 @@ void MainWindow::updateRecentMenu() {
 
 bool MainWindow::applySgfText(const QString& text) {
   const SgfTree sgf = parseSgfTree(text.toStdString());
-  if (sgf.children.empty() && sgf.size < 2) return false;
+  if (sgf.children.empty() && sgf.size < 2 && sgf.setupBlack.empty()) return false;
   if (engine_) {
     engine_->stop();
     engine_.reset();

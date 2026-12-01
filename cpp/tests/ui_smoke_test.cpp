@@ -93,6 +93,14 @@ int main(int argc, char** argv) {
   check(window.board()->blacksTurn() == false, "white to play in a handicap game");
   check(window.board()->moveNumber() == 0, "handicap stones are not moves");
 
+  window.setHandicapPositionForTest(3);
+  const QString handicapSgf = window.currentSgfForTest();
+  check(handicapSgf.contains("AB["), "handicap position written to SGF");
+  check(window.pasteForTest(handicapSgf), "handicap SGF can be reloaded");
+  check(window.board()->at(3, 15) == lizzie::Stone::Black &&
+            window.board()->blacksTurn() == false,
+        "handicap stones restored from SGF");
+
   window.startFeidaoForTest(0);
   check(window.feidaoRunningForTest(), "feidao mode started");
   check(window.board()->width() == 11, "feidao uses an 11x11 board");

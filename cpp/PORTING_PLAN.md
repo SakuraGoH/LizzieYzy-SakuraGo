@@ -304,3 +304,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 对照文档：新增 `PARITY.md`，按「核心规则 / 引擎 / 界面 / 刻意不移植」四块逐项标注 Java 对应模块与状态（✅/⏳/➖），并列出 19 个套件与真机验证工具；README 已链接。
 - Ponder 开关：`Engine → Ponder (analyse after moves)`（可勾选、QSettings 记忆、启动时生效），开启后引擎就绪/每次局面变化自动分析；PARITY 中该项由 ⏳ 更新为 ✅。
 - 界面布局记忆：关闭时保存 `saveState()`（停靠面板位置/显隐），启动时恢复，与窗口几何一起记忆；PARITY 中 LizzieFrame 条目补充该能力。
+- 修复：仅含 `AB[]` 让子/摆子、没有着法的 SGF 之前会被判为「无着法」拒绝载入；现在 setupBlack 非空即可载入。`ui_smoke_test` 增加「让子局面保存→重新载入」往返断言（32 项）。
