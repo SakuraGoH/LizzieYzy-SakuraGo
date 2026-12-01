@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.1 — polish pass
+
+- ui: dock layout is restored together with the window geometry; Help gained a
+  shortcut list and a "Check for updates" entry that opens the release page.
+- ui: the board editor supports drag painting (left draws, right erases) and moving
+  an existing stone by dragging it to an empty point.
+- ui: ponder has an explicit persisted toggle (analysis after moves).
+- fix: SGF records that only carry `AB[]` setup stones can be loaded, and a
+  handicap position round-trips through save/reload (covered by ui_smoke_test).
+- tests: nineteen suites, ui_smoke_test at 32 assertions.
+
 ## 0.4.0 — feidao and rendering fixes
 
 - Feidao (飞刀围棋): ported the item state machine (11x11, three daggers/sickles per
