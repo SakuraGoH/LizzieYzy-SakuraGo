@@ -512,6 +512,16 @@ void MainWindow::createMenus() {
     setWindowTitle(QStringLiteral("LizzieYzy C++ - pasted record"));
     statusWinrate_->setText(QStringLiteral("loaded record from clipboard"));
   });
+  fileMenu->addAction(QStringLiteral("Save pure branch SGF..."), this, [this]() {
+    const QString path = QFileDialog::getSaveFileName(
+        this, QStringLiteral("Save pure branch SGF"), QStringLiteral("branch.sgf"),
+        QStringLiteral("SGF files (*.sgf)"));
+    if (path.isEmpty()) return;
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
+    file.write(sgfTextPureForPath(tree_.pathTo(tree_.currentId())).toUtf8());
+    statusWinrate_->setText(QStringLiteral("saved %1 (branch)").arg(QFileInfo(path).fileName()));
+  })->setShortcut(QKeySequence(QStringLiteral("Ctrl+Alt+S")));
   fileMenu->addAction(QStringLiteral("Save pure SGF (no comments)..."), this, [this]() {
     const QString path = QFileDialog::getSaveFileName(
         this, QStringLiteral("Save pure SGF"), QStringLiteral("pure.sgf"),
@@ -2487,7 +2497,13 @@ QString MainWindow::analysisSummaryForTest() const { return analysisSummary(); }
 
 QString MainWindow::pureSgfForTest() const { return sgfTextPure(); }
 
-QString MainWindow::sgfTextPure() const {
+QString MainWindow::pureBranchForTest() const {
+  return sgfTextPureForPath(tree_.pathTo(tree_.currentId()));
+}
+
+QString MainWindow::sgfTextPure() const { return sgfTextPureForPath(tree_.mainLine()); }
+
+QString MainWindow::sgfTextPureForPath(const std::vector<int>& path) const {
   SgfTree out;
   out.size = tree_.width();
   out.komi = config_.komi;
@@ -2496,7 +2512,6 @@ QString MainWindow::sgfTextPure() const {
   out.date = info_.date;
   out.event = info_.event;
   out.result = info_.result;
-  const std::vector<int> path = tree_.mainLine();
   for (std::size_t i = 1; i < path.size(); ++i) {
     const GameTree::Node& node = tree_.node(path[i]);
     SgfTreeNode move;

@@ -90,7 +90,9 @@ class MainWindow : public QMainWindow {
   QString feidaoStatusForTest() const;
   QString analysisSummaryForTest() const;
   QString pureSgfForTest() const;
+  QString pureBranchForTest() const;
   QString sgfTextPure() const;
+  QString sgfTextPureForPath(const std::vector<int>& path) const;
   int candidateRowCountForTest() const;
   void forwardForTest();
   QString currentSgfForTest() const;

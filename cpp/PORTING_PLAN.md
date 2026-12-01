@@ -307,3 +307,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 修复：仅含 `AB[]` 让子/摆子、没有着法的 SGF 之前会被判为「无着法」拒绝载入；现在 setupBlack 非空即可载入。`ui_smoke_test` 增加「让子局面保存→重新载入」往返断言（32 项）。
 - 第 133 轮：版本 **0.4.1**（布局记忆、帮助菜单、编辑器拖画/移子、ponder 开关、仅摆子 SGF 载入），19 套件全 PASS；打包 zip 15.5 MB、发布目录 smoke 正常。
 - 纯棋谱保存：`File → Save pure SGF (no comments)...`（Ctrl+Shift+S）只导出主线着法，去掉解说/标记/分支，对应 Java 的「保存纯净棋谱」；`ui_smoke_test` 增加校验（33 项）。
+- 纯分支棋谱：`File → Save pure branch SGF...`（Ctrl+Alt+S）只导出当前分支的着法；`ui_smoke_test` 校验其在主线末端与纯净棋谱一致（34 项）。
