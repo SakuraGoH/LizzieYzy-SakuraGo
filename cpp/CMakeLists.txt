@@ -61,6 +61,7 @@ if(LIZZIE_WITH_QT)
     src/ui/first_use_dialog.cpp
     src/ui/independent_board_dialog.cpp
     src/ui/tsumego_dialog.cpp
+    src/ui/readboard_dialog.cpp
     src/ui/fox_dialog.cpp
     src/ui/float_board.cpp
     src/ui/move_list.cpp
@@ -81,6 +82,7 @@ if(LIZZIE_WITH_QT)
     src/engine/fox_bridge.cpp
     src/engine/engine_pk.cpp
     src/engine/batch_analysis.cpp
+    src/engine/readboard_client.cpp
   )
   target_link_libraries(lizzie_engine PUBLIC lizzie_core Qt6::Core Qt6::Network)
 
@@ -101,6 +103,9 @@ if(LIZZIE_WITH_QT)
 
   add_executable(config_test tests/config_test.cpp)
   target_link_libraries(config_test PRIVATE lizzie_ui)
+
+  add_executable(readboard_test tests/readboard_test.cpp)
+  target_link_libraries(readboard_test PRIVATE lizzie_engine)
 
   add_executable(fox_test tests/fox_test.cpp)
   target_link_libraries(fox_test PRIVATE lizzie_engine)

@@ -192,7 +192,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | EnginePkConfig | ⏳ 引擎对战/PK 对话框 |
 | FoxDirectWindow / FoxSgfsLauncher / BrowserFrame | ⏳ 野狐协议与直连窗口；❌ 棋谱浏览/下载界面 |
 | CaptureTsumeGo* / Tsumego | ⏳ 截图/框选保存 + 题集浏览器（预览、随机、载入 SGF）；❌ 做题进度/评分 |
-| DrawPainting / Input* / IndependentMainBoard | ⏳ 摆子编辑器 + 独立副棋盘（自带引擎/棋谱）；❌ 画板与多副盘 |
+| DrawPainting / Input* / IndependentMainBoard | ⏳ 摆子编辑器 + 独立副棋盘；⏳ ReadBoard 协议客户端（识别在外部工具）；❌ 画板与多副盘 |
 | EstimateResults / ZenEstimate | ⏳ 数子 + 地盘标记（`Show estimate`）；❌ ZenEstimate 外部工具集成 |
 | CheckVersion / DeviceInfoDialog / HtmlMessage | ❌ 版本与设备信息 |
 | Contribute* / EditShareFrame / BatchShareFrame | ❌ 在线共享功能 |
@@ -219,3 +219,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个**外部进程/网络客户端**：启动 `readboard-*.jar`（或 exe），通过 TCP 收发行协议（`ready`、`version`、棋盘尺寸、逐手同步等），识别逻辑在外部程序里。
 
 因此 C++ 版的等价实现是「启动外部 readboard 程序 + 解析其协议行 + 把识别结果同步到棋谱树」。这件事不需要 OpenCV 等新依赖，可在后续用 `GtpEngine` 类似的方式实现 `ReadBoardClient`（QProcess + QTcpSocket，解析 `line` 协议）。当前版本未包含该客户端，其余功能不受影响。
+- ReadBoard 客户端：新增 `engine/readboard_client`（TCP 行协议：ready/version/start/re=/end/clear）与 `Engine → Read board...` 对话框；`readboard_test` 用假服务器验证 7 项行为；识别结果会作为根局面载入主棋盘并同步引擎。

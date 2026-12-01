@@ -23,6 +23,7 @@ class Leelaz;
 class EngineMatch;
 class FoxBridge;
 class BatchAnalysis;
+class ReadBoardClient;
 }
 
 namespace lizzie::ui {
@@ -30,6 +31,7 @@ namespace lizzie::ui {
 class BoardRenderer;
 class WinrateGraph;
 class FoxDialog;
+class ReadBoardDialog;
 class MoveListWidget;
 class VariationTreeWidget;
 class FloatBoardDialog;
@@ -156,6 +158,8 @@ class MainWindow : public QMainWindow {
   bool soundEnabled_ = true;
   bool autoPlayMode_ = false;
   bool showEstimate_ = false;
+  std::unique_ptr<ReadBoardClient> readBoard_;
+  ReadBoardDialog* readBoardDialog_ = nullptr;
   QString autoSaveDir_;
   int marginPercent_ = 6;
   int fontScalePercent_ = 100;

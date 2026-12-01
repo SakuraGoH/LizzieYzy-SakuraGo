@@ -1,0 +1,57 @@
+#pragma once
+
+#include <QObject>
+#include <QString>
+
+#include <vector>
+
+class QTcpSocket;
+
+#include "core/stone.h"
+
+namespace lizzie {
+
+/**
+ * Client for the external "readboard" tool used by the Java build.
+ *
+ * The tool recognises a board from the screen and streams a small line protocol
+ * over TCP: `ready`, `version N`, `start W H`, `re=` stone rows, `end`, `clear`.
+ * Recognition itself stays in the external program; this class only parses the
+ * protocol and exposes the resulting position.
+ */
+class ReadBoardClient : public QObject {
+  Q_OBJECT
+
+ public:
+  explicit ReadBoardClient(QObject* parent = nullptr);
+  ~ReadBoardClient() override;
+
+  void connectToTool(const QString& host, quint16 port);
+  void disconnectFromTool();
+  bool isConnected() const;
+
+  void sendCommand(const QString& command);
+
+  int boardWidth() const { return width_; }
+  int boardHeight() const { return height_; }
+
+ signals:
+  void ready();
+  void versionReceived(int version);
+  void boardSizeChanged(int width, int height);
+  void cleared();
+  void boardSynced(const std::vector<lizzie::Stone>& stones, int width, int height);
+  void logLine(const QString& line);
+
+ private:
+  void onReadyRead();
+  void handleLine(const QString& line);
+
+  QTcpSocket* socket_ = nullptr;
+  QString buffer_;
+  int width_ = 19;
+  int height_ = 19;
+  std::vector<Stone> pending_;
+};
+
+}  // namespace lizzie

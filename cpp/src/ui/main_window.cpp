@@ -45,6 +45,7 @@
 #include "engine/batch_analysis.h"
 #include "engine/engine_match.h"
 #include "engine/fox_bridge.h"
+#include "engine/readboard_client.h"
 #include "engine/leelaz.h"
 #include "ui/board_renderer.h"
 #include "ui/engine_match_dialog.h"
@@ -55,6 +56,7 @@
 #include "ui/board_editor_dialog.h"
 #include "ui/first_use_dialog.h"
 #include "ui/gtp_console_dialog.h"
+#include "ui/readboard_dialog.h"
 #include "ui/independent_board_dialog.h"
 #include "ui/settings_dialog.h"
 #include "ui/tsumego_dialog.h"
@@ -555,6 +557,50 @@ void MainWindow::createMenus() {
     dialog.exec();
     engine_->stopAnalyze();
     syncEnginePosition();
+  });
+  engineMenu->addAction(QStringLiteral("Read board..."), this, [this]() {
+    if (!readBoard_) {
+      readBoard_ = std::make_unique<ReadBoardClient>(this);
+      connect(readBoard_.get(), &ReadBoardClient::boardSynced, this,
+              [this](const std::vector<Stone>& stones, int width, int height) {
+                tree_.setSize(width, height);
+                Board scratch(width, height);
+                for (int y = 0; y < height; ++y) {
+                  for (int x = 0; x < width; ++x) {
+                    const std::size_t index = static_cast<std::size_t>(y * width + x);
+                    if (index < stones.size() && stones[index] != Stone::Empty) {
+                      scratch.setStone(x, y, stones[index]);
+                    }
+                  }
+                }
+                tree_.setRootData(scratch.data());
+                applyTreeToBoard();
+                syncEnginePosition();
+                statusWinrate_->setText(QStringLiteral("board synchronised from readboard"));
+              });
+    }
+    if (!readBoardDialog_) {
+      readBoardDialog_ = new ReadBoardDialog(readBoard_.get(), this);
+      connect(readBoardDialog_, &QObject::destroyed, this,
+              [this]() { readBoardDialog_ = nullptr; });
+      connect(readBoardDialog_, &ReadBoardDialog::connectRequested, this,
+              [this](const QString& host, quint16 port) {
+                readBoard_->connectToTool(host, port);
+                if (readBoardDialog_) readBoardDialog_->setStatus(QStringLiteral("connecting..."));
+              });
+      connect(readBoardDialog_, &ReadBoardDialog::disconnectRequested, this, [this]() {
+        readBoard_->disconnectFromTool();
+        if (readBoardDialog_) readBoardDialog_->setStatus(QStringLiteral("disconnected"));
+      });
+      connect(readBoard_.get(), &ReadBoardClient::logLine, this, [this](const QString& line) {
+        if (readBoardDialog_) readBoardDialog_->appendLog(line);
+      });
+      connect(readBoard_.get(), &ReadBoardClient::ready, this, [this]() {
+        if (readBoardDialog_) readBoardDialog_->setStatus(QStringLiteral("ready"));
+      });
+    }
+    readBoardDialog_->show();
+    readBoardDialog_->raise();
   });
   engineMenu->addAction(QStringLiteral("GTP console..."), this, [this]() {
     if (!engine_) {
