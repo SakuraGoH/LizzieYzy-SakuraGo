@@ -50,6 +50,13 @@ if ([string]::IsNullOrEmpty($ConfigSource)) {
 if (-not [string]::IsNullOrEmpty($ConfigSource) -and (Test-Path $ConfigSource)) {
   Copy-Item $ConfigSource (Join-Path $OutDir "config.txt") -Force
   Write-Host "config.txt copied from $ConfigSource"
+} else {
+  $template = Join-Path $cpp "packaging\config.template.txt"
+  if (Test-Path $template) {
+    Copy-Item $template (Join-Path $OutDir "config.txt") -Force
+    Write-Host "default config.txt written from template"
+  }
 }
+New-Item -ItemType Directory -Force -Path (Join-Path $OutDir "save") | Out-Null
 
 Write-Host "== done: $OutDir =="

@@ -1,0 +1,31 @@
+{
+  "leelaz": {
+    "play-ponder": true,
+    "analyze-update-interval-centisec": 10,
+    "show-nosugg-circle": false,
+    "engine-settings-list": [
+      {
+        "name": "KataGo",
+        "command": "\"katago.exe\" gtp -model \"model.bin.gz\" -config \"gtp.cfg\"",
+        "komi": 7.5,
+        "width": 19,
+        "height": 19,
+        "isDefault": true,
+        "preload": false,
+        "ip": "",
+        "port": "",
+        "userName": "",
+        "password": "",
+        "initialCommand": "",
+        "useJavaSSH": false,
+        "useKeyGen": false,
+        "keyGenPath": ""
+      }
+    ]
+  },
+  "ui": {
+    "board-width": 19,
+    "board-height": 19,
+    "theme": "newtheme"
+  }
+}

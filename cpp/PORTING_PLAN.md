@@ -123,7 +123,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | 4 主界面 | 🚧 | 主窗口 + 变化树 + 棋谱列表 + SGF（含最近文件）+ 主题/主题设置 + 浮动棋盘 + 目差/胜率/用时/对局信息状态 + 全部对话框 |
 | 5 对话框 | ⬜ | 未开始 |
 | 6 外部工具 | ⬜ | 未开始 |
-| 7 打包 | 🚧 | `scripts/package.ps1` 产出独立 `lizzie.exe`；引擎列表可在 GUI 内增删改并写回 `config.txt`（保留其他键） |
+| 7 打包 | 🚧 | `scripts/package.ps1` 产出独立 `lizzie.exe`（Qt 部署 + assets + 默认/现有 config.txt + save 目录）；引擎列表可在 GUI 内增删改并写回配置 |
 
 已验证：
 - `lizzie_rules_test`：22 项断言全部通过。
@@ -169,3 +169,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 批量分析：`Game → Batch analysis...` 沿主线逐局面跑分析（可设每手秒数），把胜率写入每个节点，完成后棋谱列表/变化树/胜率图整体更新。
 - 自动保存：`File → Auto-save games`（QSettings 记忆）；野狐对局结束或引擎对局结束时自动把当前棋谱写入 exe 同级 `save/game_YYYYMMDD_hhmmss.sgf`。
 - 引擎对局支持时间控制：`EngineMatch` 在开局时把 `time_settings` 下发给双方引擎。
+- 打包默认配置：`cpp/packaging/config.template.txt`（含一个 KataGo 占位引擎与 ui 默认值）；无现成 config 时自动写入，实测打包目录用模板配置可正常启动并读主题。
