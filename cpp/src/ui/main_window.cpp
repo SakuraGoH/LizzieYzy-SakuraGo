@@ -1004,7 +1004,31 @@ void MainWindow::createMenus() {
             });
     board->show();
   });
-  viewMenu->addAction(QStringLiteral("Sync position to sub-boards"), this, [this]() {
+  viewMenu->addAction(QStringLiteral("Tile sub-boards"), this, [this]() {
+    if (independentBoards_.isEmpty()) {
+      statusWinrate_->setText(QStringLiteral("no independent board open"));
+      return;
+    }
+    const QRect area = screen() ? screen()->availableGeometry() : QRect(0, 0, 1280, 720);
+    const int count = independentBoards_.size();
+    const int columns = static_cast<int>(std::ceil(std::sqrt(static_cast<double>(count))));
+    const int rows = (count + columns - 1) / columns;
+    const int width = area.width() / columns;
+    const int height = area.height() / rows;
+    for (int i = 0; i < count; ++i) {
+      independentBoards_[i]->setGeometry(area.x() + (i % columns) * width,
+                                         area.y() + (i / columns) * height, width, height);
+    }
+  });
+  viewMenu->addAction(QStringLiteral("Cascade sub-boards"), this, [this]() {
+    if (independentBoards_.isEmpty()) return;
+    const QRect area = screen() ? screen()->availableGeometry() : QRect(0, 0, 1280, 720);
+    int offset = 0;
+    for (IndependentBoardDialog* board : independentBoards_) {
+      board->setGeometry(area.x() + offset, area.y() + offset, 620, 760);
+      offset += 32;
+    }
+  });  viewMenu->addAction(QStringLiteral("Sync position to sub-boards"), this, [this]() {
     if (independentBoards_.isEmpty()) {
       statusWinrate_->setText(QStringLiteral("no independent board open"));
       return;

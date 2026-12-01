@@ -40,7 +40,7 @@ not applicable (external service or platform specific), ❌ not ported.
 | BoardRenderer | ⏳ | board/stones/coords/candidates/markups/territory/heatmap/hover/PV/quality marks/flip, editor drag painting and moving existing stones; missing some decorative effects |
 | LizzieFrame (main window) | ✅ | menus, docks, toolbars, shortcuts, drag&drop, recent files, geometry and dock layout persistence |
 | FloatBoard | ✅ | `ui/float_board` |
-| IndependentMainBoard (array) | ⏳ | multiple modeless boards with own engines and two-way sync; not a tiled array |
+| IndependentMainBoard (array) | ⏳ | multiple modeless boards with own engines, two-way sync, tile/cascade arrangement; not embedded in one window |
 | MoveListFrame / VariationTree | ✅ | `ui/move_list`, `ui/variation_tree` |
 | WinrateGraph | ✅ | series, save as image |
 | Candidate list / analysis panel | ✅ | table with winrate, score, visits, PV |
