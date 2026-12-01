@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.3 — record browsing and navigation
+
+- Record browser (File -> Browse records...) with SGF/GIB metadata preview.
+- Navigation: Go to move (Ctrl+G), Go to start (Home), Go to end (End).
+- Game statistics (moves, captures, average winrate, blunders, comments) and
+  system information (Qt/OS/paths/engines) dialogs.
+- Engine start failures show a diagnostic dialog; Help gained an online manual
+  link; Settings gained an auto-play delay; the score dialog reports captures.
+- tests: twenty suites, ui_smoke_test at 38 assertions.
+
 ## 0.4.2 — convenience features
 
 - Save a pure SGF of the main line (Ctrl+Shift+S) or of the current branch

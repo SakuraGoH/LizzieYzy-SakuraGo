@@ -320,3 +320,8 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 引擎启动失败提示：`startEngine` 失败时弹窗给出完整命令与排查提示（对应 EngineFailedMessage）；Help 菜单新增「Manual (online)」链接。
 - 对局统计：`Game → Game statistics...` 显示手数、双方提子、平均胜率、失误数与解说条数；`ui_smoke_test` 增加统计文本断言（38 项）。
 - 设置补充：Settings 新增 `Auto-play delay`（100–10000ms，记忆并用于自动对弈间隔）；数子对话框补充双方提子信息。
+## 第 150 轮里程碑
+
+- 版本 **0.4.3**；20 个测试套件（含 feidao 规则/演示、5 个 UI 套件、GTP/Leelaz、readboard、Fox、退出路径、棋谱浏览器）全部 PASS。
+- 证据：`test.ps1` 全绿、`package.ps1 -Zip` 产出可运行目录与 zip、发布目录 `--smoke` 出图、`--version` 输出 0.4.3。
+- 与 Java 的功能对照见 `PARITY.md`；剩余差异仅为外部服务（跑谱贡献/分布式训练，已用本地导出替代）与少量装饰性渲染。
