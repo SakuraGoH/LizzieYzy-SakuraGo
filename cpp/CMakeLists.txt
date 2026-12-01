@@ -54,6 +54,7 @@ if(LIZZIE_WITH_QT)
     src/ui/engine_pk_dialog.cpp
     src/ui/theme_settings_dialog.cpp
     src/ui/sound.cpp
+    src/ui/gtp_console_dialog.cpp
     src/ui/fox_dialog.cpp
     src/ui/float_board.cpp
     src/ui/move_list.cpp

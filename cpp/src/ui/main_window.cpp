@@ -49,6 +49,7 @@
 #include "ui/engine_manager_dialog.h"
 #include "ui/engine_pk_dialog.h"
 #include "ui/fox_dialog.h"
+#include "ui/gtp_console_dialog.h"
 #include "ui/float_board.h"
 #include "ui/move_list.h"
 #include "ui/sound.h"
@@ -404,6 +405,17 @@ void MainWindow::createMenus() {
   engineMenu->addAction(QStringLiteral("Start selected engine"), this,
                         &MainWindow::onStartSelectedEngine);
   engineMenu->addAction(QStringLiteral("Manage engines..."), this, &MainWindow::onManageEngines);
+  engineMenu->addAction(QStringLiteral("GTP console..."), this, [this]() {
+    if (!engine_) {
+      QMessageBox::information(this, QStringLiteral("GTP console"),
+                               QStringLiteral("Start an engine first."));
+      return;
+    }
+    auto* dialog = new GtpConsoleDialog(engine_.get(), this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose, true);
+    connect(engine_.get(), &Leelaz::logLine, dialog, &GtpConsoleDialog::appendLine);
+    dialog->show();
+  });
   engineMenu->addAction(QStringLiteral("Engine match..."), this, &MainWindow::onEngineMatch);
   engineMenu->addAction(QStringLiteral("Engine PK (batch)..."), this, &MainWindow::onEnginePk);
   engineMenu->addAction(QStringLiteral("Fox direct..."), this, &MainWindow::onFoxDialog);

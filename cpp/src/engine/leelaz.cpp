@@ -92,6 +92,11 @@ void Leelaz::genmove(Stone color) {
   });
 }
 
+void Leelaz::sendRaw(const QString& command) {
+  if (!gtp_ || command.trimmed().isEmpty()) return;
+  gtp_->send(command.trimmed());
+}
+
 void Leelaz::beginAnalyze(Stone color, int intervalMs) {
   if (!gtp_) return;
   const QString command =

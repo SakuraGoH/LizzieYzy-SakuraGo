@@ -47,6 +47,7 @@ class Leelaz : public QObject {
   void genmove(Stone color);
 
   void beginAnalyze(Stone color, int intervalMs = 100);
+  void sendRaw(const QString& command);
   void stopAnalyze();
 
  signals:

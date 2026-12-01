@@ -175,3 +175,25 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 启动画面：exe 同级 `assets/splash.png` 存在时显示 `QSplashScreen`，窗口就绪后关闭。
 - 批量分析支持范围选择：主线 或 当前分支（含所有变化，深度优先）。
 - 新增 `cpp/README.md`：目录结构、构建、运行、测试矩阵、打包方式与功能状态清单。
+## 7. Java GUI 类差距清单（132 个）
+
+| Java 模块 | C++ 状态 |
+|---|---|
+| BoardRenderer（4380 行） | ✅ 棋盘/棋子/坐标/候选/标记/缩放；⏳ ownership 热区、领地、拖子、下一手失误标记 |
+| FloatBoard / FloatBoardRenderer | ✅ 基本浮动棋盘；⏳ 独立操作与多棋盘 |
+| BottomToolbar（4040 行） | ⏳ 工具栏按钮已图标化；⏳ 完整按钮组与状态控件 |
+| MoveListFrame / VariationTree | ✅ 列表与变化树（胜率、解说、右键菜单） |
+| WinrateGraph | ✅ |
+| GameInfoDialog | ✅ |
+| GtpConsolePane | ✅ 新增 GTP 控制台 |
+| ConfigDialog2 / FirstUseSettings / AnalysisSettings | ⏳ 引擎管理 + 主题设置；⏳ 完整配置项 |
+| AnalysisFrame / AnalysisTable / AnalysisPartGame | ❌ 多局批量分析界面 |
+| AutoPlay | ❌ 自动对局调度 |
+| EnginePkConfig | ⏳ 引擎对战/PK 对话框 |
+| FoxDirectWindow / FoxSgfsLauncher / BrowserFrame | ⏳ 野狐协议与直连窗口；❌ 棋谱浏览/下载界面 |
+| CaptureTsumeGo* / Tsumego | ❌ 死活题工具 |
+| DrawPainting / Input* / IndependentMainBoard | ❌ 画板与多棋盘输入 |
+| EstimateResults / ZenEstimate / Estimat | ❌ 形式判断工具 |
+| CheckVersion / DeviceInfoDialog / HtmlMessage | ❌ 版本与设备信息 |
+| Contribute* / EditShareFrame / BatchShareFrame | ❌ 在线共享功能 |
+| Menu（9325 行） | ⏳ 主要菜单已具备；⏳ 细节项待补 |
