@@ -318,3 +318,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 系统信息：`Help → System information` 显示版本、Qt 版本、操作系统、程序/配置/资源目录与引擎数量，便于问题反馈（对应 Java DeviceInfoDialog）。
 - 跳转导航：`Game → Go to move...`（Ctrl+G 输入手数）、`Go to start`（Home）、`Go to end`（End）；`ui_smoke_test` 增加起止跳转断言（37 项）。
 - 引擎启动失败提示：`startEngine` 失败时弹窗给出完整命令与排查提示（对应 EngineFailedMessage）；Help 菜单新增「Manual (online)」链接。
+- 对局统计：`Game → Game statistics...` 显示手数、双方提子、平均胜率、失误数与解说条数；`ui_smoke_test` 增加统计文本断言（38 项）。

@@ -775,7 +775,9 @@ void MainWindow::createMenus() {
     refreshTreeViews();
     restartAnalysisIfNeeded();
     updateStatus();
-  })->setShortcut(QKeySequence(Qt::Key_End));  gameMenu->addAction(QStringLiteral("Current node info..."), this, [this]() {
+  })->setShortcut(QKeySequence(Qt::Key_End));  gameMenu->addAction(QStringLiteral("Game statistics..."), this, [this]() {
+    QMessageBox::information(this, QStringLiteral("Game statistics"), gameStatistics());
+  });  gameMenu->addAction(QStringLiteral("Current node info..."), this, [this]() {
     const GameTree::Node& node = tree_.node(tree_.currentId());
     const QString move =
         node.parent < 0 ? QStringLiteral("root")
@@ -2632,6 +2634,42 @@ void MainWindow::setBoardSize(int size) {
   restartAnalysisIfNeeded();
   updateStatus();
   statusWinrate_->setText(QStringLiteral("board size %1x%1").arg(size));
+}
+
+QString MainWindow::gameStatisticsForTest() const { return gameStatistics(); }
+
+QString MainWindow::gameStatistics() const {
+  const std::vector<int> line = tree_.mainLine();
+  int comments = 0;
+  int blunders = 0;
+  double winrateSum = 0.0;
+  int winrateCount = 0;
+  for (std::size_t i = 0; i < line.size(); ++i) {
+    const GameTree::Node& node = tree_.node(line[i]);
+    if (!node.comment.empty()) ++comments;
+    if (node.winrate >= 0.0) {
+      winrateSum += node.winrate;
+      ++winrateCount;
+    }
+    if (i > 0 && node.parent >= 0) {
+      const double previous = tree_.winrate(line[i - 1]);
+      if (previous >= 0.0 && node.winrate >= 0.0) {
+        const double drop =
+            node.color == Stone::Black ? previous - node.winrate : node.winrate - previous;
+        if (drop > 10.0) ++blunders;
+      }
+    }
+  }
+  const BoardData& data = board_.data();
+  return QStringLiteral("Moves: %1\nBlack captures: %2\nWhite captures: %3\n"
+                        "Average winrate: %4\nBlunders: %5\nComments: %6")
+      .arg(tree_.moveNumber())
+      .arg(data.blackCaptures)
+      .arg(data.whiteCaptures)
+      .arg(winrateCount > 0 ? QStringLiteral("%1%").arg(winrateSum / winrateCount, 0, 'f', 1)
+                            : QStringLiteral("-"))
+      .arg(blunders)
+      .arg(comments);
 }
 
 QString MainWindow::sgfTextPure() const { return sgfTextPureForPath(tree_.mainLine()); }

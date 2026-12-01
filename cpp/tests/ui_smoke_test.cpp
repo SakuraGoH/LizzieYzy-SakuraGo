@@ -75,6 +75,8 @@ int main(int argc, char** argv) {
   const QString pure = window.pureSgfForTest();
   check(pure.contains("B[ee]") && !pure.contains("C["), "pure SGF keeps moves without comments");
   check(window.pureBranchForTest() == pure, "branch pure SGF matches the main line at the end");
+  const QString stats = window.gameStatisticsForTest();
+  check(stats.contains("Moves: 2") && stats.contains("Black captures"), "game statistics text");
 
   const QString report = QDir::current().filePath(QStringLiteral("ui_smoke_report.html"));
   const bool exported = window.exportReportTo(report);

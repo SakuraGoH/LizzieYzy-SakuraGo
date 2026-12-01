@@ -96,6 +96,8 @@ class MainWindow : public QMainWindow {
   void goToEndForTest();
   QString sgfTextPure() const;
   QString sgfTextPureForPath(const std::vector<int>& path) const;
+  QString gameStatistics() const;
+  QString gameStatisticsForTest() const;
   int candidateRowCountForTest() const;
   void forwardForTest();
   QString currentSgfForTest() const;
