@@ -83,6 +83,7 @@ class MainWindow : public QMainWindow {
   void onShowScore();
   void onGameInfo();
   void onBatchAnalysis();
+  void saveAutoSgf();
   void onToggleClock();
   void onClockTick();
   void updateClockLabel();
@@ -144,6 +145,7 @@ class MainWindow : public QMainWindow {
   AppConfig config_;
   TimeControl timeControl_;
   lizzie::GameInfo info_;
+  bool autoSave_ = false;
   QTimer* clockTimer_ = nullptr;
   int blackSeconds_ = 0;
   int whiteSeconds_ = 0;

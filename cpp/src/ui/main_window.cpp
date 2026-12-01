@@ -30,6 +30,7 @@
 #include <QMessageBox>
 #include <QSettings>
 #include <QSpinBox>
+#include <QDateTime>
 #include <QStatusBar>
 #include <QTimer>
 #include <QUrl>
@@ -201,6 +202,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   connect(fox_, &FoxBridge::gameEnded, this, [this]() {
     foxTurn_ = Stone::Empty;
     statusWinrate_->setText(QStringLiteral("fox: game ended"));
+    saveAutoSgf();
   });
   connect(fox_, &FoxBridge::connectionChanged, this, [this](bool connected) {
     if (foxDialog_) foxDialog_->refreshState();
@@ -337,6 +339,14 @@ void MainWindow::createMenus() {
   recentMenu_ = fileMenu->addMenu(QStringLiteral("Recent"));
   updateRecentMenu();
   fileMenu->addSeparator();
+  auto* autoSaveAction = fileMenu->addAction(QStringLiteral("Auto-save games"));
+  autoSaveAction->setCheckable(true);
+  autoSaveAction->setChecked(QSettings().value(QStringLiteral("autoSave"), false).toBool());
+  connect(autoSaveAction, &QAction::toggled, this, [this](bool enabled) {
+    autoSave_ = enabled;
+    QSettings().setValue(QStringLiteral("autoSave"), enabled);
+  });
+  autoSave_ = autoSaveAction->isChecked();
   fileMenu->addAction(QStringLiteral("Theme..."), this, &MainWindow::onChooseTheme);
   fileMenu->addAction(QStringLiteral("Theme settings..."), this, [this]() {
     ThemeSettingsDialog dialog(this);
@@ -752,6 +762,19 @@ void MainWindow::onBatchAnalysis() {
   statusWinrate_->setText(QStringLiteral("batch analysis starting..."));
 }
 
+void MainWindow::saveAutoSgf() {
+  if (!autoSave_ || tree_.moveNumber() == 0) return;
+  const QDir base(QCoreApplication::applicationDirPath());
+  QDir dir(base.filePath(QStringLiteral("save")));
+  if (!dir.exists() && !base.mkdir(QStringLiteral("save"))) return;
+  const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_hhmmss"));
+  const QString path = dir.filePath(QStringLiteral("game_%1.sgf").arg(stamp));
+  QFile file(path);
+  if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
+  file.write(sgfText().toUtf8());
+  statusWinrate_->setText(QStringLiteral("auto-saved %1").arg(QFileInfo(path).fileName()));
+}
+
 void MainWindow::onGameInfo() {
   QDialog dialog(this);
   dialog.setWindowTitle(QStringLiteral("Game info"));
@@ -1092,6 +1115,7 @@ void MainWindow::onMatchMove(int number, Stone color, const QString& move) {
 }
 
 void MainWindow::onMatchFinished(const QString& result) {
+  saveAutoSgf();
   statusEngine_->setText(QStringLiteral("match finished: %1").arg(result));
   QMessageBox::information(this, QStringLiteral("Engine match"),
                            QStringLiteral("Finished: %1").arg(result));

@@ -6,6 +6,7 @@
 #include <memory>
 
 #include "core/board.h"
+#include "core/time_control.h"
 
 namespace lizzie {
 
@@ -20,7 +21,8 @@ class EngineMatch : public QObject {
   ~EngineMatch() override;
 
   bool start(const QString& blackCommand, const QString& whiteCommand, int width = 19,
-             int height = 19, double komi = 7.5, int maxMoves = 400);
+             int height = 19, double komi = 7.5, int maxMoves = 400,
+             const TimeControl& timeControl = TimeControl{});
   void stop();
   bool isRunning() const { return running_; }
 
@@ -44,6 +46,7 @@ class EngineMatch : public QObject {
   std::unique_ptr<Leelaz> black_;
   std::unique_ptr<Leelaz> white_;
   double komi_ = 7.5;
+  TimeControl timeControl_;
   int maxMoves_ = 400;
   int readyCount_ = 0;
   bool running_ = false;

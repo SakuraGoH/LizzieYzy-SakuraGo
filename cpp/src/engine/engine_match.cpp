@@ -44,8 +44,9 @@ Leelaz* EngineMatch::otherEngine(Stone color) const {
 }
 
 bool EngineMatch::start(const QString& blackCommand, const QString& whiteCommand, int width,
-                        int height, double komi, int maxMoves) {
+                        int height, double komi, int maxMoves, const TimeControl& timeControl) {
   stop();
+  timeControl_ = timeControl;
   board_ = Board(width, height);
   komi_ = komi;
   maxMoves_ = maxMoves;
@@ -93,6 +94,7 @@ void EngineMatch::onEngineReady() {
     engine->setBoardSize(board_.width(), board_.height());
     engine->setKomi(komi_);
     engine->applyRules(RuleSet::chinese());
+    if (timeControl_.enabled()) engine->setTimeSettings(timeControl_);
     engine->clearBoard();
   }
   emit ready();

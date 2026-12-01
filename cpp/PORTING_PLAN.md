@@ -167,3 +167,5 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 对局计时：`Game → Start clock` 启动每秒倒计时，状态栏显示 `B mm:ss / W mm:ss`；主时间用完后按读秒补时，每 5 秒与落子时向引擎发送 `time_left`。
 - 主题持久化：`File → Theme...` 选择后写入 `config.txt` 的 `ui.theme`，与 Java 版配置互通；工具栏新增 Open/Save SGF 图标。
 - 批量分析：`Game → Batch analysis...` 沿主线逐局面跑分析（可设每手秒数），把胜率写入每个节点，完成后棋谱列表/变化树/胜率图整体更新。
+- 自动保存：`File → Auto-save games`（QSettings 记忆）；野狐对局结束或引擎对局结束时自动把当前棋谱写入 exe 同级 `save/game_YYYYMMDD_hhmmss.sgf`。
+- 引擎对局支持时间控制：`EngineMatch` 在开局时把 `time_settings` 下发给双方引擎。
