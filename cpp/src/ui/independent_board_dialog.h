@@ -26,6 +26,9 @@ class IndependentBoardDialog : public QDialog {
   explicit IndependentBoardDialog(const EngineEntry& engine, QWidget* parent = nullptr);
   ~IndependentBoardDialog() override;
 
+  /** Replace the board with an external position (used by the sync action). */
+  void setPosition(const lizzie::BoardData& data, int width, int height);
+
  private:
   void applyTree();
   void onEngineMove();

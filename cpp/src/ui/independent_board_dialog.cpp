@@ -78,6 +78,13 @@ IndependentBoardDialog::~IndependentBoardDialog() {
   if (engine_) engine_->stop();
 }
 
+void IndependentBoardDialog::setPosition(const BoardData& data, int width, int height) {
+  tree_.setSize(width, height);
+  tree_.setRootData(data);
+  applyTree();
+  if (renderer_) renderer_->clearAnalysis();
+}
+
 void IndependentBoardDialog::applyTree() {
   board_.resetSize(tree_.width(), tree_.height());
   const std::vector<int> path = tree_.pathTo(tree_.currentId());

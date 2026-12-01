@@ -298,6 +298,12 @@ void MainWindow::applyTreeToBoard() {
   renderer_->setMarkups(tree_.markups(tree_.currentId()));
   renderer_->setHint(std::nullopt);
   updateMoveNumbers();
+  updateMoveRanks();
+  if (QSettings().value(QStringLiteral("view/autoSync"), false).toBool()) {
+    for (IndependentBoardDialog* board : independentBoards_) {
+      board->setPosition(board_.data(), board_.width(), board_.height());
+    }
+  }
   if (showEstimate_) renderer_->setTerritory(territoryMap(board_));
   renderer_->update();
   if (commentView_) {
@@ -859,7 +865,23 @@ void MainWindow::createMenus() {
             [this, board]() { independentBoards_.removeAll(board); });
     board->show();
   });
-  auto* flipAction = viewMenu->addAction(QStringLiteral("Flip board"));
+  viewMenu->addAction(QStringLiteral("Sync position to sub-boards"), this, [this]() {
+    if (independentBoards_.isEmpty()) {
+      statusWinrate_->setText(QStringLiteral("no independent board open"));
+      return;
+    }
+    for (IndependentBoardDialog* board : independentBoards_) {
+      board->setPosition(board_.data(), board_.width(), board_.height());
+    }
+    statusWinrate_->setText(
+        QStringLiteral("synced %1 sub-board(s)").arg(independentBoards_.size()));
+  });
+  auto* autoSyncAction = viewMenu->addAction(QStringLiteral("Auto-sync sub-boards"));
+  autoSyncAction->setCheckable(true);
+  autoSyncAction->setChecked(QSettings().value(QStringLiteral("view/autoSync"), false).toBool());
+  connect(autoSyncAction, &QAction::toggled, this, [this](bool enabled) {
+    QSettings().setValue(QStringLiteral("view/autoSync"), enabled);
+  });  auto* flipAction = viewMenu->addAction(QStringLiteral("Flip board"));
   flipAction->setCheckable(true);
   flipAction->setChecked(QSettings().value(QStringLiteral("view/flip"), false).toBool());
   renderer_->setFlipped(flipAction->isChecked());
