@@ -49,6 +49,7 @@
 #include "engine/readboard_client.h"
 #include "engine/leelaz.h"
 #include "ui/board_renderer.h"
+#include "ui/candidate_list.h"
 #include "ui/engine_match_dialog.h"
 #include "ui/engine_manager_dialog.h"
 #include "ui/engine_parameters_dialog.h"
@@ -213,6 +214,18 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   commentView_->setReadOnly(true);
   commentDock->setWidget(commentView_);
   addDockWidget(Qt::RightDockWidgetArea, commentDock);
+
+  auto* candidateDock = new QDockWidget(QStringLiteral("Candidates"), this);
+  candidateDock->setObjectName(QStringLiteral("candidateDock"));
+  candidates_ = new CandidateList(candidateDock);
+  candidateDock->setWidget(candidates_);
+  addDockWidget(Qt::RightDockWidgetArea, candidateDock);
+  connect(candidates_, &CandidateList::moveActivated, this, [this](const QString& move) {
+    const auto point = lizzie::gtpToPoint(move, tree_.width(), tree_.height());
+    if (!point) return;
+    if (board_.at(point->x(), point->y()) != Stone::Empty) return;
+    onMovePlayed(point->x(), point->y(), tree_.blacksTurn() ? Stone::Black : Stone::White);
+  });
 
   fox_ = new FoxBridge(this);
   connect(fox_, &FoxBridge::foxMove, this, [this](int x, int y, Stone color) {
@@ -939,6 +952,7 @@ void MainWindow::onNewGame() {
   applyTreeToBoard();
   if (graph_) graph_->clear();
   renderer_->clearAnalysis();
+  if (candidates_) candidates_->clear();
   if (engine_) {
     engine_->clearBoard();
     engine_->setBoardSize(tree_.width(), tree_.height());
@@ -1021,6 +1035,7 @@ void MainWindow::onClearBoard() {
   applyTreeToBoard();
   if (graph_) graph_->clear();
   renderer_->clearAnalysis();
+  if (candidates_) candidates_->clear();
   if (engine_) engine_->clearBoard();
   restartAnalysisIfNeeded();
   updateStatus();
@@ -1076,6 +1091,7 @@ void MainWindow::onEngineMatch() {
   tree_.setSize(width, height);
   applyTreeToBoard();
   renderer_->clearAnalysis();
+  if (candidates_) candidates_->clear();
   if (graph_) graph_->clear();
 
   if (engine_) {
@@ -1624,6 +1640,7 @@ void MainWindow::onOpenGib() {
   applyTreeToBoard();
   syncEnginePosition();
   renderer_->clearAnalysis();
+  if (candidates_) candidates_->clear();
   if (graph_) graph_->clear();
   statusWinrate_->setText(QStringLiteral("loaded GIB: %1 moves").arg(tree_.moveNumber()));
   setWindowTitle(QStringLiteral("LizzieYzy C++ - %1").arg(QFileInfo(path).fileName()));
@@ -1700,6 +1717,7 @@ bool MainWindow::applySgfText(const QString& text) {
   applyTreeToBoard();
   syncEnginePosition();
   renderer_->clearAnalysis();
+  if (candidates_) candidates_->clear();
   if (graph_) graph_->clear();
   statusWinrate_->setText(QStringLiteral("loaded %1 moves").arg(board_.moveNumber()));
   return true;
@@ -1923,6 +1941,7 @@ void MainWindow::onNewGameDialog() {
   }
   applyTreeToBoard();
   renderer_->clearAnalysis();
+  if (candidates_) candidates_->clear();
   if (komiBox->value() != config_.komi) config_.komi = komi;
   renderer_->update();
   statusWinrate_->clear();
@@ -1973,6 +1992,7 @@ void MainWindow::onMovePlayed(int x, int y, Stone color) {
 
 void MainWindow::onAnalysis(const AnalysisInfo& info) {
   renderer_->setAnalysis(info);
+  if (candidates_) candidates_->setAnalysis(info);
   lastAnalysis_ = info;
   if (floatBoard_ && floatBoard_->isVisible()) {
     floatBoard_->renderer()->setAnalysis(info);
@@ -2103,6 +2123,7 @@ void MainWindow::setFakeAnalysisForTest() {
   info.hasOwnership = true;
   info.ownership.assign(static_cast<std::size_t>(board_.width() * board_.height()), 0.24f);
   renderer_->setAnalysis(info);
+  if (candidates_) candidates_->setAnalysis(info);
   tree_.setComment(tree_.currentId(), "Sample comment: candidate K10 is worth about 58%.");
   if (commentView_) {
     commentView_->setPlainText(QString::fromStdString(tree_.comment(tree_.currentId())));
