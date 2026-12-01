@@ -1,5 +1,6 @@
 #include <QApplication>
 #include <QDir>
+#include <QFont>
 #include <QPixmap>
 #include <QTimer>
 #include <cstdio>
@@ -23,6 +24,16 @@ int main(int argc, char** argv) {
   }
 
   lizzie::ui::Theme::instance().load(themeDir);
+  {
+    const lizzie::ui::Theme& theme = lizzie::ui::Theme::instance();
+    std::printf("theme: font='%s' uiFont='%s' shadow=%d pureStone=%d pureBoard=%d\n",
+                qPrintable(theme.fontName), qPrintable(theme.uiFontName), theme.shadowSize,
+                theme.usePureStone ? 1 : 0, theme.usePureBoard ? 1 : 0);
+  }
+  const QString uiFont = lizzie::ui::Theme::instance().uiFontName;
+  if (!uiFont.isEmpty() && uiFont != QStringLiteral("Lizzie Default")) {
+    app.setFont(QFont(uiFont, app.font().pointSize()));
+  }
 
   lizzie::ui::MainWindow window;
   window.show();

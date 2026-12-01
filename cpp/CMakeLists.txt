@@ -59,6 +59,9 @@ if(LIZZIE_WITH_QT)
   add_executable(analysis_test tests/analysis_test.cpp)
   target_link_libraries(analysis_test PRIVATE lizzie_engine)
 
+  add_executable(theme_test tests/theme_test.cpp)
+  target_link_libraries(theme_test PRIVATE lizzie_ui)
+
   add_executable(config_test tests/config_test.cpp)
   target_link_libraries(config_test PRIVATE lizzie_ui)
 

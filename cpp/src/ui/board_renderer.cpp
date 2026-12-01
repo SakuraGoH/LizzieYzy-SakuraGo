@@ -63,7 +63,9 @@ void BoardRenderer::paintEvent(QPaintEvent*) {
   p.setRenderHint(QPainter::TextAntialiasing, true);
 
   const Theme& theme = Theme::instance();
-  if (!theme.backgroundImage.isNull()) {
+  if (theme.usePureBackground) {
+    p.fillRect(rect(), theme.pureBackgroundColor);
+  } else if (!theme.backgroundImage.isNull()) {
     p.drawImage(rect(), theme.backgroundImage);
   } else {
     p.fillRect(rect(), QColor(40, 40, 40));
@@ -170,6 +172,7 @@ void BoardRenderer::drawCoordinates(QPainter& p) {
   const int m = board_->height();
   QFont font = p.font();
   font.setPointSizeF(std::max(7.0, margin_ * 0.42));
+  if (!Theme::instance().fontName.isEmpty()) font.setFamily(Theme::instance().fontName);
   p.setFont(font);
   p.setPen(QColor(30, 30, 30, 220));
 
@@ -204,9 +207,11 @@ void BoardRenderer::drawStones(QPainter& p) {
       const QPointF c = pointFromCoord(x, y);
 
       // soft shadow
-      p.setPen(Qt::NoPen);
-      p.setBrush(QColor(0, 0, 0, 60));
-      p.drawEllipse(c + QPointF(radius * 0.12, radius * 0.16), radius, radius);
+      if (theme.showStoneShadow) {
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, 60));
+        p.drawEllipse(c + QPointF(radius * 0.12, radius * 0.16), radius, radius);
+      }
 
       const QImage& img = (s == Stone::Black) ? theme.blackStoneImage : theme.whiteStoneImage;
       const QRectF target(c.x() - radius, c.y() - radius, radius * 2, radius * 2);
@@ -256,6 +261,7 @@ void BoardRenderer::drawSuggestions(QPainter& p) {
   QFont font = p.font();
   font.setPointSizeF(std::max(7.0, cell_ * 0.3));
   font.setBold(true);
+  if (!Theme::instance().fontName.isEmpty()) font.setFamily(Theme::instance().fontName);
 
   const int shown = std::min<int>(5, static_cast<int>(analysis_.moves.size()));
   for (int i = shown - 1; i >= 0; --i) {
@@ -306,6 +312,7 @@ void BoardRenderer::drawStatus(QPainter& p) {
   if (!board_) return;
   QFont font = p.font();
   font.setPointSizeF(std::max(8.0, cell_ * 0.28));
+  if (!Theme::instance().fontName.isEmpty()) font.setFamily(Theme::instance().fontName);
   p.setFont(font);
   p.setPen(QPen(QColor(20, 20, 20, 220)));
 

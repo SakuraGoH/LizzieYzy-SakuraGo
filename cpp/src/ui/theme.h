@@ -6,7 +6,7 @@
 
 namespace lizzie::ui {
 
-/** Theme images / colours, mirroring the Java `Theme` class (subset for now). */
+/** Theme images / colours / fonts, mirroring the Java `Theme` class. */
 struct Theme {
   QImage boardImage;
   QImage blackStoneImage;
@@ -18,10 +18,17 @@ struct Theme {
 
   bool usePureBoard = false;
   bool usePureStone = false;
+  bool usePureBackground = false;
   bool showCoordinates = true;
   bool showNameInBoard = true;
+  bool showStoneShadow = true;
+  int shadowSize = 85;
 
-  /** Load board/black/white/background images from a theme directory. */
+  QString fontName;
+  QString uiFontName;
+  QString winrateFontName;
+
+  /** Load a theme directory: theme.txt (JSON) plus board/stone/background images. */
   bool load(const QString& directory);
 
   static Theme& instance();
