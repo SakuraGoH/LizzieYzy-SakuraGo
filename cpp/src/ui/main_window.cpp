@@ -1986,6 +1986,11 @@ bool MainWindow::startEngine(const QString& command, int width, int height, doub
   engine_ = std::make_unique<Leelaz>(this);
   connect(engine_.get(), &Leelaz::analysis, this, &MainWindow::onAnalysis);
   connect(engine_.get(), &Leelaz::genmoveReady, this, &MainWindow::onGenmove);
+  connect(engine_.get(), &Leelaz::stopped, this, [this]() {
+    analyzing_ = false;
+    if (analyzeAction_) analyzeAction_->setChecked(false);
+    statusEngine_->setText(QStringLiteral("engine exited"));
+  });
   connect(engine_.get(), &Leelaz::ready, this, [this, width, height, komi]() {
     statusEngine_->setText(
         QStringLiteral("%1 %2").arg(engine_->engineName(), engine_->engineVersion()));

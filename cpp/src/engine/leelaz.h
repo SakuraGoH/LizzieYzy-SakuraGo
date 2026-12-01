@@ -60,6 +60,7 @@ class Leelaz : public QObject {
   void ready();
   void analysis(const lizzie::AnalysisInfo& info);
   void genmoveReady(const QString& move);
+  void stopped();
   void logLine(const QString& line);
 
  private:

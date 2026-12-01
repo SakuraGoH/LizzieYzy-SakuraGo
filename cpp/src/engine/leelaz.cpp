@@ -16,6 +16,11 @@ bool Leelaz::start(const QString& commandLine, const QString& workingDirectory) 
   gtp_ = std::make_unique<GtpEngine>(this);
   connect(gtp_.get(), &GtpEngine::output, this, &Leelaz::onLine);
   connect(gtp_.get(), &GtpEngine::errorOutput, this, &Leelaz::logLine);
+  connect(gtp_.get(), &GtpEngine::processFinished, this, [this](int) {
+    loaded_ = false;
+    analyzing_ = false;
+    emit stopped();
+  });
 
   if (!gtp_->start(commandLine, workingDirectory)) return false;
 
