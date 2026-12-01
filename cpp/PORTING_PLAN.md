@@ -337,3 +337,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - GIB 界面载入测试：`ui_smoke_test` 写入临时 GIB、通过 `openGibForTest` 打开，验证 5 手与让子 stone 落到棋盘（现共 45 项断言）。
 - 摆子编辑器改进：打开时以当前局面为初始内容（不再总是空盘），并可一键清空。
 - 测试稳定性：`QTemporaryDir` 在本机偶发创建失败会把文件写到 CWD，造成跨用例污染（棋谱浏览器多出一个 `record.gib`）；`ui_browser_test` 与 `ui_smoke_test` 改为「临时目录无效则回退到带 PID 的本地目录」，连续两轮全量回归均通过。
+- 第 160 轮：20 套件连续两轮全 PASS；重新打包 zip 15.5 MB，发布目录 `--smoke` 出图、`--version` 显示 0.4.4；CHANGELOG 补充编辑器预填与测试去污染说明。

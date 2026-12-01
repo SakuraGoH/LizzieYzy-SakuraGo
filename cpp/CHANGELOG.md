@@ -8,7 +8,10 @@
 - Removed the 50 ms blocking wait after every GTP command; writes are buffered
   asynchronously and the UI stays responsive during position syncs.
 - Tests: engine crash detection, auto play and playing against the engine are now
-  covered by ui_engine_test (12 assertions).
+  covered by ui_engine_test (12 assertions); ui_smoke_test covers GIB loading,
+  variation/comment round trips and setup-only SGFs (45 assertions).
+- ui: Set up position starts from the current board; the record browser de-duplicates
+  its listing; test temp directories fall back to a local PID-suffixed folder.
 
 ## 0.4.3 — record browsing and navigation
 
