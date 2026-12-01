@@ -279,3 +279,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 修复：KataGo 分析命令未带 `ownership true`，真实引擎下热力图/悬停归属永远为空；现已改为 `kata-analyze <c> <ms> ownership true`（用 engine_command 对真实 KataGo 验证 info 行含 ownership）。`engine_command` 也改为打印指定时长内的全部输出，便于抓分析流。
 - 真机验证（KataGo 1.18.2+feidao，9 路）：`engine_analyze` 输出 `candidates: 79`、`ownership: 81 values (first=+0.26)`，确认 ownership 修复在真实引擎下生效；genmove 也正常（E5 / C4）。
 - 真机验证（让子/时间/规则/参数）：`engine_options` 在 KataGo 上依次下发 `set_free_handicap D4 Q16`、`time_settings 60 10 3`、`time_left W 60 3`、`kata-set-rules`(日本)、`kata-set-param maxVisits 200` 后 genmove 正常返回 `B18`（296ms），全部命令被引擎接受。
+- 真机验证（对战/PK）：`engine_match_demo` 两个 KataGo 实例自战 6 手正常（E5/D5/D6/E4/F4/C6，`max moves reached`）；`engine_pk_test` 两盘 PK 颜色轮换正确、结果为 `A 1 - 1 B`。
