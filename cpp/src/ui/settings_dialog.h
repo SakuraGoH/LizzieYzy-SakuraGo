@@ -22,6 +22,7 @@ class SettingsDialog : public QDialog {
     int marginPercent = 6;
     int fontScalePercent = 100;
     int suggestionLimit = 5;
+    int rankMoves = 0;
     QString autoSaveDir;
   };
 
@@ -38,6 +39,7 @@ class SettingsDialog : public QDialog {
   QSpinBox* margin_ = nullptr;
   QSpinBox* fontScale_ = nullptr;
   QSpinBox* suggestions_ = nullptr;
+  QSpinBox* rankMoves_ = nullptr;
   QLineEdit* autoSaveDir_ = nullptr;
 };
 

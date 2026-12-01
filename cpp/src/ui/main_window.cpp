@@ -480,6 +480,7 @@ void MainWindow::createMenus() {
     values.marginPercent = marginPercent_;
     values.fontScalePercent = fontScalePercent_;
     values.suggestionLimit = suggestionLimit_;
+    values.rankMoves = QSettings().value(QStringLiteral("view/rankMoves"), 0).toInt();
     values.autoSaveDir = autoSaveDir_;
     SettingsDialog dialog(values, this);
     if (dialog.exec() != QDialog::Accepted) return;
@@ -492,8 +493,10 @@ void MainWindow::createMenus() {
     marginPercent_ = result.marginPercent;
     fontScalePercent_ = result.fontScalePercent;
     suggestionLimit_ = result.suggestionLimit;
+    QSettings().setValue(QStringLiteral("view/rankMoves"), result.rankMoves);
     autoSaveDir_ = result.autoSaveDir;
     renderer_->setMarginFactor(marginPercent_ / 100.0);
+    updateMoveRanks();
     renderer_->setFontScale(fontScalePercent_ / 100.0);
     renderer_->setSuggestionLimit(suggestionLimit_);
     QSettings().setValue(QStringLiteral("view/marginPercent"), marginPercent_);
@@ -1011,7 +1014,10 @@ void MainWindow::updateMoveRanks() {
   std::map<std::pair<int, int>, std::pair<QString, QColor>> ranks;
   if (showMoveRanks_) {
     const std::vector<int> path = tree_.pathTo(tree_.currentId());
-    for (std::size_t i = 1; i < path.size(); ++i) {
+    const int rankMoves = QSettings().value(QStringLiteral("view/rankMoves"), 0).toInt();
+    const int firstIndex =
+        rankMoves > 0 ? std::max(1, static_cast<int>(path.size()) - rankMoves) : 1;
+    for (std::size_t i = static_cast<std::size_t>(firstIndex); i < path.size(); ++i) {
       const GameTree::Node& node = tree_.node(path[i]);
       if (node.pass || node.parent < 0) continue;
       const double previous = tree_.winrate(path[i - 1]);

@@ -45,6 +45,11 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   suggestions_->setRange(1, 20);
   suggestions_->setValue(values.suggestionLimit);
 
+  rankMoves_ = new QSpinBox(this);
+  rankMoves_->setRange(0, 500);
+  rankMoves_->setSpecialValueText(QStringLiteral("all"));
+  rankMoves_->setValue(values.rankMoves);
+
   auto* dirRow = new QHBoxLayout();
   autoSaveDir_ = new QLineEdit(values.autoSaveDir, this);
   autoSaveDir_->setPlaceholderText(QStringLiteral("save (next to the executable)"));
@@ -64,6 +69,7 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   form->addRow(QStringLiteral("Board margin"), margin_);
   form->addRow(QStringLiteral("Font scale"), fontScale_);
   form->addRow(QStringLiteral("Suggestion circles"), suggestions_);
+  form->addRow(QStringLiteral("Quality marks (last N)"), rankMoves_);
   form->addRow(QStringLiteral("Auto-save folder"), dirRow);
 
   auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -82,6 +88,7 @@ SettingsDialog::Values SettingsDialog::values() const {
   result.marginPercent = margin_->value();
   result.fontScalePercent = fontScale_->value();
   result.suggestionLimit = suggestions_->value();
+  result.rankMoves = rankMoves_->value();
   result.autoSaveDir = autoSaveDir_->text().trimmed();
   return result;
 }

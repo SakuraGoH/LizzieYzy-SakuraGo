@@ -251,3 +251,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 批量分析导出：多盘分析对话框新增 `Export CSV...`，把文件名/手数/分析手数/平均胜率写成 CSV（含逗号与引号转义）。
 - 对局信息：`Game → Game info...` 可编辑黑/白/赛事/日期/结果/贴目，确定后同步状态栏并在引擎已加载时更新贴目；保存 SGF 时写入这些字段。
 - 落子评价：`View → Move quality marks` 按每手胜率损失在棋子上标 A–E 彩色评级（<2/5/10/20 分档），烟测可见 B/B/A/D 徽标。
+- 评价标记范围：Settings 新增 `Quality marks (last N)`（0=全部），只给最近 N 手画 A–E 徽标，设置即存 QSettings。
