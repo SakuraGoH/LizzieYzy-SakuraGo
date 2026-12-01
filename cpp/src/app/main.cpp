@@ -10,6 +10,7 @@
 
 #include "ui/board_renderer.h"
 #include "app/app_config.h"
+#include "ui/sound.h"
 #include "ui/main_window.h"
 #include "ui/theme.h"
 
@@ -80,6 +81,9 @@ int main(int argc, char** argv) {
     std::printf("config: ok=%d engines=%d path=%s\n", configOk ? 1 : 0,
                 startupConfig.engines.size(),
                 qPrintable(lizzie::AppConfig::defaultPath()));
+    const QString soundDir = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("sound"));
+    std::printf("sound: available=%d dir=%s\n",
+                lizzie::ui::Sound::available(soundDir) ? 1 : 0, qPrintable(soundDir));
     std::printf("theme: font='%s' uiFont='%s' shadow=%d pureStone=%d pureBoard=%d\n",
                 qPrintable(theme.fontName), qPrintable(theme.uiFontName), theme.shadowSize,
                 theme.usePureStone ? 1 : 0, theme.usePureBoard ? 1 : 0);

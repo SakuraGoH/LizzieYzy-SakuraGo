@@ -40,11 +40,13 @@ $configOk = $text.Contains("config: ok=1")
 $engines = 0
 if ($text -match "engines=(\d+)") { $engines = [int]$Matches[1] }
 $saved = $text.Contains("smoke saved=1")
+$soundOk = $text.Contains("sound: available=1")
 
 $ok = $true
 if (-not $configOk) { Write-Host "[FAIL] config not loaded"; $ok = $false }
 if ($engines -lt 1) { Write-Host "[FAIL] no engines from the Java config"; $ok = $false }
 if (-not $saved) { Write-Host "[FAIL] smoke image not produced"; $ok = $false }
+if (-not $soundOk) { Write-Host "[FAIL] sound effects missing"; $ok = $false }
 
 Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 if ($ok) {
