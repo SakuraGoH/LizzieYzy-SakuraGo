@@ -134,12 +134,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
   statusEngine_ = new QLabel(QStringLiteral("no engine"), this);
   coordLabel_ = new QLabel(this);
+  statusFeidao_ = new QLabel(this);
   statusWinrate_ = new QLabel(QString(), this);
   statusLead_ = new QLabel(QString(), this);
   statusTime_ = new QLabel(QStringLiteral("time: none"), this);
   statusInfo_ = new QLabel(QString(), this);
   statusBar()->addWidget(statusEngine_, 1);
   statusBar()->addPermanentWidget(coordLabel_);
+  statusBar()->addPermanentWidget(statusFeidao_);
   statusBar()->addPermanentWidget(statusInfo_);
   statusBar()->addPermanentWidget(statusTime_);
   statusBar()->addPermanentWidget(statusLead_);
@@ -1217,6 +1219,7 @@ void MainWindow::startFeidao(int type) {
   if (type == -2) {
     FeidaoMode::stopGame();
     config_.feidaoEnabled = false;
+    updateFeidaoStatus();
     statusWinrate_->setText(QStringLiteral("feidao mode off"));
     return;
   }
@@ -1227,6 +1230,7 @@ void MainWindow::startFeidao(int type) {
   const FeidaoMode::Type item =
       type == 1 ? FeidaoMode::Type::Sickle : FeidaoMode::Type::Dagger;
   FeidaoMode::startGame(item);
+  updateFeidaoStatus();
   syncEnginePosition();
   restartAnalysisIfNeeded();
   statusWinrate_->setText(
@@ -1261,7 +1265,13 @@ void MainWindow::onPass() {
   const Stone color = tree_.blacksTurn() ? Stone::Black : Stone::White;
   tree_.pass(color);
   applyTreeToBoard();
-  if (engine_) engine_->playPass(color);
+  if (FeidaoMode::isRunning()) {
+    FeidaoMode::onStonePlaced(color);
+    if (engine_) syncEnginePosition();
+    updateFeidaoStatus();
+  } else if (engine_) {
+    engine_->playPass(color);
+  }
   if (engine_ && engine_->isLoaded() && timeControl_.enabled()) {
     engine_->setTimeLeft(color, color == Stone::Black ? blackSeconds_ : whiteSeconds_,
                          timeControl_.byoCount);
@@ -2243,11 +2253,16 @@ void MainWindow::onMovePlayed(int x, int y, Stone color) {
   applyTreeToBoard();
   playStoneSound(color);
   if (FeidaoMode::isRunning()) {
+    const int beforeBlack = FeidaoMode::remaining(Stone::Black);
+    const int beforeWhite = FeidaoMode::remaining(Stone::White);
     FeidaoMode::onStonePlaced(color);
     if (engine_) syncEnginePosition();
-    statusWinrate_->setText(QStringLiteral("feidao: B %1 / W %2 items")
-                                .arg(FeidaoMode::remaining(Stone::Black))
-                                .arg(FeidaoMode::remaining(Stone::White)));
+    updateFeidaoStatus();
+    if (FeidaoMode::remaining(Stone::Black) < beforeBlack ||
+        FeidaoMode::remaining(Stone::White) < beforeWhite) {
+      statusWinrate_->setText(
+          QStringLiteral("feidao fired: chain %1 stones").arg(FeidaoMode::chainLength()));
+    }
   } else if (engine_) {
     engine_->play(color, coordinateFromPoint(x, y));
   }
@@ -2381,6 +2396,21 @@ void MainWindow::flattenForTest() { onFlatten(); }
 void MainWindow::startFeidaoForTest(int type) { startFeidao(type); }
 
 bool MainWindow::feidaoRunningForTest() const { return FeidaoMode::isRunning(); }
+
+QString MainWindow::feidaoStatusForTest() const {
+  return statusFeidao_ ? statusFeidao_->text() : QString();
+}
+
+void MainWindow::updateFeidaoStatus() {
+  if (!statusFeidao_) return;
+  if (!FeidaoMode::isRunning()) {
+    statusFeidao_->clear();
+    return;
+  }
+  statusFeidao_->setText(QStringLiteral("feidao B %1 / W %2")
+                             .arg(FeidaoMode::remaining(Stone::Black))
+                             .arg(FeidaoMode::remaining(Stone::White)));
+}
 
 void MainWindow::setHandicapPositionForTest(int count) {
   tree_.setSize(19, 19);

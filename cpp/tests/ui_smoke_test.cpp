@@ -96,6 +96,7 @@ int main(int argc, char** argv) {
   window.startFeidaoForTest(0);
   check(window.feidaoRunningForTest(), "feidao mode started");
   check(window.board()->width() == 11, "feidao uses an 11x11 board");
+  check(window.feidaoStatusForTest().contains("B 3 / W 3"), "feidao status shows the items");
 
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;

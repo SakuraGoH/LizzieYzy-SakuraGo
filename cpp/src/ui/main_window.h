@@ -87,6 +87,7 @@ class MainWindow : public QMainWindow {
   void setHandicapPositionForTest(int count);
   void startFeidaoForTest(int type);
   bool feidaoRunningForTest() const;
+  QString feidaoStatusForTest() const;
   int candidateRowCountForTest() const;
   void forwardForTest();
   QString currentSgfForTest() const;
@@ -134,6 +135,7 @@ class MainWindow : public QMainWindow {
   void onResign();
   void onFlatten();
   void startFeidao(int type);
+  void updateFeidaoStatus();
   QString saveAutoSgf();
   void onExportReport();
   void playStoneSound(Stone color);
@@ -189,6 +191,7 @@ class MainWindow : public QMainWindow {
   QLabel* statusEngine_ = nullptr;
   QLabel* statusWinrate_ = nullptr;
   QLabel* coordLabel_ = nullptr;
+  QLabel* statusFeidao_ = nullptr;
   CandidateList* candidates_ = nullptr;
   QList<IndependentBoardDialog*> independentBoards_;
   QLabel* statusLead_ = nullptr;
