@@ -132,6 +132,9 @@ if(LIZZIE_WITH_QT)
   target_link_libraries(ui_engine_test PRIVATE lizzie_ui Qt6::Widgets)
   add_dependencies(ui_engine_test fake_gtp_engine)
 
+  add_executable(ui_browser_test tests/ui_browser_test.cpp)
+  target_link_libraries(ui_browser_test PRIVATE lizzie_ui)
+
   add_executable(ui_panels_test tests/ui_panels_test.cpp)
   target_link_libraries(ui_panels_test PRIVATE lizzie_ui)
 
