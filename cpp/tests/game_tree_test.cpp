@@ -84,6 +84,49 @@ int main() {
     check(setup.currentData().stones[0] == Stone::Black, "root stone applied");
     check(setup.currentData().stones[80] == Stone::White, "second root stone applied");
   }
+  // comments, markups and winrate storage
+  {
+    GameTree annotated(9, 9);
+    const int move = annotated.play(2, 2, Stone::Black);
+    annotated.setComment(move, "good move");
+    annotated.setWinrate(move, 57.5);
+    MarkupMap markups;
+    markups[{2, 2}] = Markup::Triangle;
+    annotated.setMarkups(move, markups);
+    check(annotated.comment(move) == "good move", "comment stored");
+    check(annotated.winrate(move) == 57.5, "winrate stored");
+    check(annotated.markups(move).size() == 1, "markup stored");
+  }
+
+  // forward / nextSibling navigation across variations
+  {
+    GameTree nav(9, 9);
+    const int a = nav.play(2, 2, Stone::Black);
+    const int b = nav.play(6, 6, Stone::White);
+    nav.goTo(a);
+    const int c = nav.play(4, 4, Stone::White);
+    check(nav.children(a).size() == 2, "two continuations after the first move");
+    nav.goTo(a);
+    check(nav.forward(0) && nav.currentId() == b, "forward follows first child");
+    nav.goTo(b);
+    check(nav.nextSibling() && nav.currentId() == c, "nextSibling reaches the variation");
+    check(nav.back() && nav.currentId() == a, "back from variation to its parent");
+  }
+
+  // removeSubtree
+  {
+    GameTree prune(9, 9);
+    const int a = prune.play(2, 2, Stone::Black);
+    prune.play(6, 6, Stone::White);
+    prune.goTo(a);
+    prune.play(3, 3, Stone::White);
+    const int before = prune.nodeCount();
+    prune.goTo(a);
+    check(prune.removeSubtree(prune.children(a).back()), "remove variation");
+    check(prune.nodeCount() == before - 1, "node count shrinks");
+    check(prune.children(a).size() == 1, "only main continuation remains");
+  }
+
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }

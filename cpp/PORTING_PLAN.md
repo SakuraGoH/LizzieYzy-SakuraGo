@@ -262,3 +262,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - GTP 传输测试：新增 `fake_gtp_engine`（最小 GTP 进程）与 `gtp_engine_test`，验证握手、连续命令 FIFO 应答与进程存活（6 项断言）；回归套件达 12 个。
 - Leelaz 封装测试：`leelaz_test` 用假引擎验证握手、genmove 解析（D4 / pass）、分析信号与胜率解析（11 项断言）；套件总数 13。
 - 面板测试：`ui_panels_test` 覆盖棋谱列表、变化树、候选列表、胜率图与两个设置对话框（15 项断言）；套件总数 14。
+- 博弈树测试扩充：新增注释/胜率/标记存取、forward/nextSibling 导航、removeSubtree 计数与分支删除断言。
