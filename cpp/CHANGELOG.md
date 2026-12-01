@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.2 — convenience features
+
+- Save a pure SGF of the main line (Ctrl+Shift+S) or of the current branch
+  (Ctrl+Alt+S); player names can be drawn on the board.
+- Quick board size switch (9/11/13/19) from the View menu; tile/cascade
+  arrangement for independent boards; current node information dialog.
+- Command line: `--version` and `--help` (no GUI needed).
+- tests: ui_smoke_test at 35 assertions, nineteen suites overall.
+
 ## 0.4.1 — polish pass
 
 - ui: dock layout is restored together with the window geometry; Help gained a
