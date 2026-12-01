@@ -16,6 +16,7 @@
 #include "core/board.h"
 #include "core/game_info.h"
 #include "core/game_tree.h"
+#include "core/rules.h"
 #include "core/time_control.h"
 #include "engine/analysis.h"
 
@@ -164,6 +165,7 @@ class MainWindow : public QMainWindow {
   QComboBox* engineCombo_ = nullptr;
   AppConfig config_;
   TimeControl timeControl_;
+  RuleSet ruleSet_ = RuleSet::chinese();
   lizzie::GameInfo info_;
   bool autoSave_ = false;
   bool soundEnabled_ = true;

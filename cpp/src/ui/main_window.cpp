@@ -467,6 +467,26 @@ void MainWindow::createMenus() {
   gameMenu->addAction(QStringLiteral("Forward"), this, &MainWindow::onForward)
       ->setShortcut(QKeySequence(Qt::Key_Right));
   gameMenu->addSeparator();
+  QMenu* rulesMenu = gameMenu->addMenu(QStringLiteral("Rules"));
+  const QVector<RuleSet> ruleSets{RuleSet::chinese(), RuleSet::japanese(), RuleSet::korean(),
+                                  RuleSet::aga()};
+  const QString savedRule = QSettings().value(QStringLiteral("rules")).toString();
+  for (const RuleSet& rules : ruleSets) {
+    if (!savedRule.isEmpty() && QString::fromStdString(rules.name) == savedRule) {
+      ruleSet_ = rules;
+    }
+    QAction* action = rulesMenu->addAction(QString::fromStdString(rules.name));
+    action->setCheckable(true);
+    action->setChecked(QString::fromStdString(rules.name) ==
+                       QString::fromStdString(ruleSet_.name));
+    connect(action, &QAction::triggered, this, [this, rules]() {
+      ruleSet_ = rules;
+      QSettings().setValue(QStringLiteral("rules"), QString::fromStdString(rules.name));
+      if (engine_ && engine_->isLoaded()) engine_->applyRules(ruleSet_);
+      statusWinrate_->setText(
+          QStringLiteral("rules: %1").arg(QString::fromStdString(rules.name)));
+    });
+  }
   gameMenu->addAction(QStringLiteral("Resign"), this, &MainWindow::onResign);
   gameMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass)
       ->setShortcut(QKeySequence(Qt::Key_P));
@@ -537,7 +557,7 @@ void MainWindow::createMenus() {
     showEstimate_ = enabled;
     if (enabled) {
       renderer_->setTerritory(territoryMap(board_));
-      const ScoreResult score = scoreBoard(board_, config_.komi, ScoringRule::Area);
+      const ScoreResult score = scoreBoard(board_, config_.komi, ruleSet_.scoring);
       statusWinrate_->setText(QString::fromStdString(score.resultString()));
     } else {
       renderer_->clearTerritory();
@@ -797,7 +817,7 @@ void MainWindow::onNewGame() {
     engine_->clearBoard();
     engine_->setBoardSize(tree_.width(), tree_.height());
     engine_->setKomi(7.5);
-    engine_->applyRules(RuleSet::chinese());
+    engine_->applyRules(ruleSet_);
   }
   restartAnalysisIfNeeded();
   updateStatus();
@@ -807,7 +827,7 @@ void MainWindow::checkGameEnd() {
   const GameTree::Node& current = tree_.node(tree_.currentId());
   if (!current.pass || current.parent <= 0) return;
   if (!tree_.node(current.parent).pass) return;
-  const ScoreResult score = scoreBoard(board_, config_.komi, ScoringRule::Area);
+  const ScoreResult score = scoreBoard(board_, config_.komi, ruleSet_.scoring);
   info_.result = score.resultString();
   statusWinrate_->setText(
       QStringLiteral("game over: %1").arg(QString::fromStdString(info_.result)));
@@ -1042,7 +1062,7 @@ void MainWindow::onTimeSettings() {
 }
 
 void MainWindow::onShowScore() {
-  const ScoreResult score = scoreBoard(board_, config_.komi, ScoringRule::Area);
+  const ScoreResult score = scoreBoard(board_, config_.komi, ruleSet_.scoring);
   const QString text =
       QStringLiteral("%1\n\nBlack: %2 territory + %3 stones = %4\n"
                      "White: %5 territory + %6 stones + %7 komi = %8\nNeutral: %9 points")
@@ -1616,7 +1636,7 @@ bool MainWindow::startEngine(const QString& command, int width, int height, doub
     }
     engine_->setBoardSize(tree_.width(), tree_.height());
     engine_->setKomi(komi);
-    engine_->applyRules(RuleSet::chinese());
+    engine_->applyRules(ruleSet_);
     if (timeControl_.enabled()) engine_->setTimeSettings(timeControl_);
     applyEngineParameters();
     if (config_.playPonder) {
