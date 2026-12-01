@@ -65,6 +65,7 @@ class MainWindow : public QMainWindow {
   void onForward();
   void onManageEngines();
   void onToggleFloatBoard();
+  void onEnginePk();
   void onOpenSgf();
   void onSaveSgf();
   void onChooseTheme();

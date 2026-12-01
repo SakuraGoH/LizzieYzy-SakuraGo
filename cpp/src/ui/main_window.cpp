@@ -33,6 +33,7 @@
 #include "ui/board_renderer.h"
 #include "ui/engine_match_dialog.h"
 #include "ui/engine_manager_dialog.h"
+#include "ui/engine_pk_dialog.h"
 #include "ui/fox_dialog.h"
 #include "ui/float_board.h"
 #include "ui/move_list.h"
@@ -283,6 +284,7 @@ void MainWindow::createMenus() {
                         &MainWindow::onStartSelectedEngine);
   engineMenu->addAction(QStringLiteral("Manage engines..."), this, &MainWindow::onManageEngines);
   engineMenu->addAction(QStringLiteral("Engine match..."), this, &MainWindow::onEngineMatch);
+  engineMenu->addAction(QStringLiteral("Engine PK (batch)..."), this, &MainWindow::onEnginePk);
   engineMenu->addAction(QStringLiteral("Fox direct..."), this, &MainWindow::onFoxDialog);
   engineMenu->addAction(QStringLiteral("Load engine..."), this, &MainWindow::onLoadEngine);
   engineMenu->addAction(analyzeAction_);
@@ -499,6 +501,16 @@ void MainWindow::onToggleFloatBoard() {
   if (!lastAnalysis_.moves.empty()) floatBoard_->renderer()->setAnalysis(lastAnalysis_);
   floatBoard_->show();
   floatBoard_->raise();
+}
+
+void MainWindow::onEnginePk() {
+  if (config_.engines.size() < 2) {
+    QMessageBox::information(this, QStringLiteral("Engine PK"),
+                             QStringLiteral("config.txt needs at least two engines."));
+    return;
+  }
+  EnginePkDialog dialog(config_.engines, this);
+  dialog.exec();
 }
 
 void MainWindow::onForward() {

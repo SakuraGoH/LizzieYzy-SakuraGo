@@ -46,6 +46,7 @@ if(LIZZIE_WITH_QT)
     src/ui/winrate_graph.cpp
     src/ui/engine_match_dialog.cpp
     src/ui/engine_manager_dialog.cpp
+    src/ui/engine_pk_dialog.cpp
     src/ui/fox_dialog.cpp
     src/ui/float_board.cpp
     src/ui/move_list.cpp
@@ -61,6 +62,7 @@ if(LIZZIE_WITH_QT)
     src/engine/engine_match.cpp
     src/engine/fox_protocol.cpp
     src/engine/fox_bridge.cpp
+    src/engine/engine_pk.cpp
   )
   target_link_libraries(lizzie_engine PUBLIC lizzie_core Qt6::Core Qt6::Network)
 
@@ -78,6 +80,9 @@ if(LIZZIE_WITH_QT)
 
   add_executable(fox_test tests/fox_test.cpp)
   target_link_libraries(fox_test PRIVATE lizzie_engine)
+
+  add_executable(engine_pk_test tests/engine_pk_test.cpp)
+  target_link_libraries(engine_pk_test PRIVATE lizzie_engine)
 
   add_executable(engine_match_demo tests/engine_match_demo.cpp)
   target_link_libraries(engine_match_demo PRIVATE lizzie_engine)
