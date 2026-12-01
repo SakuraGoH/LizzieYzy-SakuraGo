@@ -581,7 +581,42 @@ void MainWindow::createMenus() {
       maybeEngineReply();
     });
   }
-  gameMenu->addAction(QStringLiteral("Resign"), this, &MainWindow::onResign);
+  gameMenu->addAction(QStringLiteral("Game info..."), this, [this]() {
+    QDialog dialog(this);
+    dialog.setWindowTitle(QStringLiteral("Game info"));
+    auto* layout = new QVBoxLayout(&dialog);
+    auto* form = new QFormLayout();
+    layout->addLayout(form);
+    auto* blackEdit = new QLineEdit(QString::fromStdString(info_.playerBlack), &dialog);
+    auto* whiteEdit = new QLineEdit(QString::fromStdString(info_.playerWhite), &dialog);
+    auto* eventEdit = new QLineEdit(QString::fromStdString(info_.event), &dialog);
+    auto* dateEdit = new QLineEdit(QString::fromStdString(info_.date), &dialog);
+    auto* resultEdit = new QLineEdit(QString::fromStdString(info_.result), &dialog);
+    auto* komiEdit = new QDoubleSpinBox(&dialog);
+    komiEdit->setRange(-100.0, 100.0);
+    komiEdit->setSingleStep(0.5);
+    komiEdit->setValue(config_.komi);
+    form->addRow(QStringLiteral("Black"), blackEdit);
+    form->addRow(QStringLiteral("White"), whiteEdit);
+    form->addRow(QStringLiteral("Event"), eventEdit);
+    form->addRow(QStringLiteral("Date"), dateEdit);
+    form->addRow(QStringLiteral("Result"), resultEdit);
+    form->addRow(QStringLiteral("Komi"), komiEdit);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    layout->addWidget(buttons);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    if (dialog.exec() != QDialog::Accepted) return;
+    info_.playerBlack = blackEdit->text().toStdString();
+    info_.playerWhite = whiteEdit->text().toStdString();
+    info_.event = eventEdit->text().toStdString();
+    info_.date = dateEdit->text().toStdString();
+    info_.result = resultEdit->text().toStdString();
+    config_.komi = komiEdit->value();
+    if (engine_ && engine_->isLoaded()) engine_->setKomi(config_.komi);
+    updateStatus();
+    statusWinrate_->setText(QStringLiteral("game info updated"));
+  });  gameMenu->addAction(QStringLiteral("Resign"), this, &MainWindow::onResign);
   gameMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass)
       ->setShortcut(QKeySequence(Qt::Key_P));
   gameMenu->addAction(QStringLiteral("Undo"), this, &MainWindow::onUndo)
