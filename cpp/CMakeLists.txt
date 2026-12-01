@@ -64,6 +64,7 @@ if(LIZZIE_WITH_QT)
     src/ui/independent_board_dialog.cpp
     src/ui/tsumego_dialog.cpp
     src/ui/game_browser_dialog.cpp
+    src/ui/board_workspace_dialog.cpp
     src/ui/readboard_dialog.cpp
     src/ui/fox_dialog.cpp
     src/ui/float_board.cpp
@@ -134,6 +135,10 @@ if(LIZZIE_WITH_QT)
   add_executable(ui_engine_test tests/ui_engine_test.cpp)
   target_link_libraries(ui_engine_test PRIVATE lizzie_ui Qt6::Widgets)
   add_dependencies(ui_engine_test fake_gtp_engine)
+
+  add_executable(ui_workspace_test tests/ui_workspace_test.cpp)
+  target_link_libraries(ui_workspace_test PRIVATE lizzie_ui)
+  add_dependencies(ui_workspace_test fake_gtp_engine)
 
   add_executable(ui_browser_test tests/ui_browser_test.cpp)
   target_link_libraries(ui_browser_test PRIVATE lizzie_ui)

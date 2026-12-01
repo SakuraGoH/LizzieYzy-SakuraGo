@@ -64,6 +64,7 @@
 #include "ui/fox_dialog.h"
 #include "ui/analysis_batch_dialog.h"
 #include "ui/board_editor_dialog.h"
+#include "ui/board_workspace_dialog.h"
 #include "ui/first_use_dialog.h"
 #include "ui/gtp_console_dialog.h"
 #include "ui/readboard_dialog.h"
@@ -1089,7 +1090,15 @@ void MainWindow::createMenus() {
   QMenu* sizeMenu = viewMenu->addMenu(QStringLiteral("Board size"));
   for (int size : {9, 11, 13, 19}) {
     sizeMenu->addAction(QString::number(size), this, [this, size]() { setBoardSize(size); });
-  }  viewMenu->addAction(QStringLiteral("Tile sub-boards"), this, [this]() {
+  }  viewMenu->addAction(QStringLiteral("Board workspace..."), this, [this]() {
+    if (config_.engines.isEmpty()) {
+      QMessageBox::information(this, QStringLiteral("Board workspace"),
+                               QStringLiteral("Configure an engine first."));
+      return;
+    }
+    BoardWorkspaceDialog dialog(config_.engines, this);
+    dialog.exec();
+  });  viewMenu->addAction(QStringLiteral("Tile sub-boards"), this, [this]() {
     if (independentBoards_.isEmpty()) {
       statusWinrate_->setText(QStringLiteral("no independent board open"));
       return;

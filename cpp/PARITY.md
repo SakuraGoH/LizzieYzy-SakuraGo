@@ -40,7 +40,7 @@ not applicable (external service or platform specific), ❌ not ported.
 | BoardRenderer | ⏳ | board/stones/coords/candidates/markups/territory/heatmap/hover/PV/quality marks/flip, player names, editor drag painting, moving stones and a gradient fallback for pure stones; remaining decorations are cosmetic |
 | LizzieFrame (main window) | ✅ | menus, docks, toolbars, shortcuts, drag&drop, recent files, geometry and dock layout persistence |
 | FloatBoard | ✅ | `ui/float_board` |
-| IndependentMainBoard (array) | ⏳ | multiple modeless boards with own engines, two-way sync, tile/cascade arrangement; not embedded in one window |
+| IndependentMainBoard (array) | ✅ | embedded tabbed workspace plus modeless boards, own engines, two-way sync and tile/cascade arrangement |
 | MoveListFrame / VariationTree / MovenumberDialog | ✅ | move list, variation tree, go-to-move and start/end navigation |
 | WinrateGraph | ✅ | series, save as image |
 | Candidate list / analysis panel | ✅ | table with winrate, score, visits, PV |
@@ -61,7 +61,7 @@ not applicable (external service or platform specific), ❌ not ported.
 
 ## Tests
 
-Twenty suites (`cpp/scripts/test.ps1`): rules, game tree, SGF tree, GIB,
+Twenty-one suites (`cpp/scripts/test.ps1`): rules, game tree, SGF tree, GIB,
 coordinates, feidao items, handicap, analysis parsing, theme, tsumego progress,
 readboard protocol, GTP transport, Leelaz wrapper, UI panels, UI engine round
 trip, Fox UI, teardown, record browser, smoke (45 assertions), plus a feidao end-to-end demo.
