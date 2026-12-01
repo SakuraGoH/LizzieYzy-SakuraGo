@@ -85,6 +85,8 @@ class MainWindow : public QMainWindow {
   void setFoxAutoPlayForTest(bool enabled);
   void flattenForTest();
   void setHandicapPositionForTest(int count);
+  void startFeidaoForTest(int type);
+  bool feidaoRunningForTest() const;
   int candidateRowCountForTest() const;
   void forwardForTest();
   QString currentSgfForTest() const;
@@ -131,6 +133,7 @@ class MainWindow : public QMainWindow {
   void updateMoveRanks();
   void onResign();
   void onFlatten();
+  void startFeidao(int type);
   QString saveAutoSgf();
   void onExportReport();
   void playStoneSound(Stone color);

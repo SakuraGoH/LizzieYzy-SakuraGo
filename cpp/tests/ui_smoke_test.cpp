@@ -93,6 +93,10 @@ int main(int argc, char** argv) {
   check(window.board()->blacksTurn() == false, "white to play in a handicap game");
   check(window.board()->moveNumber() == 0, "handicap stones are not moves");
 
+  window.startFeidaoForTest(0);
+  check(window.feidaoRunningForTest(), "feidao mode started");
+  check(window.board()->width() == 11, "feidao uses an 11x11 board");
+
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }
