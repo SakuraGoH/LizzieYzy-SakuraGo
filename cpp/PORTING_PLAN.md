@@ -341,3 +341,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 棋谱浏览器增强：预览新增结果（RE）与赛事（EV）；`ui_browser_test` 增加结果断言（6 项）。
 - 多盘工作区：`View → Board workspace...` 在单窗口内以标签页嵌入多个独立副盘（每个可选引擎、可增删），配合原有独立窗口/平铺，PARITY 中 IndependentMainBoard 由 ⏳ 升为 ✅；新增 `ui_workspace_test`（5 项），套件总数 21。
 - 第 163 轮：版本 **0.5.0**（内嵌多盘工作区、浏览器结果预览、编辑器预填、测试 21 套件）；打包 zip 15.5 MB、发布目录 smoke 正常、`--version` 显示 0.5.0。
+- 配置兼容测试：`config_java_test` 直接读取已部署的 Java 版 `LizzieYzy-FoxDist/config.txt`，验证引擎列表与命令均解析成功（5 项）；套件总数 22。

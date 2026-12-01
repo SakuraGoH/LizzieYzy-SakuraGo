@@ -149,6 +149,9 @@ if(LIZZIE_WITH_QT)
   add_executable(theme_test tests/theme_test.cpp)
   target_link_libraries(theme_test PRIVATE lizzie_ui)
 
+  add_executable(config_java_test tests/config_java_test.cpp)
+  target_link_libraries(config_java_test PRIVATE lizzie_ui)
+
   add_executable(config_test tests/config_test.cpp)
   target_link_libraries(config_test PRIVATE lizzie_ui)
 

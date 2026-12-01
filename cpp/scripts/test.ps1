@@ -27,6 +27,7 @@ $tests = @(
   @{ Name = "feidao_demo"; Args = @() },
   @{ Name = "handicap_test"; Args = @() },
   @{ Name = "analysis_test"; Args = @() },
+  @{ Name = "config_java_test"; Args = @() },
   @{ Name = "theme_test"; Args = @($Theme) },
   @{ Name = "tsumego_progress_test"; Args = @() },
   @{ Name = "readboard_test"; Args = @() },

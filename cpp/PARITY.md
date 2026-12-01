@@ -61,7 +61,7 @@ not applicable (external service or platform specific), ❌ not ported.
 
 ## Tests
 
-Twenty-one suites (`cpp/scripts/test.ps1`): rules, game tree, SGF tree, GIB,
+Twenty-two suites (`cpp/scripts/test.ps1`): rules, game tree, SGF tree, GIB,
 coordinates, feidao items, handicap, analysis parsing, theme, tsumego progress,
 readboard protocol, GTP transport, Leelaz wrapper, UI panels, UI engine round
 trip, Fox UI, teardown, record browser, smoke (45 assertions), plus a feidao end-to-end demo.
