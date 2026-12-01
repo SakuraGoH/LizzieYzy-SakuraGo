@@ -120,7 +120,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | 1 规则核心 | ✅ | 棋盘/提子/劫/自杀/pass/undo/Zobrist、规则集、数子、博弈树（分支/主线/提拔/删除/解说）、SGF 完整树读写 |
 | 2 引擎层 | 🚧 | `GtpEngine` FIFO 队列、`Leelaz` 封装、`AnalysisInfo` 解析、`EngineMatch` 双引擎整局对战、野狐 AI 协议服务端（FARULE/FASTATUS/FAMOVE/FASKIP/FARESULT/AFPLAY/AFSKIP/AFGIVEUP）已通；与真实野狐客户端联调待做 |
 | 3 渲染 | 🚧 | 木纹/棋子/网格/星位/坐标/最后一手/落子交互 + 候选点圆圈 + 胜率图 + `theme.txt`（字体/纯色/阴影）|
-| 4 主界面 | 🚧 | 主窗口（落子/悔棋/跳转全部走 GameTree）+ 变化树面板 + 棋谱列表 + SGF + 主题切换 + 引擎/对战/野狐对话框 |
+| 4 主界面 | 🚧 | 主窗口（全部走 GameTree）+ 变化树 + 棋谱列表 + SGF + 主题切换 + 浮动棋盘 + 目差/胜率状态 + 引擎/对战/野狐/引擎管理对话框 |
 | 5 对话框 | ⬜ | 未开始 |
 | 6 外部工具 | ⬜ | 未开始 |
 | 7 打包 | 🚧 | `scripts/package.ps1` 产出独立 `lizzie.exe`；引擎列表可在 GUI 内增删改并写回 `config.txt`（保留其他键） |
@@ -148,3 +148,5 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - SGF 读写升级为完整树：`parseSgfTree` / `writeSgfTree` 支持分支 `(;B[..])(;W[..])`、解说、pass（`B[]`/`W[tt]`），`sgf_tree_test` 15 项断言通过。
 - 引擎管理对话框：表格增/删/改引擎（名称/命令/尺寸/贴目/默认），保存回 `config.txt`（`AppConfig::saveTo` 只改 engine-settings-list 与 ui 尺寸，其余键原样保留，已用真实 config 验证）。
 - 快捷键：Ctrl+N 新局、Ctrl+O 打开 SGF、Ctrl+S 保存、Ctrl+Z 悔棋、←/→ 后退/前进、P 停一手。
+- 浮动棋盘（View → Floating board）：独立置顶窗口，同一局面与候选点。
+- 状态栏新增目差（`scoreMean` 换算成 B+/W+），引擎启动时按 `play-ponder` 自动开始分析。

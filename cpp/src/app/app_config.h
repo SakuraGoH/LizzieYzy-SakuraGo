@@ -30,6 +30,7 @@ struct AppConfig {
   bool feidaoEnabled = false;
   int feidaoType = -1;
   int analyzeIntervalCentisec = 10;
+  bool playPonder = true;
 
   static AppConfig load(const QString& filePath, bool* ok = nullptr);
 

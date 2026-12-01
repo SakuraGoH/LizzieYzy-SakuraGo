@@ -2,6 +2,7 @@
 
 #include <QAction>
 #include <QApplication>
+#include <cmath>
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -33,6 +34,7 @@
 #include "ui/engine_match_dialog.h"
 #include "ui/engine_manager_dialog.h"
 #include "ui/fox_dialog.h"
+#include "ui/float_board.h"
 #include "ui/move_list.h"
 #include "ui/theme.h"
 #include "ui/variation_tree.h"
@@ -69,7 +71,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
   statusEngine_ = new QLabel(QStringLiteral("no engine"), this);
   statusWinrate_ = new QLabel(QString(), this);
+  statusLead_ = new QLabel(QString(), this);
   statusBar()->addWidget(statusEngine_, 1);
+  statusBar()->addPermanentWidget(statusLead_);
   statusBar()->addPermanentWidget(statusWinrate_);
 
   createActions();
@@ -285,6 +289,11 @@ void MainWindow::createMenus() {
   engineMenu->addAction(QStringLiteral("Play move for side to move"), this,
                         &MainWindow::onEngineMove);
 
+  QMenu* viewMenu = menuBar()->addMenu(QStringLiteral("&View"));
+  auto* floatAction = viewMenu->addAction(QStringLiteral("Floating board"));
+  floatAction->setCheckable(true);
+  connect(floatAction, &QAction::triggered, this, &MainWindow::onToggleFloatBoard);
+
   QMenu* helpMenu = menuBar()->addMenu(QStringLiteral("&Help"));
   helpMenu->addAction(QStringLiteral("About"), this, [this]() {
     QMessageBox::about(this, QStringLiteral("About"),
@@ -477,6 +486,21 @@ void MainWindow::onMoveSelected(int moveNumber) {
   updateStatus();
 }
 
+void MainWindow::onToggleFloatBoard() {
+  if (!floatBoard_) {
+    floatBoard_ = new FloatBoardDialog(&board_, this);
+    floatBoard_->setWindowFlag(Qt::WindowStaysOnTopHint, true);
+  }
+  if (floatBoard_->isVisible()) {
+    floatBoard_->hide();
+    return;
+  }
+  floatBoard_->renderer()->setBoard(&board_);
+  if (!lastAnalysis_.moves.empty()) floatBoard_->renderer()->setAnalysis(lastAnalysis_);
+  floatBoard_->show();
+  floatBoard_->raise();
+}
+
 void MainWindow::onForward() {
   if (!tree_.forward()) return;
   applyTreeToBoard();
@@ -658,6 +682,10 @@ bool MainWindow::startEngine(const QString& command, int width, int height, doub
     engine_->setBoardSize(tree_.width(), tree_.height());
     engine_->setKomi(komi);
     engine_->applyRules(RuleSet::chinese());
+    if (config_.playPonder) {
+      analyzing_ = true;
+      analyzeAction_->setChecked(true);
+    }
     restartAnalysisIfNeeded();
   });
 
@@ -778,8 +806,18 @@ void MainWindow::onMovePlayed(int x, int y, Stone color) {
 
 void MainWindow::onAnalysis(const AnalysisInfo& info) {
   renderer_->setAnalysis(info);
+  lastAnalysis_ = info;
+  if (floatBoard_ && floatBoard_->isVisible()) {
+    floatBoard_->renderer()->setAnalysis(info);
+  }
   if (!info.moves.empty()) {
     const MoveInfo& best = info.moves.front();
+    if (statusLead_) {
+      const double lead = board_.blacksTurn() ? best.scoreMean : -best.scoreMean;
+      statusLead_->setText(QStringLiteral("%1+%2")
+                               .arg(lead >= 0 ? QStringLiteral("B") : QStringLiteral("W"))
+                               .arg(std::abs(lead), 0, 'f', 1));
+    }
     if (graph_) {
       const double black =
           board_.blacksTurn() ? best.winrate * 100.0 : (1.0 - best.winrate) * 100.0;
@@ -842,11 +880,13 @@ void MainWindow::setFakeAnalysisForTest() {
     m.move = QString::fromLatin1(moves[i]);
     m.winrate = winrates[i];
     m.visits = visits[i];
+    m.scoreMean = 3.4;
     m.pv.push_back(m.move);
     info.moves.push_back(m);
   }
   renderer_->setAnalysis(info);
   statusWinrate_->setText(QStringLiteral("Q16 61.2%  visits 2681 (sample)"));
+  if (statusLead_) statusLead_->setText(QStringLiteral("B+3.4"));
   if (graph_) {
     const double values[] = {50.0, 52.5, 51.0, 55.0, 58.0, 60.0, 59.0, 61.2};
     for (int i = 1; i <= 8; ++i) graph_->setWinrate(i, values[i - 1]);

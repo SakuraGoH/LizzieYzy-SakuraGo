@@ -29,6 +29,7 @@ AppConfig AppConfig::load(const QString& filePath, bool* ok) {
     config.analyzeIntervalCentisec =
         leelaz.value(QStringLiteral("analyze-update-interval-centisec")).toInt(10);
   }
+  config.playPonder = leelaz.value(QStringLiteral("play-ponder")).toBool(true);
   const QJsonArray engineList = leelaz.value(QStringLiteral("engine-settings-list")).toArray();
   for (const QJsonValue& value : engineList) {
     const QJsonObject object = value.toObject();

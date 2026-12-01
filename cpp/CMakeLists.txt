@@ -47,6 +47,7 @@ if(LIZZIE_WITH_QT)
     src/ui/engine_match_dialog.cpp
     src/ui/engine_manager_dialog.cpp
     src/ui/fox_dialog.cpp
+    src/ui/float_board.cpp
     src/ui/move_list.cpp
     src/ui/variation_tree.cpp
     src/app/app_config.cpp

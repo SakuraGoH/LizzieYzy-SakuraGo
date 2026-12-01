@@ -26,6 +26,7 @@ class WinrateGraph;
 class FoxDialog;
 class MoveListWidget;
 class VariationTreeWidget;
+class FloatBoardDialog;
 
 /** Main window: board + menus + toolbar + live engine analysis. */
 class MainWindow : public QMainWindow {
@@ -63,6 +64,7 @@ class MainWindow : public QMainWindow {
   void onEditNodeComment(int nodeId);
   void onForward();
   void onManageEngines();
+  void onToggleFloatBoard();
   void onOpenSgf();
   void onSaveSgf();
   void onChooseTheme();
@@ -98,9 +100,12 @@ class MainWindow : public QMainWindow {
   FoxDialog* foxDialog_ = nullptr;
   MoveListWidget* moveList_ = nullptr;
   VariationTreeWidget* variation_ = nullptr;
+  FloatBoardDialog* floatBoard_ = nullptr;
   QString sgfPath_;
   QLabel* statusEngine_ = nullptr;
   QLabel* statusWinrate_ = nullptr;
+  QLabel* statusLead_ = nullptr;
+  lizzie::AnalysisInfo lastAnalysis_;
   QAction* analyzeAction_ = nullptr;
   WinrateGraph* graph_ = nullptr;
   QComboBox* engineCombo_ = nullptr;
