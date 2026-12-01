@@ -52,6 +52,7 @@ if(LIZZIE_WITH_QT)
     src/ui/engine_match_dialog.cpp
     src/ui/engine_manager_dialog.cpp
     src/ui/engine_pk_dialog.cpp
+    src/ui/engine_parameters_dialog.cpp
     src/ui/theme_settings_dialog.cpp
     src/ui/sound.cpp
     src/ui/gtp_console_dialog.cpp
@@ -123,6 +124,9 @@ if(LIZZIE_WITH_QT)
 
   add_executable(engine_analyze tests/engine_analyze.cpp)
   target_link_libraries(engine_analyze PRIVATE lizzie_engine)
+
+  add_executable(engine_command tests/engine_command.cpp)
+  target_link_libraries(engine_command PRIVATE lizzie_engine)
 
   add_executable(engine_smoke tests/engine_smoke.cpp)
   target_link_libraries(engine_smoke PRIVATE lizzie_engine)

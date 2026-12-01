@@ -189,7 +189,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | ConfigDialog2 / FirstUseSettings / AnalysisSettings | ⏳ 引擎管理 + 主题 + 设置对话框 + 首次启动向导；⏳ 其余配置项 |
 | AnalysisFrame / AnalysisTable / AnalysisPartGame | ⏳ 多文件批量分析对话框（逐盘统计手数/分析数/平均胜率）；❌ 多盘并排表格 |
 | AutoPlay | ✅ 引擎自战（可设间隔、两次 pass 自动结束）|
-| EnginePkConfig | ⏳ 引擎对战/PK 对话框 |
+| EnginePkConfig / EngineParameter | ⏳ 引擎对战/PK 对话框 + 引擎参数（maxVisits/maxPlayouts/maxTime/pondering，kata-set-param） |
 | FoxDirectWindow / FoxSgfsLauncher / BrowserFrame | ⏳ 野狐协议与直连窗口；❌ 棋谱浏览/下载界面 |
 | CaptureTsumeGo* / Tsumego | ⏳ 截图/框选 + 题集浏览器（预览、随机、载入）+ 做题进度（✓ 标记/JSON 持久化）；❌ 自动判题 |
 | DrawPainting / Input* / IndependentMainBoard | ⏳ 摆子编辑器 + 独立副棋盘；⏳ ReadBoard 协议客户端（识别在外部工具）；❌ 画板与多副盘 |
@@ -230,3 +230,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 提示功能：`Game → Hint (best move)` 分析 2 秒后用蓝色圆环 + H 标出推荐点并在状态栏给出胜率；落子/跳转会清除提示。烟测截图验证 Q16 处的 H 标记。
 - 发布完善：窗口图标取 `assets/logo.png`；About 显示版本（CMake `PROJECT_VERSION`）；`package.ps1 -Zip` 额外产出 `dist/LizzieYzyCpp-YYYYMMDD.zip`（本次 15.4 MB）。
 - 打开体验：`File → Open last game on start`（QSettings 记忆）与 `Reload current game`；启动时自动恢复上次棋谱。
+- 引擎参数：`Engine → Engine parameters...` 设置 maxVisits / maxPlayouts / maxTime / pondering，通过 `kata-set-param` 下发并在引擎启动时自动应用；新增 `engine_command` 工具用于验证任意 GTP 命令（已确认 `kata-list-params`、`kata-get-param`、`kata-set-param` 可用）。

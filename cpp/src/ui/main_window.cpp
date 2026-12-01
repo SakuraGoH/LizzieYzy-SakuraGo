@@ -50,6 +50,7 @@
 #include "ui/board_renderer.h"
 #include "ui/engine_match_dialog.h"
 #include "ui/engine_manager_dialog.h"
+#include "ui/engine_parameters_dialog.h"
 #include "ui/engine_pk_dialog.h"
 #include "ui/fox_dialog.h"
 #include "ui/analysis_batch_dialog.h"
@@ -645,6 +646,28 @@ void MainWindow::createMenus() {
     readBoardDialog_->show();
     readBoardDialog_->raise();
   });
+  engineMenu->addAction(QStringLiteral("Engine parameters..."), this, [this]() {
+    if (!engine_ || !engine_->isLoaded()) {
+      QMessageBox::information(this, QStringLiteral("Engine parameters"),
+                               QStringLiteral("Start an engine first."));
+      return;
+    }
+    QSettings settings;
+    EngineParametersDialog::Values values;
+    values.maxVisits = settings.value(QStringLiteral("engine/maxVisits"), 0).toInt();
+    values.maxPlayouts = settings.value(QStringLiteral("engine/maxPlayouts"), 0).toInt();
+    values.maxTime = settings.value(QStringLiteral("engine/maxTime"), 0.0).toDouble();
+    values.pondering = settings.value(QStringLiteral("engine/ponder"), true).toBool();
+    EngineParametersDialog dialog(values, this);
+    if (dialog.exec() != QDialog::Accepted) return;
+    const EngineParametersDialog::Values result = dialog.values();
+    settings.setValue(QStringLiteral("engine/maxVisits"), result.maxVisits);
+    settings.setValue(QStringLiteral("engine/maxPlayouts"), result.maxPlayouts);
+    settings.setValue(QStringLiteral("engine/maxTime"), result.maxTime);
+    settings.setValue(QStringLiteral("engine/ponder"), result.pondering);
+    applyEngineParameters();
+    statusWinrate_->setText(QStringLiteral("engine parameters applied"));
+  });
   engineMenu->addAction(QStringLiteral("GTP console..."), this, [this]() {
     if (!engine_) {
       QMessageBox::information(this, QStringLiteral("GTP console"),
@@ -1012,6 +1035,22 @@ void MainWindow::onShowScore() {
           .arg(score.whiteScore(), 0, 'f', 1)
           .arg(score.neutralPoints);
   QMessageBox::information(this, QStringLiteral("Score"), text);
+}
+
+void MainWindow::applyEngineParameters() {
+  if (!engine_ || !engine_->isLoaded()) return;
+  const QSettings settings;
+  const int visits = settings.value(QStringLiteral("engine/maxVisits"), 0).toInt();
+  const int playouts = settings.value(QStringLiteral("engine/maxPlayouts"), 0).toInt();
+  const double time = settings.value(QStringLiteral("engine/maxTime"), 0.0).toDouble();
+  const bool ponder = settings.value(QStringLiteral("engine/ponder"), true).toBool();
+  if (visits > 0) engine_->sendRaw(QStringLiteral("kata-set-param maxVisits %1").arg(visits));
+  if (playouts > 0) {
+    engine_->sendRaw(QStringLiteral("kata-set-param maxPlayouts %1").arg(playouts));
+  }
+  if (time > 0.0) engine_->sendRaw(QStringLiteral("kata-set-param maxTime %1").arg(time));
+  engine_->sendRaw(QStringLiteral("kata-set-param ponderingEnabled %1")
+                       .arg(ponder ? QStringLiteral("true") : QStringLiteral("false")));
 }
 
 void MainWindow::showFirstUse() {
@@ -1558,6 +1597,7 @@ bool MainWindow::startEngine(const QString& command, int width, int height, doub
     engine_->setKomi(komi);
     engine_->applyRules(RuleSet::chinese());
     if (timeControl_.enabled()) engine_->setTimeSettings(timeControl_);
+    applyEngineParameters();
     if (config_.playPonder) {
       analyzing_ = true;
       analyzeAction_->setChecked(true);
