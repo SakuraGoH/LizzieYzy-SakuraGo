@@ -301,3 +301,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 飞刀 + 真实引擎验证：`feidao_engine_demo` 在 KataGo 上启动飞刀模式、连下 18 手（期间同色连续自动插入对手 pass），随后 genmove 仍正常应答（B 2 / W 3 剩余道具）。
 - 第 124 轮：19 个套件全 PASS，重新打包 zip 15.5 MB、发布目录 smoke 正常；CHANGELOG 补充飞刀真机验证说明。
 - 分享增强：`File → Copy analysis summary` 把前 5 个候选（手、胜率、目差、访问量、PV）复制为纯文本，便于粘贴到聊天/论坛（在线共享的本地替代）；`ui_smoke_test` 增加摘要内容断言（29 项）。
+- 对照文档：新增 `PARITY.md`，按「核心规则 / 引擎 / 界面 / 刻意不移植」四块逐项标注 Java 对应模块与状态（✅/⏳/➖），并列出 19 个套件与真机验证工具；README 已链接。

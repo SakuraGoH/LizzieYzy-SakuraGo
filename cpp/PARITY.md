@@ -1,0 +1,68 @@
+# Java → C++ parity status
+
+Scope reference: the Java build in `src/main/java` (199 files, ~112k lines) and its
+GUI (132 classes, ~82k lines). Status legend: ✅ ported, ⏳ partial, ➖ intentionally
+not applicable (external service or platform specific), ❌ not ported.
+
+## Core rules and records
+
+| Java area | Status | C++ counterpart |
+|---|---|---|
+| Board / BoardData / history | ✅ | `core/board` (captures, ko, suicide, pass, moveTo, resetSize, replaceData) |
+| BoardHistoryNode / variations | ✅ | `core/game_tree` (play/pass/back/forward/nextSibling/promote/removeSubtree) |
+| SGF read/write, variations, comments, markups | ✅ | `core/sgf` (linear + tree, `HA`/`AB`, comments, TR/SQ/MA/CR) |
+| GIB import | ✅ | `core/gib` (GONGJE, INI handicap table, STO, SKI) |
+| Scoring / territory | ✅ | `core/scoring` (area/territory, result strings) |
+| Rule sets | ✅ | `core/rules` (Chinese/Japanese/Korean/AGA, kata-set-rules) |
+| Handicap placement | ✅ | `core/handicap` |
+| Feidao items | ✅ | `core/feidao_mode` (11x11, dagger/sickle, triggers, chains) |
+| Time control | ✅ | `core/time_control` (GTP time_settings, display, countdown) |
+
+## Engine
+
+| Java area | Status | Notes |
+|---|---|---|
+| Leelaz transport, GTP handshake | ✅ | `engine/gtp_engine`, `engine/leelaz` (FIFO queue) |
+| Analysis parsing (winrate/pv/ownership) | ✅ | `engine/analysis` |
+| Genmove, pass, resign, hint | ✅ | via `Leelaz::genmove` + UI |
+| Engine match / PK / self-play | ✅ | `engine/engine_match`, `engine/engine_pk` |
+| Engine parameters | ✅ | `kata-set-param` dialog |
+| Batch analysis (single/multi, CSV) | ✅ | `engine/batch_analysis` + dialog |
+| GTP console | ✅ | `ui/gtp_console_dialog` |
+| Ponder / auto-analysis | ⏳ | auto analysis on move; Java's separate ponder modes are simplified |
+| Readboard (external tool client) | ✅ | `engine/readboard_client` (protocol subset) |
+| Fox Weiqi AI protocol | ✅ | `engine/fox_bridge` (FARULE/FASTATUS/FAMOVE/AFPLAY/...) |
+
+## Interface
+
+| Java area | Status | Notes |
+|---|---|---|
+| BoardRenderer | ⏳ | board/stones/coords/candidates/markups/territory/heatmap/hover/PV/quality marks/flip; missing drag-stone and some decorative effects |
+| LizzieFrame (main window) | ✅ | menus, docks, toolbars, shortcuts, drag&drop, recent files, geometry |
+| FloatBoard | ✅ | `ui/float_board` |
+| IndependentMainBoard (array) | ⏳ | multiple modeless boards with own engines and two-way sync; not a tiled array |
+| MoveListFrame / VariationTree | ✅ | `ui/move_list`, `ui/variation_tree` |
+| WinrateGraph | ✅ | series, save as image |
+| Candidate list / analysis panel | ✅ | table with winrate, score, visits, PV |
+| Comment / game info | ✅ | comment edit, game info dialog |
+| Tsumego capture + browser + progress | ✅ | capture region, browser, progress JSON |
+| Board editor | ✅ | set up position |
+| Menus: New/Open/Save/Export/Share helpers | ✅ | SGF/GIB/clipboard/HTML report/images/CSV |
+| Theme + config | ✅ | theme.txt assets, config.txt engine list and ui keys |
+| First use / about / update check | ⏳ | first-use dialog and About; no online update check |
+| Feidao UI (menu, status, engine pass) | ✅ | `Game → Feidao game` |
+
+## Intentionally not ported
+
+- **Contribute / EditShareFrame / BatchShareFrame / ContributeMain**: the Java build uploads to the author's server. The C++ port replaces this with local exports (HTML report, board/winrate images, clipboard SGF and text analysis summary).
+- **KataGo distributed training visualization**: requires the author's external training service.
+- **Platform-specific helpers** (e.g. `SilentClicker`, desktop capture): not needed by the C++ UI.
+
+## Tests
+
+Nineteen suites (`cpp/scripts/test.ps1`): rules, game tree, SGF tree, GIB,
+coordinates, feidao items, handicap, analysis parsing, theme, tsumego progress,
+readboard protocol, GTP transport, Leelaz wrapper, UI panels, UI engine round
+trip, Fox UI, teardown, smoke (29 assertions), plus a feidao end-to-end demo.
+Real-engine runs (`engine_analyze`, `engine_options`, `ui_real_engine_demo`,
+`feidao_engine_demo`) are executed manually against KataGo.

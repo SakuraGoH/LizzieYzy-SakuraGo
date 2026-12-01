@@ -58,7 +58,7 @@ be reused as is.
 ## Status
 
 Version 0.4.0 covers the daily-use feature set of the Java build (see
-[CHANGELOG.md](CHANGELOG.md)). Fifteen test suites cover rules, trees, SGF/GIB,
+[CHANGELOG.md](CHANGELOG.md) and the per-area [PARITY.md](PARITY.md)). Fifteen test suites cover rules, trees, SGF/GIB,
 handicap, analysis parsing, GTP/Leelaz transport, the readboard protocol, the UI
 panels and an end-to-end UI run.
 
