@@ -50,13 +50,19 @@ int main(int argc, char** argv) {
   check(window.board()->at(3, 15) == lizzie::Stone::Black, "D4 stone on the board");
   check(window.board()->blacksTurn() == false, "white to play after the engine move");
 
+  window.setPlayAgainstEngineForTest(true);
+  window.playForTest(9, 9, lizzie::Stone::Black);
+  check(waitFor([&]() { return window.board()->moveNumber() >= 2; }, 8000),
+        "engine auto-replies when playing against it");
+  window.setPlayAgainstEngineForTest(false);
+
   window.beginAnalysisForTest();
   check(waitFor([&]() { return window.candidateRowCountForTest() > 0; }),
         "analysis fills the candidate list");
   check(window.candidateRowCountForTest() >= 1, "candidate rows present");
 
   window.undoForTest();
-  check(window.board()->moveNumber() == 0, "undo after engine move");
+  check(window.board()->moveNumber() == 1, "undo removes the last exchange move");
 
   window.sendEngineRawForTest(QStringLiteral("crash"));
   check(waitFor([&]() { return !window.engineLoadedForTest(); }, 5000),
