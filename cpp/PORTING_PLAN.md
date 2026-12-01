@@ -241,3 +241,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 复制棋谱：`File → Copy SGF to clipboard` 把当前完整树写入剪贴板；`ui_smoke_test` 增加「生成 SGF → 重新载入」往返断言（13 项通过）。
 - 变化图：`View → Show principal variation` 把最佳变化的后续 5 手以半透明带序号棋子画在棋盘上（跳过已占/重复点、黑白交替），烟测截图验证。
 - 对弈模式：`Game → Play against engine` 开关，玩家执黑、引擎执白；玩家每落一子后引擎自动应手（200ms 延时，可在任意时刻取消）。
+- 对弈模式细化：`Game → Engine colour` 可选引擎执黑/执白（QSettings 记忆）；引擎执黑时开启对弈会立即应手。

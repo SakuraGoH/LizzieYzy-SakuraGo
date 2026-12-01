@@ -519,10 +519,32 @@ void MainWindow::createMenus() {
       return;
     }
     playAgainstEngine_ = enabled;
-    statusWinrate_->setText(enabled ? QStringLiteral("playing against the engine (White)")
-                                    : QStringLiteral("engine play disabled"));
+    statusWinrate_->setText(
+        enabled ? QStringLiteral("playing against the engine (%1)")
+                      .arg(engineColor_ == Stone::Black ? QStringLiteral("Black")
+                                                        : QStringLiteral("White"))
+                : QStringLiteral("engine play disabled"));
     maybeEngineReply();
   });
+  QMenu* engineColourMenu = gameMenu->addMenu(QStringLiteral("Engine colour"));
+  auto* colourGroup = new QActionGroup(this);
+  colourGroup->setExclusive(true);
+  const QString savedColour = QSettings().value(QStringLiteral("play/engineColour"), QStringLiteral("White")).toString();
+  engineColor_ = savedColour == QLatin1String("Black") ? Stone::Black : Stone::White;
+  for (const Stone colour : {Stone::Black, Stone::White}) {
+    QAction* action = engineColourMenu->addAction(
+        colour == Stone::Black ? QStringLiteral("Black") : QStringLiteral("White"));
+    action->setCheckable(true);
+    action->setChecked(colour == engineColor_);
+    colourGroup->addAction(action);
+    connect(action, &QAction::triggered, this, [this, colour]() {
+      engineColor_ = colour;
+      QSettings().setValue(QStringLiteral("play/engineColour"),
+                           colour == Stone::Black ? QStringLiteral("Black")
+                                                  : QStringLiteral("White"));
+      maybeEngineReply();
+    });
+  }
   gameMenu->addAction(QStringLiteral("Resign"), this, &MainWindow::onResign);
   gameMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass)
       ->setShortcut(QKeySequence(Qt::Key_P));
