@@ -865,12 +865,18 @@ public class Leelaz {
       if (EngineManager.isEngineGame && params.length >= 2) {
         // 用主分支末尾判断该谁走，避免用户回看时引擎误判
         boolean mainEndBlackToPlay = Lizzie.board.getHistory().getMainEnd().getData().blackToPlay;
+        // 飞刀围棋连下时，棋盘上的 blackToPlay 已经翻给对手，但这一手仍然由同一方落子；
+        // 不能按 blackToPlay 把这个引擎的应答丢掉，否则轮到连下时双方互相等待，对局就卡死了。
+        boolean forcedBlack = FeidaoMode.isForcedTurnFor(true);
+        boolean forcedWhite = FeidaoMode.isForcedTurnFor(false);
         if (mainEndBlackToPlay
-            && (this.currentEngineN == EngineManager.engineGameInfo.whiteEngineIndex)) {
+            && (this.currentEngineN == EngineManager.engineGameInfo.whiteEngineIndex)
+            && !forcedWhite) {
           return;
         }
         if (!mainEndBlackToPlay
-            && (this.currentEngineN == EngineManager.engineGameInfo.blackEngineIndex)) {
+            && (this.currentEngineN == EngineManager.engineGameInfo.blackEngineIndex)
+            && !forcedBlack) {
           return;
         }
         if (this.isZen) {
