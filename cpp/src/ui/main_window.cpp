@@ -24,6 +24,7 @@
 #include <QKeySequence>
 #include <QLabel>
 #include <QMenuBar>
+#include <QPlainTextEdit>
 #include <QMimeData>
 #include <QMessageBox>
 #include <QSettings>
@@ -33,6 +34,7 @@
 #include <QVBoxLayout>
 #include <QToolBar>
 
+#include "core/scoring.h"
 #include "core/sgf.h"
 #include "engine/engine_match.h"
 #include "engine/fox_bridge.h"
@@ -167,6 +169,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   connect(variation_, &VariationTreeWidget::commentRequested, this,
           &MainWindow::onEditNodeComment);
 
+  auto* commentDock = new QDockWidget(QStringLiteral("Comment"), this);
+  commentDock->setObjectName(QStringLiteral("commentDock"));
+  commentView_ = new QPlainTextEdit(commentDock);
+  commentView_->setReadOnly(true);
+  commentDock->setWidget(commentView_);
+  addDockWidget(Qt::RightDockWidgetArea, commentDock);
+
   fox_ = new FoxBridge(this);
   connect(fox_, &FoxBridge::foxMove, this, [this](int x, int y, Stone color) {
     tree_.play(x, y, color);
@@ -215,6 +224,9 @@ void MainWindow::applyTreeToBoard() {
   renderer_->setBoard(&board_);
   renderer_->setMarkups(tree_.markups(tree_.currentId()));
   renderer_->update();
+  if (commentView_) {
+    commentView_->setPlainText(QString::fromStdString(tree_.comment(tree_.currentId())));
+  }
   if (moveList_) {
     moveList_->setBoard(&board_);
     moveList_->refresh();
@@ -337,6 +349,9 @@ void MainWindow::createMenus() {
       ->setShortcut(QKeySequence::Undo);
   gameMenu->addSeparator();
   gameMenu->addAction(QStringLiteral("Time settings..."), this, &MainWindow::onTimeSettings);
+  gameMenu->addAction(QStringLiteral("Edit comment..."), this,
+                      [this]() { onEditNodeComment(tree_.currentId()); });
+  gameMenu->addAction(QStringLiteral("Count score..."), this, &MainWindow::onShowScore);
 
   QMenu* engineMenu = menuBar()->addMenu(QStringLiteral("&Engine"));
   engineMenu->addAction(QStringLiteral("Start selected engine"), this,
@@ -640,6 +655,23 @@ void MainWindow::onTimeSettings() {
     statusTime_->setText(QStringLiteral("time: %1")
                              .arg(QString::fromStdString(timeControl_.describe())));
   }
+}
+
+void MainWindow::onShowScore() {
+  const ScoreResult score = scoreBoard(board_, config_.komi, ScoringRule::Area);
+  const QString text =
+      QStringLiteral("%1\n\nBlack: %2 territory + %3 stones = %4\n"
+                     "White: %5 territory + %6 stones + %7 komi = %8\nNeutral: %9 points")
+          .arg(QString::fromStdString(score.resultString()))
+          .arg(score.blackTerritory)
+          .arg(score.blackAlive)
+          .arg(score.blackScore(), 0, 'f', 1)
+          .arg(score.whiteTerritory)
+          .arg(score.whiteAlive)
+          .arg(score.komi, 0, 'f', 1)
+          .arg(score.whiteScore(), 0, 'f', 1)
+          .arg(score.neutralPoints);
+  QMessageBox::information(this, QStringLiteral("Score"), text);
 }
 
 void MainWindow::onForward() {
@@ -1099,6 +1131,10 @@ void MainWindow::setFakeAnalysisForTest() {
     info.moves.push_back(m);
   }
   renderer_->setAnalysis(info);
+  tree_.setComment(tree_.currentId(), "Sample comment: candidate K10 is worth about 58%.");
+  if (commentView_) {
+    commentView_->setPlainText(QString::fromStdString(tree_.comment(tree_.currentId())));
+  }
   statusWinrate_->setText(QStringLiteral("Q16 61.2%  visits 2681 (sample)"));
   if (statusLead_) statusLead_->setText(QStringLiteral("B+3.4"));
   if (graph_) {

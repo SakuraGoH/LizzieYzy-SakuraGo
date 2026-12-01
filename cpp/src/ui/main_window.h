@@ -13,6 +13,7 @@
 class QComboBox;
 class QLabel;
 class QMenu;
+class QPlainTextEdit;
 class QAction;
 
 namespace lizzie {
@@ -75,6 +76,7 @@ class MainWindow : public QMainWindow {
   void onToggleFloatBoard();
   void onEnginePk();
   void onTimeSettings();
+  void onShowScore();
   void onOpenSgf();
   void onSaveSgf();
   void openSgfPath(const QString& path);
@@ -123,6 +125,7 @@ class MainWindow : public QMainWindow {
   QLabel* statusLead_ = nullptr;
   QLabel* statusTime_ = nullptr;
   QLabel* statusInfo_ = nullptr;
+  QPlainTextEdit* commentView_ = nullptr;
   lizzie::AnalysisInfo lastAnalysis_;
   QAction* analyzeAction_ = nullptr;
   WinrateGraph* graph_ = nullptr;
