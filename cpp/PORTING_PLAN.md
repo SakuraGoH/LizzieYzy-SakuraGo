@@ -207,3 +207,5 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 全量回归：8 个测试套件通过（theme 需传主题路径；fox 单独运行），打包目录 `lizzie.exe --smoke` 正常。
 - 变化导航：`Game` 菜单新增 Next/Previous variation（↑/↓）、Promote current line、Delete from here，复用 `GameTree::promote/removeSubtree`。
 - 独立副棋盘：`View → Independent board...` 打开第二个棋盘，拥有独立 `GameTree` 与独立引擎实例，可单独 Pass/悔棋/engine move。
+- 时间控制联调：`engine_match_demo` 支持主时间/读秒参数，真实双 KataGo 带 `time_settings 600 30 5` 跑完 6 手无错误。
+- `cpp/README.md` 功能清单已按当前实现更新。

@@ -3,6 +3,7 @@
 
 #include <cstdio>
 
+#include "core/time_control.h"
 #include "engine/engine_match.h"
 
 using namespace lizzie;
@@ -14,6 +15,12 @@ int main(int argc, char** argv) {
     return 2;
   }
   const int maxMoves = argc > 3 ? std::atoi(argv[3]) : 20;
+  TimeControl timeControl;
+  if (argc > 6) {
+    timeControl.mainTimeSec = std::atoi(argv[4]);
+    timeControl.byoTimeSec = std::atoi(argv[5]);
+    timeControl.byoCount = std::atoi(argv[6]);
+  }
 
   EngineMatch match;
   QObject::connect(&match, &EngineMatch::moveMade,
@@ -29,7 +36,7 @@ int main(int argc, char** argv) {
   });
 
   match.start(QString::fromLocal8Bit(argv[1]), QString::fromLocal8Bit(argv[2]), 9, 9, 6.5,
-              maxMoves);
+              maxMoves, timeControl);
 
   QTimer guard;
   guard.setSingleShot(true);

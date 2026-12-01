@@ -66,14 +66,25 @@ theme/assets, a `config.txt` (existing or template) and a `save/` folder.
 
 ## Feature status
 
-Implemented: board rendering from the existing images, coordinates/star points,
-last-move marker, candidate overlay with winrates, variation tree (promote /
-delete / comment), markups written to SGF (TR/SQ/MA/CR), SGF and GIB load/save,
-recent files, drag & drop and command-line open, engine analysis with winrate
-graph and per-move winrate history, engine move, engine vs engine matches, engine
-PK batches, Fox AI protocol server, time settings + clock with `time_left`,
-themes (theme.txt + live theme settings), floating board, zoom, sound effects,
-splash screen, batch analysis over the main line or the current branch.
+Implemented:
 
-Still to port: tsumego/capture helpers, readboard (board photo recognition),
-ZenEstimate integration, remaining specialised dialogs from the Java UI.
+- Board: images from `assets`, coordinates, star points, last-move marker,
+  candidate circles with winrates, markups (triangle/square/cross/circle) saved
+  as SGF `TR/SQ/MA/CR`, territory/estimate overlay, zoom, floating board and an
+  independent second board with its own engine.
+- Records: SGF (variations, comments, markups, PB/PW/DT/EV/RE, pass) and Tygem
+  GIB, open/save, recent files, drag & drop, command line, board image export
+  and tsumego region capture.
+- Analysis: live engine analysis with winrate graph, score lead, per-move
+  winrate history in the move list and variation tree, batch analysis over the
+  main line / current branch, multi-file batch analysis, GTP console, engine
+  match, engine PK, engine self-play.
+- Fox: AI protocol server (FARULE/FASTATUS/FAMOVE/FASKIP/FARESULT/AFPLAY/
+  AFSKIP/AFGIVEUP) with auto-play toggle and connection indicator, auto-save.
+- Config: reads the Java `config.txt` (engines, board size, theme, feidao flags),
+  writes back engines/board/theme/play-ponder, first-run assistant, settings and
+  theme dialogs, time control with a countdown clock, sound effects, splash.
+
+Still to port: dedicated tsumego problem management, readboard (board photo
+recognition), ZenEstimate integration, the online/sharing dialogs and some
+specialised configuration pages from the Java UI.
