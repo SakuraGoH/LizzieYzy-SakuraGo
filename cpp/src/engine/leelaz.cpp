@@ -110,7 +110,9 @@ void Leelaz::sendRaw(const QString& command) {
 void Leelaz::beginAnalyze(Stone color, int intervalMs) {
   if (!gtp_) return;
   const QString command =
-      isKatago_ ? QStringLiteral("kata-analyze %1 %2").arg(colorLetter(color)).arg(intervalMs)
+      isKatago_ ? QStringLiteral("kata-analyze %1 %2 ownership true")
+                      .arg(colorLetter(color))
+                      .arg(intervalMs)
                 : QStringLiteral("lz-analyze %1 %2").arg(colorLetter(color)).arg(intervalMs / 10);
   analyzing_ = true;
   gtp_->send(command);

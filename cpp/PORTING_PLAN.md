@@ -276,3 +276,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 覆盖范围：规则/棋谱（SGF/GIB/让子）、引擎（分析/对战/PK/自战/参数/GTP 控制台）、野狐协议、readboard、死活题、多副盘与双向同步、视图分析层（热力图/归属/PV/评价/手数）、导入导出（SGF/HTML/图片/CSV）、设置与主题、打包发布。
 - 仍缺（记录在差距表）：Java 的在线跑谱贡献/分享服务器、部分专有面板（如飞刀模式）、少量配置页细节。
 - 便利入口：`File → Open save folder`、`File → Recent → Clear recent files`、`Engine → Open engine folder`（用系统文件管理器打开对应目录）。
+- 修复：KataGo 分析命令未带 `ownership true`，真实引擎下热力图/悬停归属永远为空；现已改为 `kata-analyze <c> <ms> ownership true`（用 engine_command 对真实 KataGo 验证 info 行含 ownership）。`engine_command` 也改为打印指定时长内的全部输出，便于抓分析流。

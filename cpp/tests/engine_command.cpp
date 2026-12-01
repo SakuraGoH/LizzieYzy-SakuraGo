@@ -1,45 +1,39 @@
 #include <QCoreApplication>
-#include <QEventLoop>
-#include <QTimer>
+#include <QElapsedTimer>
+#include <QThread>
 
 #include <cstdio>
 
 #include "engine/gtp_engine.h"
 
-namespace {
-
-QString waitReply(lizzie::GtpEngine& engine, const QString& cmd, int timeoutMs) {
-  QEventLoop loop;
-  QString reply;
-  QTimer timer;
-  timer.setSingleShot(true);
-  QObject::connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
-  engine.command(cmd, [&](const QString& r) {
-    reply = r;
-    loop.quit();
-  });
-  timer.start(timeoutMs);
-  loop.exec();
-  return reply;
-}
-
-}  // namespace
-
+// Sends one GTP command and prints every output line for the given duration.
+// Useful for analysis commands whose replies stream over time.
 int main(int argc, char** argv) {
   QCoreApplication app(argc, argv);
   if (argc < 3) {
-    std::fprintf(stderr, "usage: engine_command \"<engine cmd>\" \"<gtp command>\" [timeoutMs]\n");
+    std::fprintf(stderr, "usage: engine_command \"<engine cmd>\" \"<gtp command>\" [listenMs]\n");
     return 2;
   }
 
   lizzie::GtpEngine engine;
+  QObject::connect(&engine, &lizzie::GtpEngine::output,
+                   [](const QString& line) { std::printf("%s\n", qPrintable(line)); });
+  QObject::connect(&engine, &lizzie::GtpEngine::errorOutput,
+                   [](const QString& line) { std::fprintf(stderr, "%s\n", qPrintable(line)); });
   if (!engine.start(QString::fromLocal8Bit(argv[1]))) {
     std::fprintf(stderr, "engine failed to start\n");
     return 3;
   }
-  const int timeout = argc > 3 ? std::atoi(argv[3]) : 60000;
-  const QString reply = waitReply(engine, QString::fromLocal8Bit(argv[2]), timeout);
-  std::printf("%s\n", qPrintable(reply));
+  const int listenMs = argc > 3 ? std::atoi(argv[3]) : 3000;
+  engine.send(QString::fromLocal8Bit(argv[2]));
+  QElapsedTimer timer;
+  timer.start();
+  while (timer.elapsed() < listenMs) {
+    QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+    QThread::msleep(10);
+  }
+  engine.send(QStringLiteral("stop"));
+  QCoreApplication::processEvents(QEventLoop::AllEvents, 200);
   engine.stop();
-  return reply.startsWith(QLatin1Char('=')) ? 0 : 4;
+  return 0;
 }
