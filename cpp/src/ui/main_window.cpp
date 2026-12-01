@@ -1826,6 +1826,7 @@ void MainWindow::closeEvent(QCloseEvent* event) {
   QSettings settings;
   settings.setValue(QStringLiteral("window/geometry"), saveGeometry());
   settings.setValue(QStringLiteral("window/state"), saveState());
+  settings.setValue(QStringLiteral("window/state"), saveState());
   settings.setValue(QStringLiteral("view/zoom"), renderer_->zoom());
   QMainWindow::closeEvent(event);
 }

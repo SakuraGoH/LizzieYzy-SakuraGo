@@ -303,3 +303,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 分享增强：`File → Copy analysis summary` 把前 5 个候选（手、胜率、目差、访问量、PV）复制为纯文本，便于粘贴到聊天/论坛（在线共享的本地替代）；`ui_smoke_test` 增加摘要内容断言（29 项）。
 - 对照文档：新增 `PARITY.md`，按「核心规则 / 引擎 / 界面 / 刻意不移植」四块逐项标注 Java 对应模块与状态（✅/⏳/➖），并列出 19 个套件与真机验证工具；README 已链接。
 - Ponder 开关：`Engine → Ponder (analyse after moves)`（可勾选、QSettings 记忆、启动时生效），开启后引擎就绪/每次局面变化自动分析；PARITY 中该项由 ⏳ 更新为 ✅。
+- 界面布局记忆：关闭时保存 `saveState()`（停靠面板位置/显隐），启动时恢复，与窗口几何一起记忆；PARITY 中 LizzieFrame 条目补充该能力。
