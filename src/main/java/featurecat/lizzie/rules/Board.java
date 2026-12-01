@@ -1881,6 +1881,8 @@ public class Board {
       }
       // 记录落子前的当前节点（parent）
       BoardHistoryNode placeParent = history.getCurrentHistoryNode();
+      // 飞刀围棋只在主分支的正规对局中发动，回看/试下产生的分支不触发。
+      boolean feidaoOnMainLine = !forSync && placeParent == history.getMainEnd();
       history.addOrGoto(newState, newBranch);
       // 悔棋后首次落子：把新节点置为 variations[0]，旧分支保留在后面
       if (newBranch) {
@@ -1897,6 +1899,19 @@ public class Board {
         }
       }
       updateIsBest();
+      // 飞刀围棋：本手触发道具时，让对手跳过一手，实现同一方连下（飞刀 2 手 / 镰刀 3 手）。
+      if (feidaoOnMainLine) {
+        FeidaoMode.takePendingChain(); // 只认本手产生的连下标记
+        FeidaoMode.onStonePlaced(color);
+        if (FeidaoMode.consumeExtra(color)) {
+          needGenmove = false;
+          FeidaoMode.markPendingChain(color);
+          history.pass(color.opposite(), false, true);
+          if (!EngineManager.isEngineGame && Lizzie.leelaz != null) {
+            Lizzie.leelaz.playMove(color.opposite(), "pass");
+          }
+        }
+      }
       if (needGenmove) Lizzie.leelaz.genmove((color.isWhite() ? "B" : "W"));
       //   modifyEnd(false);
       if (Lizzie.config.playSound) Utils.playVoiceFile();
@@ -2980,6 +2995,8 @@ public class Board {
   //	    initializeForPk();
   //	  }
   public void clear(boolean isEngineGame) {
+    // 清盘即结束当前对局，飞刀围棋道具一并重置。
+    FeidaoMode.stopGame();
     // 清空棋盘时清除鼠标悬停节点，避免旧的最后一手/分支标记被带到新棋盘。
     mouseOnNode = null;
     isMouseOnStone = false;

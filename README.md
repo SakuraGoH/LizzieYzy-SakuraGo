@@ -35,6 +35,15 @@ The project remains a desktop Swing application and keeps the original LizzieYzy
 - Reconnect replay de-duplicates repeated `FAMOVE` messages.
 - Choose which loaded engine plays in double-engine mode.
 
+### Feidao Go (飞刀围棋)
+
+- 11x11 board variant for **human vs engine (Genmove mode)** and **engine matches (Genmove mode)**.
+- Enable it in **Game → 飞刀围棋(11路)**; the item type is picked at game start, or fixed in **Game → 飞刀道具**.
+- Both sides carry three items of the same type: 飞刀 (flying dagger) plays 2 stones in a row, 镰刀 (sickle) plays 3 in a row.
+- Items fire at random between stone 11 and 48; each side gets exactly three uses.
+- A chain is implemented as the opponent skipping one turn (a dummy pass), so the record stays alternating and both engines receive the matching `play ... pass` command.
+- Analysis-mode games are not supported yet; feidao is skipped there and a notice is shown.
+
 ### Engine matches
 
 - Start several games at the same time; the count is user-configurable and cannot exceed the batch count.

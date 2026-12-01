@@ -622,6 +622,11 @@ public class Config {
   /** 同步落子时是否允许回退到 readboard 的鼠标点击。默认关闭，避免光标被拽到棋盘上。 */
   public boolean readBoardMousePlace = false;
 
+  /** 飞刀围棋模式：11 路棋盘，双方各 3 把飞刀/镰刀。 */
+  public boolean feidaoEnabled = false;
+  /** -1 每局随机，0 飞刀（连下2手），1 镰刀（连下3手）。 */
+  public int feidaoType = -1;
+
   public int otherSizeWidth = 21;
   public int otherSizeHeight = 21;
 
@@ -1379,6 +1384,8 @@ public class Config {
     logGtpToFile = uiConfig.optBoolean("log-gtp-to-file", false);
     readBoardGetFocus = uiConfig.optBoolean("read-board-get-focus", true);
     readBoardMousePlace = uiConfig.optBoolean("read-board-mouse-place", false);
+    feidaoEnabled = uiConfig.optBoolean("feidao-enabled", false);
+    feidaoType = uiConfig.optInt("feidao-type", -1);
     useScoreLossInMoveRank = uiConfig.optBoolean("use-score-loss-in-move-rank", true);
     useWinLossInMoveRank = uiConfig.optBoolean("use-win-loss-in-move-rank", true);
     winLossThreshold1 = uiConfig.optDouble("win-loss-threshold-1", -1);

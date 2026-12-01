@@ -8,6 +8,7 @@ import featurecat.lizzie.gui.Menu;
 import featurecat.lizzie.gui.SgfWinLossList;
 import featurecat.lizzie.rules.Board;
 import featurecat.lizzie.rules.EngineCountDown;
+import featurecat.lizzie.rules.FeidaoMode;
 import featurecat.lizzie.rules.Movelist;
 import featurecat.lizzie.rules.SGFParser;
 import featurecat.lizzie.rules.Zobrist;
@@ -232,6 +233,9 @@ public class EngineManager {
       if (timeWhite <= 0 && playoutsWhite <= 0 && firstPlayoutsWhite <= 0) {
         Utils.showMsg(resourceBundle.getString("EngineManager.engineGameWhiteSettingWrong"));
         return false;
+      }
+      if (Lizzie.config.feidaoEnabled) {
+        Utils.showMsgNoModal("飞刀围棋目前只支持 Genmove 对战模式，本局按普通对战进行");
       }
     }
     engineGameInfo = new EngineGameInfo();
@@ -1487,6 +1491,10 @@ public class EngineManager {
       ArrayList<Movelist> startList = getStartListForEnginePk();
       if (startList != null) {
         Lizzie.board.setlist(startList);
+      } else if (Lizzie.config.feidaoEnabled) {
+        // 飞刀围棋固定 11 路棋盘（引擎在 startEngineForPk 里按 Board 尺寸重新 boardsize）
+        Lizzie.board.reopen(FeidaoMode.BOARD_SIZE, FeidaoMode.BOARD_SIZE);
+        FeidaoMode.startGame();
       } else if (firstTime) {
         int width = engineList.get(engineGameInfo.blackEngineIndex).width;
         int height = engineList.get(engineGameInfo.blackEngineIndex).height;

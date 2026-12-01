@@ -6,6 +6,7 @@ import featurecat.lizzie.analysis.EngineManager;
 import featurecat.lizzie.analysis.FastLink;
 import featurecat.lizzie.analysis.GameInfo;
 import featurecat.lizzie.analysis.fox.FoxDirectController;
+import featurecat.lizzie.rules.FeidaoMode;
 import featurecat.lizzie.util.Utils;
 import java.awt.Color;
 import java.awt.Component;
@@ -2703,6 +2704,48 @@ public class Menu extends JMenuBar {
     final JFontMenu continueGameAgainstAi =
         new JFontMenu(resourceBundle.getString("Menu.continueGameAgainstAi")); // ("人机续弈");
     gameMenu.add(continueGameAgainstAi);
+
+    // ---- 飞刀围棋（11 路）----
+    final JFontCheckBoxMenuItem feidaoModeItem =
+        new JFontCheckBoxMenuItem(resourceBundle.getString("Menu.feidaoMode")); // ("飞刀围棋(11路)");
+    feidaoModeItem.setState(Lizzie.config.feidaoEnabled);
+    feidaoModeItem.addActionListener(
+        new ActionListener() {
+          public void actionPerformed(ActionEvent e) {
+            Lizzie.config.feidaoEnabled = feidaoModeItem.isSelected();
+            Lizzie.config.uiConfig.put("feidao-enabled", Lizzie.config.feidaoEnabled);
+            if (Lizzie.config.feidaoEnabled) {
+              Utils.showMsgNoModal(
+                  "已开启飞刀围棋：11 路棋盘，双方各 " + FeidaoMode.USES_PER_SIDE + " 把道具，从下一局开始生效");
+            }
+          }
+        });
+    gameMenu.add(feidaoModeItem);
+
+    final JFontMenu feidaoItemMenu = new JFontMenu(resourceBundle.getString("Menu.feidaoItem"));
+    String[] feidaoLabels = {
+      resourceBundle.getString("Menu.feidaoRandom"),
+      resourceBundle.getString("Menu.feidaoDagger"),
+      resourceBundle.getString("Menu.feidaoSickle")
+    };
+    for (int i = 0; i < feidaoLabels.length; i++) {
+      final int feidaoTypeValue = i - 1;
+      JFontMenuItem feidaoTypeItem = new JFontMenuItem(feidaoLabels[i]);
+      feidaoTypeItem.addActionListener(
+          new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+              Lizzie.config.feidaoType = feidaoTypeValue;
+              Lizzie.config.uiConfig.put("feidao-type", feidaoTypeValue);
+              Utils.showMsgNoModal(
+                  "飞刀围棋道具："
+                      + (feidaoTypeValue < 0
+                          ? "每局随机"
+                          : (feidaoTypeValue == 0 ? "飞刀（连下2手）" : "镰刀（连下3手）")));
+            }
+          });
+      feidaoItemMenu.add(feidaoTypeItem);
+    }
+    gameMenu.add(feidaoItemMenu);
 
     final JFontMenuItem newGenmoveGame =
         new JFontMenuItem(

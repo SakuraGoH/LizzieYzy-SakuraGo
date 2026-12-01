@@ -10,6 +10,7 @@ import featurecat.lizzie.gui.Message;
 import featurecat.lizzie.rules.Board;
 import featurecat.lizzie.rules.BoardData;
 import featurecat.lizzie.rules.BoardHistoryNode;
+import featurecat.lizzie.rules.FeidaoMode;
 import featurecat.lizzie.rules.Stone;
 import featurecat.lizzie.util.Utils;
 import java.awt.Component;
@@ -915,8 +916,11 @@ public class Leelaz {
           pkMoveTimeGame = pkMoveTimeGame + pkMoveTime;
           Optional<int[]> passStep = Optional.empty();
           Optional<int[]> lastMove = Lizzie.board.getLastMove();
+          // 飞刀围棋插入的“对手跳过一手”是 dummy pass，不能算进双 pass 终局判定。
+          boolean lastWasDummyPass =
+              Lizzie.board.getHistory().getCurrentHistoryNode().getData().dummy;
 
-          if (lastMove == passStep) {
+          if (lastMove == passStep && !lastWasDummyPass) {
             doublePass = true;
             nameCmdfornoponder();
             genmoveResign(true);
@@ -992,6 +996,28 @@ public class Leelaz {
           placeAtMainEndKeepView(coords.get()[0], coords.get()[1]);
 
           String coordsString = Board.convertCoordinatesToName(coords.get()[0], coords.get()[1]);
+          // 飞刀围棋：本方触发道具时，对手跳过一手，由同一引擎继续 genmove。
+          Stone feidaoChain = FeidaoMode.takePendingChain();
+          if (feidaoChain != null) {
+            boolean chainIsBlack = feidaoChain.isBlack();
+            String chainSelf = chainIsBlack ? "B" : "W";
+            String chainOther = chainIsBlack ? "W" : "B";
+            Leelaz other =
+                Lizzie.engineManager.engineList.get(
+                    chainIsBlack
+                        ? EngineManager.engineGameInfo.whiteEngineIndex
+                        : EngineManager.engineGameInfo.blackEngineIndex);
+            if (!other.playMoveGenmove(chainSelf, coordsString)) {
+              return;
+            }
+            other.playMoveGenmove(chainOther, "pass");
+            this.playMoveGenmove(chainOther, "pass");
+            if (!Lizzie.config.enginePkPonder) other.nameCmdfornoponder();
+            this.clearPkMoveStartTime();
+            this.genmoveForPk(chainSelf);
+            Lizzie.leelaz = this;
+            return;
+          }
           if (this.currentEngineN == EngineManager.engineGameInfo.blackEngineIndex) {
 
             if (!Lizzie.engineManager
@@ -1656,6 +1682,11 @@ public class Leelaz {
       LizzieFrame.menu.toggleEngineMenuStatus(false, false);
     }
     isThinking = false;
+    // 飞刀围棋：引擎这一步触发了道具，对手自动 pass，同一引擎继续连下。
+    Stone feidaoChain = FeidaoMode.takePendingChain();
+    if (feidaoChain != null && !EngineManager.isEngineGame && !resigned) {
+      Lizzie.leelaz.genmove(feidaoChain.isBlack() ? "B" : "W");
+    }
   }
 
   /**
