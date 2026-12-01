@@ -10,9 +10,9 @@ import java.util.Random;
 /**
  * 飞刀围棋：11 路棋盘，黑白双方每局各有 3 把飞刀或 3 把镰刀，双方道具类型相同。
  *
- * <p>道具在固定区间内随机发动：飞刀 11~54 手，镰刀 11~60 手（把连下产生的 pass 也算进手数）。 飞刀让该方连下 2 手，镰刀连下 3
- * 手。发动前会在对手落子结束、轮到该方时先提示一次，然后该方连续落子 （棋盘记录里就是同一方连着几个子，不插入假 pass）；引擎那边则用 {@code play <对手> pass}
- * 让出这一手， 保证 GTP 局面与棋盘一致。
+ * <p>道具在固定区间内随机发动：飞刀棋谱 15~58 手，镰刀棋谱 15~64 手（平台棋谱前 4 手不计入对局手数， 所以棋谱手数比对局手数多 4，pass 也计入棋谱手数）。飞刀让该方连下
+ * 2 手，镰刀连下 3 手。发动前会在对手 落子结束、轮到该方时先提示一次，然后该方连续落子（棋盘记录里就是同一方连着几个子，不插入假 pass）； 引擎那边则用 {@code play <对手>
+ * pass} 让出这一手，保证 GTP 局面与棋盘一致。
  */
 public final class FeidaoMode {
   /** 飞刀：连下 2 手。 */
@@ -22,14 +22,17 @@ public final class FeidaoMode {
 
   public static final int USES_PER_SIDE = 3;
   public static final int BOARD_SIZE = 11;
-  /** 发动窗口从第 11 手开始。 */
-  public static final int MIN_STONE = 11;
+  /** 平台棋谱前 4 手不计入对局手数（棋谱第 5 手才是对局第 1 手），所以棋谱手数整体比对局手数多 4。 */
+  public static final int PLATFORM_MOVE_OFFSET = 4;
 
-  /** 飞刀：双方各 3 次、每次 1 手 pass，共 6 手 pass，窗口到 48 + 6 = 54 手。 */
-  public static final int MAX_STONE_DAGGER = 54;
+  /** 发动窗口从棋谱第 15 手开始（对局第 11 手）。 */
+  public static final int MIN_STONE = 11 + PLATFORM_MOVE_OFFSET;
 
-  /** 镰刀：双方各 3 次、每次 2 手 pass，共 12 手 pass，窗口到 48 + 12 = 60 手。 */
-  public static final int MAX_STONE_SICKLE = 60;
+  /** 飞刀：双方各 3 次、每次 1 手 pass，共 6 手 pass，窗口到棋谱 48 + 6 + 4 = 58 手。 */
+  public static final int MAX_STONE_DAGGER = 48 + 6 + PLATFORM_MOVE_OFFSET;
+
+  /** 镰刀：双方各 3 次、每次 2 手 pass，共 12 手 pass，窗口到棋谱 48 + 12 + 4 = 64 手。 */
+  public static final int MAX_STONE_SICKLE = 48 + 12 + PLATFORM_MOVE_OFFSET;
 
   private static final Random RANDOM = new Random();
 
@@ -207,16 +210,17 @@ public final class FeidaoMode {
   /**
    * 为每一方随机挑 3 个发动点。
    *
-   * <p>发动点按“该方自己的第几手”计算：飞刀窗口 11~54 手大致对应每方第 6~27 手，镰刀窗口 11~60 手 大致对应第 6~30 手，因此在这个区间里挑 3 个互相至少隔 3
+   * <p>发动点按“该方自己的第几手”计算：飞刀窗口 15~58 手大致对应每方第 7~29 手，镰刀窗口 15~64 手 大致对应第 7~32 手，因此在这个区间里挑 3 个互相至少隔 3
    * 手的点。
    */
   private static void generateTriggers() {
+    int minOrdinal = MIN_STONE / 2;
     int maxOrdinal = (maxStone() + 1) / 2;
     for (int c = 0; c < 2; c++) {
       List<Integer> list = new ArrayList<>();
       int guard = 0;
       while (list.size() < USES_PER_SIDE && guard++ < 2000) {
-        int k = 6 + RANDOM.nextInt(maxOrdinal - 6 + 1);
+        int k = minOrdinal + RANDOM.nextInt(maxOrdinal - minOrdinal + 1);
         boolean ok = true;
         for (int t : list) {
           if (Math.abs(t - k) < 3) {
