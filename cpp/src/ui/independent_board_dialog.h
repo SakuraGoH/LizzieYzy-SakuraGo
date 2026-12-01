@@ -29,6 +29,9 @@ class IndependentBoardDialog : public QDialog {
   /** Replace the board with an external position (used by the sync action). */
   void setPosition(const lizzie::BoardData& data, int width, int height);
 
+ signals:
+  void sendToMain(const lizzie::BoardData& data, int width, int height);
+
  private:
   void applyTree();
   void onEngineMove();

@@ -25,9 +25,11 @@ IndependentBoardDialog::IndependentBoardDialog(const EngineEntry& engine, QWidge
   auto* passButton = new QPushButton(QStringLiteral("Pass"), this);
   auto* undoButton = new QPushButton(QStringLiteral("Undo"), this);
   auto* moveButton = new QPushButton(QStringLiteral("Engine move"), this);
+  auto* sendButton = new QPushButton(QStringLiteral("Send to main"), this);
   row->addWidget(passButton);
   row->addWidget(undoButton);
   row->addWidget(moveButton);
+  row->addWidget(sendButton);
   layout->addLayout(row);
   status_ = new QLabel(QStringLiteral("starting engine..."), this);
   layout->addWidget(status_);
@@ -55,6 +57,9 @@ IndependentBoardDialog::IndependentBoardDialog(const EngineEntry& engine, QWidge
     }
   });
   connect(moveButton, &QPushButton::clicked, this, &IndependentBoardDialog::onEngineMove);
+  connect(sendButton, &QPushButton::clicked, this, [this]() {
+    emit sendToMain(board_.data(), board_.width(), board_.height());
+  });
 
   if (!engine.command.trimmed().isEmpty()) {
     engine_ = std::make_unique<Leelaz>(this);

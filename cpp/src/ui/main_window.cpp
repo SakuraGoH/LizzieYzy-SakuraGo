@@ -863,6 +863,14 @@ void MainWindow::createMenus() {
     independentBoards_.append(board);
     connect(board, &QObject::destroyed, this,
             [this, board]() { independentBoards_.removeAll(board); });
+    connect(board, &IndependentBoardDialog::sendToMain, this,
+            [this](const BoardData& data, int width, int height) {
+              tree_.setSize(width, height);
+              tree_.setRootData(data);
+              applyTreeToBoard();
+              syncEnginePosition();
+              statusWinrate_->setText(QStringLiteral("position pulled from sub-board"));
+            });
     board->show();
   });
   viewMenu->addAction(QStringLiteral("Sync position to sub-boards"), this, [this]() {
