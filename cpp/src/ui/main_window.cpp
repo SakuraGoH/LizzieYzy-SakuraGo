@@ -1105,7 +1105,22 @@ void MainWindow::createMenus() {
   });
 
   QMenu* helpMenu = menuBar()->addMenu(QStringLiteral("&Help"));
-  helpMenu->addAction(QStringLiteral("About"), this, [this]() {
+  helpMenu->addAction(QStringLiteral("Keyboard shortcuts"), this, [this]() {
+    QMessageBox::information(
+        this, QStringLiteral("Keyboard shortcuts"),
+        QStringLiteral("Left / Right   previous / next move\n"
+                       "Up / Down      previous / next variation\n"
+                       "Ctrl+Z         undo\n"
+                       "P              pass\n"
+                       "Ctrl+N/O/S     new / open / save\n"
+                       "F11            full screen\n"
+                       "Ctrl+ +/-      zoom in / out\n"
+                       "Ctrl+Q         count score"));
+  });
+  helpMenu->addAction(QStringLiteral("Check for updates"), this, []() {
+    QDesktopServices::openUrl(
+        QUrl(QStringLiteral("https://github.com/SakuraGoH/LizzieYzy-SakuraGo/releases")));
+  });  helpMenu->addAction(QStringLiteral("About"), this, [this]() {
     const QString text =
         QStringLiteral("LizzieYzy C++ port\nVersion ") + QStringLiteral(LIZZIE_VERSION) +
         QStringLiteral("\nrules, game tree, SGF/GIB, GTP analysis, engine match/PK, "

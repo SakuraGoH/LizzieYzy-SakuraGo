@@ -49,7 +49,7 @@ not applicable (external service or platform specific), ❌ not ported.
 | Board editor | ✅ | set up position |
 | Menus: New/Open/Save/Export/Share helpers | ✅ | SGF/GIB/clipboard/HTML report/images/CSV |
 | Theme + config | ✅ | theme.txt assets, config.txt engine list and ui keys |
-| First use / about / update check | ⏳ | first-use dialog and About; no online update check |
+| First use / about / shortcuts / update check | ✅ | first-use dialog, About, shortcut list, Check for updates opens the release page |
 | Feidao UI (menu, status, engine pass) | ✅ | `Game → Feidao game` |
 
 ## Intentionally not ported
