@@ -8,6 +8,7 @@
 // engine position always match the tree.
 #pragma once
 
+#include <QList>
 #include <QMainWindow>
 
 #include <memory>
@@ -42,6 +43,7 @@ class WinrateGraph;
 class FoxDialog;
 class ReadBoardDialog;
 class CandidateList;
+class IndependentBoardDialog;
 class MoveListWidget;
 class VariationTreeWidget;
 class FloatBoardDialog;
@@ -166,6 +168,7 @@ class MainWindow : public QMainWindow {
   QLabel* statusWinrate_ = nullptr;
   QLabel* coordLabel_ = nullptr;
   CandidateList* candidates_ = nullptr;
+  QList<IndependentBoardDialog*> independentBoards_;
   QLabel* statusLead_ = nullptr;
   QLabel* statusTime_ = nullptr;
   QLabel* statusInfo_ = nullptr;

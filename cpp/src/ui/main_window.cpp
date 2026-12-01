@@ -845,15 +845,19 @@ void MainWindow::createMenus() {
   floatAction->setCheckable(true);
   connect(floatAction, &QAction::triggered, this, &MainWindow::onToggleFloatBoard);
 
-  viewMenu->addAction(QStringLiteral("Independent board..."), this, [this]() {
+  viewMenu->addAction(QStringLiteral("New independent board..."), this, [this]() {
     const int index = engineCombo_ ? engineCombo_->currentIndex() : -1;
     if (index < 0 || index >= config_.engines.size()) {
       QMessageBox::information(this, QStringLiteral("Independent board"),
                                QStringLiteral("Configure an engine first."));
       return;
     }
-    IndependentBoardDialog dialog(config_.engines.at(index), this);
-    dialog.exec();
+    auto* board = new IndependentBoardDialog(config_.engines.at(index), this);
+    board->setAttribute(Qt::WA_DeleteOnClose);
+    independentBoards_.append(board);
+    connect(board, &QObject::destroyed, this,
+            [this, board]() { independentBoards_.removeAll(board); });
+    board->show();
   });
   auto* flipAction = viewMenu->addAction(QStringLiteral("Flip board"));
   flipAction->setCheckable(true);

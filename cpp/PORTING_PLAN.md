@@ -252,3 +252,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 对局信息：`Game → Game info...` 可编辑黑/白/赛事/日期/结果/贴目，确定后同步状态栏并在引擎已加载时更新贴目；保存 SGF 时写入这些字段。
 - 落子评价：`View → Move quality marks` 按每手胜率损失在棋子上标 A–E 彩色评级（<2/5/10/20 分档），烟测可见 B/B/A/D 徽标。
 - 评价标记范围：Settings 新增 `Quality marks (last N)`（0=全部），只给最近 N 手画 A–E 徽标，设置即存 QSettings。
+- 多副盘：`View → New independent board...` 改为非模态，可同时开多个副盘（各自独立棋谱+引擎），关闭时自动销毁；原 Java 的 IndependentMainBoard 数组式用法可用。
