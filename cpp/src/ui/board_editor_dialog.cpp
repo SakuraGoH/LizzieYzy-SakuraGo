@@ -46,6 +46,11 @@ BoardEditorDialog::BoardEditorDialog(int width, int height, QWidget* parent)
   setTool(Stone::Black);
 }
 
+void BoardEditorDialog::setInitialPosition(const BoardData& data) {
+  board_.replaceData(data);
+  renderer_->update();
+}
+
 void BoardEditorDialog::setTool(Stone color) {
   const bool editing = true;
   renderer_->setEditMode(editing, color);

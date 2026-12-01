@@ -17,6 +17,9 @@ class BoardEditorDialog : public QDialog {
  public:
   explicit BoardEditorDialog(int width, int height, QWidget* parent = nullptr);
 
+  /** Pre-fill the editor with an existing position. */
+  void setInitialPosition(const lizzie::BoardData& data);
+
   BoardData result() const { return board_.data(); }
 
  private:

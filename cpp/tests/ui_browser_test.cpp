@@ -22,19 +22,26 @@ int main(int argc, char** argv) {
   std::setvbuf(stdout, nullptr, _IONBF, 0);
   QApplication app(argc, argv);
 
-  QTemporaryDir dir;
-  QFile first(QDir(dir.path()).filePath(QStringLiteral("alice_bob.sgf")));
+  QTemporaryDir tempDir;
+  QString root = tempDir.path();
+  if (root.isEmpty() || !tempDir.isValid()) {
+    root = QDir::current().filePath(QStringLiteral("browser_test_%1").arg(QCoreApplication::applicationPid()));
+    QDir().mkpath(root);
+  }
+  const QDir dir(root);
+  QFile first(dir.filePath(QStringLiteral("alice_bob.sgf")));
   first.open(QIODevice::WriteOnly);
   first.write("(;GM[1]SZ[9]KM[6.5]PB[Alice]PW[Bob];B[ee];W[cc])");
   first.close();
-  QFile second(QDir(dir.path()).filePath(QStringLiteral("quick.sgf")));
+  QFile second(dir.filePath(QStringLiteral("quick.sgf")));
   second.open(QIODevice::WriteOnly);
   second.write("(;GM[1]SZ[19];B[pd])");
   second.close();
 
-  lizzie::ui::GameBrowserDialog dialog(dir.path());
+  lizzie::ui::GameBrowserDialog dialog(root);
   auto* list = dialog.findChild<QListWidget*>();
   check(list != nullptr, "record list present");
+  if (list) { for (int i = 0; i < list->count(); ++i) std::printf("item %d: %s\n", i, list->item(i)->text().toUtf8().constData()); }
   check(list && list->count() == 2, "two records listed");
 
   if (list) {

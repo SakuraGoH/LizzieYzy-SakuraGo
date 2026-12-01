@@ -131,8 +131,13 @@ int main(int argc, char** argv) {
             roundTrip.contains(QStringLiteral("C[alt]")),
         "variations and comments survive a round trip");
 
-  QTemporaryDir gibDir;
-  const QString gibPath = QDir(gibDir.path()).filePath(QStringLiteral("record.gib"));
+  QTemporaryDir gibTemp;
+  QString gibRoot = gibTemp.path();
+  if (gibRoot.isEmpty() || !gibTemp.isValid()) {
+    gibRoot = QDir::current().filePath(QStringLiteral("smoke_gib_%1").arg(QCoreApplication::applicationPid()));
+    QDir().mkpath(gibRoot);
+  }
+  const QString gibPath = QDir(gibRoot).filePath(QStringLiteral("record.gib"));
   QFile gibFile(gibPath);
   if (gibFile.open(QIODevice::WriteOnly)) {
     gibFile.write("\\[GAMEINFOMAIN=GONGJE:65,0,0]\r\n"

@@ -884,6 +884,7 @@ void MainWindow::createMenus() {
   });
   gameMenu->addAction(QStringLiteral("Set up position..."), this, [this]() {
     BoardEditorDialog dialog(tree_.width(), tree_.height(), this);
+    dialog.setInitialPosition(board_.data());
     if (dialog.exec() != QDialog::Accepted) return;
     tree_.setSize(tree_.width(), tree_.height());
     tree_.setRootData(dialog.result());

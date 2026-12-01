@@ -4,6 +4,7 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QSet>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -68,9 +69,16 @@ void GameBrowserDialog::scan() {
   preview_->clear();
   const QDir dir(directory_);
   if (!dir.exists()) return;
+  // Qt matches name filters case-insensitively on Windows, so the upper-case
+  // variants would list the same files twice; deduplicate the result.
   const QStringList files =
       dir.entryList({"*.sgf", "*.SGF", "*.gib", "*.GIB"}, QDir::Files, QDir::Name);
-  for (const QString& file : files) list_->addItem(file);
+  QSet<QString> seen;
+  for (const QString& file : files) {
+    if (seen.contains(file)) continue;
+    seen.insert(file);
+    list_->addItem(file);
+  }
 }
 
 void GameBrowserDialog::previewCurrent() {
