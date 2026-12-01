@@ -156,3 +156,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 棋盘右键菜单：Play here / Pass / Back / Copy SGF（SGF 文本复制到剪贴板，抽取为 `sgfText()` 复用）。
 - 最近文件：`File → Recent` 列出最近 10 个 SGF（QSettings 保存），打开/保存都会更新。
 - 状态栏新增对局信息：贴目、手数、双方提子数。
+- 命令行参数可直接打开 SGF（`lizzie.exe game.sgf`），窗口支持拖拽 `.sgf` 文件打开；实测 `(;B[pd];W[dp];B[qp];W[dd])` 载入后变化树显示 Q16/D4/R4/D16。

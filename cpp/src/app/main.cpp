@@ -39,10 +39,13 @@ int main(int argc, char** argv) {
 
   bool smoke = false;
   QString themeDir = QStringLiteral("theme");
+  QString sgfPath;
   for (int i = 1; i < argc; ++i) {
     const QString arg = QString::fromLocal8Bit(argv[i]);
     if (arg == QStringLiteral("--smoke")) {
       smoke = true;
+    } else if (arg.endsWith(QStringLiteral(".sgf"), Qt::CaseInsensitive)) {
+      sgfPath = arg;
     } else {
       themeDir = arg;
     }
@@ -62,6 +65,7 @@ int main(int argc, char** argv) {
 
   lizzie::ui::MainWindow window;
   window.show();
+  if (!sgfPath.isEmpty()) window.openSgfFile(sgfPath);
 
   if (smoke) {
     window.playForTest(3, 3, lizzie::Stone::Black);

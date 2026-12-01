@@ -47,6 +47,12 @@ class MainWindow : public QMainWindow {
   void refreshMoveListForTest();
   /** Used by the smoke test: play through the game tree. */
   void playForTest(int x, int y, Stone color);
+  /** Open an SGF file (command line / drag and drop / recent files). */
+  void openSgfFile(const QString& path);
+
+ protected:
+  void dragEnterEvent(QDragEnterEvent* event) override;
+  void dropEvent(QDropEvent* event) override;
 
  private slots:
   void onNewGame();

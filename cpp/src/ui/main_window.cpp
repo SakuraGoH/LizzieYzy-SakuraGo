@@ -11,6 +11,8 @@
 #include <QDoubleSpinBox>
 #include <QDockWidget>
 #include <QDir>
+#include <QDragEnterEvent>
+#include <QDropEvent>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -21,10 +23,12 @@
 #include <QKeySequence>
 #include <QLabel>
 #include <QMenuBar>
+#include <QMimeData>
 #include <QMessageBox>
 #include <QSettings>
 #include <QSpinBox>
 #include <QStatusBar>
+#include <QUrl>
 #include <QVBoxLayout>
 #include <QToolBar>
 
@@ -70,6 +74,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   setCentralWidget(renderer_);
   resize(820, 900);
   setWindowTitle(QStringLiteral("LizzieYzy C++"));
+  setAcceptDrops(true);
 
   connect(renderer_, &BoardRenderer::movePlayed, this, &MainWindow::onMovePlayed);
   connect(renderer_, &BoardRenderer::contextMenuRequested, this, [this](int x, int y) {
@@ -629,6 +634,33 @@ void MainWindow::onManageEngines() {
     engineCombo_->setEnabled(!config_.engines.isEmpty());
   }
   statusWinrate_->setText(QStringLiteral("saved %1 engines").arg(config_.engines.size()));
+}
+
+void MainWindow::openSgfFile(const QString& path) {
+  if (path.isEmpty()) return;
+  openSgfPath(path);
+}
+
+void MainWindow::dragEnterEvent(QDragEnterEvent* event) {
+  if (event->mimeData()->hasUrls()) {
+    for (const QUrl& url : event->mimeData()->urls()) {
+      if (url.toLocalFile().endsWith(QStringLiteral(".sgf"), Qt::CaseInsensitive)) {
+        event->acceptProposedAction();
+        return;
+      }
+    }
+  }
+}
+
+void MainWindow::dropEvent(QDropEvent* event) {
+  for (const QUrl& url : event->mimeData()->urls()) {
+    const QString path = url.toLocalFile();
+    if (path.endsWith(QStringLiteral(".sgf"), Qt::CaseInsensitive)) {
+      openSgfPath(path);
+      event->acceptProposedAction();
+      return;
+    }
+  }
 }
 
 void MainWindow::onChooseTheme() {
