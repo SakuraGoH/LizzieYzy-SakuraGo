@@ -35,6 +35,7 @@ if(LIZZIE_WITH_QT)
     src/ui/theme.cpp
     src/ui/board_renderer.cpp
     src/ui/main_window.cpp
+    src/ui/winrate_graph.cpp
   )
   target_link_libraries(lizzie_ui PUBLIC lizzie_core lizzie_engine Qt6::Widgets)
 
@@ -42,6 +43,7 @@ if(LIZZIE_WITH_QT)
     src/engine/gtp_engine.cpp
     src/engine/analysis.cpp
     src/engine/leelaz.cpp
+    src/engine/engine_match.cpp
   )
   target_link_libraries(lizzie_engine PUBLIC lizzie_core Qt6::Core)
 
@@ -50,6 +52,9 @@ if(LIZZIE_WITH_QT)
 
   add_executable(analysis_test tests/analysis_test.cpp)
   target_link_libraries(analysis_test PRIVATE lizzie_engine)
+
+  add_executable(engine_match_demo tests/engine_match_demo.cpp)
+  target_link_libraries(engine_match_demo PRIVATE lizzie_engine)
 
   add_executable(engine_analyze tests/engine_analyze.cpp)
   target_link_libraries(engine_analyze PRIVATE lizzie_engine)

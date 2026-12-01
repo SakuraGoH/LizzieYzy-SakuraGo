@@ -7,11 +7,13 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QSettings>
+#include <QDockWidget>
 #include <QStatusBar>
 #include <QToolBar>
 
 #include "engine/leelaz.h"
 #include "ui/board_renderer.h"
+#include "ui/winrate_graph.h"
 
 namespace lizzie::ui {
 
@@ -50,6 +52,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   createActions();
   createMenus();
   createToolBar();
+
+  auto* dock = new QDockWidget(QStringLiteral("Winrate"), this);
+  dock->setObjectName(QStringLiteral("winrateDock"));
+  dock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+  graph_ = new WinrateGraph(dock);
+  dock->setWidget(graph_);
+  addDockWidget(Qt::RightDockWidgetArea, dock);
 }
 
 MainWindow::~MainWindow() = default;
@@ -105,6 +114,7 @@ void MainWindow::createToolBar() {
 
 void MainWindow::onNewGame() {
   board_.clear();
+  if (graph_) graph_->clear();
   renderer_->clearAnalysis();
   renderer_->update();
   if (engine_) {
@@ -143,6 +153,7 @@ void MainWindow::onUndo() {
 
 void MainWindow::onClearBoard() {
   board_.clear();
+  if (graph_) graph_->clear();
   renderer_->clearAnalysis();
   renderer_->update();
   if (engine_) engine_->clearBoard();
@@ -213,6 +224,11 @@ void MainWindow::onAnalysis(const AnalysisInfo& info) {
   renderer_->setAnalysis(info);
   if (!info.moves.empty()) {
     const MoveInfo& best = info.moves.front();
+    if (graph_) {
+      const double black =
+          board_.blacksTurn() ? best.winrate * 100.0 : (1.0 - best.winrate) * 100.0;
+      graph_->setWinrate(board_.moveNumber(), black);
+    }
     statusWinrate_->setText(QStringLiteral("%1 %2%  visits %3")
                                 .arg(best.move)
                                 .arg(best.winrate * 100.0, 0, 'f', 1)
@@ -261,6 +277,10 @@ void MainWindow::setFakeAnalysisForTest() {
   }
   renderer_->setAnalysis(info);
   statusWinrate_->setText(QStringLiteral("Q16 61.2%  visits 2681 (sample)"));
+  if (graph_) {
+    const double values[] = {50.0, 52.5, 51.0, 55.0, 58.0, 60.0, 59.0, 61.2};
+    for (int i = 1; i <= 8; ++i) graph_->setWinrate(i, values[i - 1]);
+  }
 }
 
 }  // namespace lizzie::ui

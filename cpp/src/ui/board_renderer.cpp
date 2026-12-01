@@ -314,7 +314,7 @@ void BoardRenderer::drawStatus(QPainter& p) {
                      .arg(board_->blacksTurn() ? QStringLiteral("Black") : QStringLiteral("White"));
   if (!analysis_.moves.empty()) {
     const MoveInfo& best = analysis_.moves.front();
-    text = QStringLiteral("#%1  %2 to play   %3 %4  winrate %5%%  visits %6")
+    text = QStringLiteral("#%1  %2 to play   %3 %4  winrate %5%  visits %6")
                .arg(board_->moveNumber())
                .arg(board_->blacksTurn() ? QStringLiteral("Black") : QStringLiteral("White"))
                .arg(best.move)

@@ -17,6 +17,7 @@ class Leelaz;
 namespace lizzie::ui {
 
 class BoardRenderer;
+class WinrateGraph;
 
 /** Main window: board + menus + toolbar + live engine analysis. */
 class MainWindow : public QMainWindow {
@@ -58,6 +59,7 @@ class MainWindow : public QMainWindow {
   QLabel* statusEngine_ = nullptr;
   QLabel* statusWinrate_ = nullptr;
   QAction* analyzeAction_ = nullptr;
+  WinrateGraph* graph_ = nullptr;
   bool analyzing_ = false;
 };
 
