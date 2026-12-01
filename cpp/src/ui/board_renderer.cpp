@@ -81,6 +81,7 @@ void BoardRenderer::paintEvent(QPaintEvent*) {
   drawStarPoints(p);
   drawCoordinates(p);
   drawStones(p);
+  drawOwnershipHeatmap(p);
   drawTerritory(p);
   drawLastMove(p);
   drawSuggestions(p);
@@ -280,6 +281,30 @@ void BoardRenderer::setEditMode(bool enabled, Stone color) {
   editColor_ = color;
   setCursor(enabled ? Qt::CrossCursor : Qt::ArrowCursor);
   update();
+}
+
+void BoardRenderer::setShowOwnershipHeatmap(bool show) {
+  showOwnershipHeatmap_ = show;
+  update();
+}
+
+void BoardRenderer::drawOwnershipHeatmap(QPainter& p) {
+  if (!showOwnershipHeatmap_ || analysis_.ownership.empty() || !board_) return;
+  const double side = cell_ * 0.92;
+  p.setPen(Qt::NoPen);
+  for (int y = 0; y < board_->height(); ++y) {
+    for (int x = 0; x < board_->width(); ++x) {
+      const std::size_t index = static_cast<std::size_t>(board_->index(x, y));
+      if (index >= analysis_.ownership.size()) continue;
+      const double value = analysis_.ownership[index];
+      const int alpha = static_cast<int>(std::min(120.0, std::abs(value) * 120.0));
+      if (alpha <= 2) continue;
+      const QColor colour = value >= 0.0 ? QColor(20, 20, 20, alpha) : QColor(255, 255, 255, alpha);
+      const QPointF c = pointFromCoord(x, y);
+      p.setBrush(colour);
+      p.drawRect(QRectF(c.x() - side / 2, c.y() - side / 2, side, side));
+    }
+  }
 }
 
 void BoardRenderer::setTerritory(const std::vector<Stone>& territory) {

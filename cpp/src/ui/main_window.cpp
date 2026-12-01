@@ -636,6 +636,14 @@ void MainWindow::createMenus() {
     IndependentBoardDialog dialog(config_.engines.at(index), this);
     dialog.exec();
   });
+  auto* heatmapAction = viewMenu->addAction(QStringLiteral("Ownership heatmap"));
+  heatmapAction->setCheckable(true);
+  heatmapAction->setChecked(QSettings().value(QStringLiteral("view/heatmap"), false).toBool());
+  renderer_->setShowOwnershipHeatmap(heatmapAction->isChecked());
+  connect(heatmapAction, &QAction::toggled, this, [this](bool enabled) {
+    renderer_->setShowOwnershipHeatmap(enabled);
+    QSettings().setValue(QStringLiteral("view/heatmap"), enabled);
+  });
   viewMenu->addAction(QStringLiteral("Zoom in"), this, [this]() {
     renderer_->setZoom(renderer_->zoom() + 0.05);
   })->setShortcut(QKeySequence::ZoomIn);
