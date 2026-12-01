@@ -41,6 +41,7 @@
 
 #include "core/scoring.h"
 #include "core/gib.h"
+#include "core/handicap.h"
 #include "core/sgf.h"
 #include "engine/batch_analysis.h"
 #include "engine/engine_match.h"
@@ -292,6 +293,19 @@ void MainWindow::syncEnginePosition() {
   if (!engine_ || !engine_->isLoaded()) return;
   engine_->clearBoard();
   engine_->setBoardSize(tree_.width(), tree_.height());
+  const BoardData& rootData = tree_.node(0).data;
+  if (!rootData.blackToPlay) {
+    QStringList handicap;
+    for (int y = 0; y < tree_.height(); ++y) {
+      for (int x = 0; x < tree_.width(); ++x) {
+        const std::size_t index = static_cast<std::size_t>(y * tree_.width() + x);
+        if (index < rootData.stones.size() && rootData.stones[index] == Stone::Black) {
+          handicap << coordinateFromPoint(x, y);
+        }
+      }
+    }
+    if (!handicap.isEmpty()) engine_->setFreeHandicap(handicap);
+  }
   const std::vector<int> path = tree_.pathTo(tree_.currentId());
   for (std::size_t i = 1; i < path.size(); ++i) {
     const GameTree::Node& node = tree_.node(path[i]);
@@ -1852,14 +1866,28 @@ void MainWindow::onNewGameDialog() {
   const int height = preset == 0 ? customHeight->value() : preset;
   const double komi = komiBox->value();
 
-  tree_.setSize(width, height);
-  applyTreeToBoard();
-  renderer_->clearAnalysis();
   if (graph_) graph_->clear();
   if (engine_) {
     engine_->stop();
     engine_.reset();
   }
+  const int handicap = handicapBox->value();
+  tree_.setSize(width, height);
+  if (handicap > 0) {
+    Board scratch(width, height);
+    for (const auto& point : handicapPoints(handicap, width, height)) {
+      scratch.setStone(point.first, point.second, Stone::Black);
+    }
+    BoardData data = scratch.data();
+    data.blackToPlay = false;
+    data.lastX = -1;
+    data.lastY = -1;
+    data.lastColor = Stone::Empty;
+    data.moveNumber = 0;
+    tree_.setRootData(data);
+  }
+  applyTreeToBoard();
+  renderer_->clearAnalysis();
   if (komiBox->value() != config_.komi) config_.komi = komi;
   renderer_->update();
   statusWinrate_->clear();

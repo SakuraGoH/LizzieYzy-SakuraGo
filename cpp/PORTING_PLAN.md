@@ -242,3 +242,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 变化图：`View → Show principal variation` 把最佳变化的后续 5 手以半透明带序号棋子画在棋盘上（跳过已占/重复点、黑白交替），烟测截图验证。
 - 对弈模式：`Game → Play against engine` 开关，玩家执黑、引擎执白；玩家每落一子后引擎自动应手（200ms 延时，可在任意时刻取消）。
 - 对弈模式细化：`Game → Engine colour` 可选引擎执黑/执白（QSettings 记忆）；引擎执黑时开启对弈会立即应手。
+- 让子对局：New Game 的 Handicap 生效（按星位/天元摆放黑子、轮白先），引擎同步时用 `set_free_handicap` 下发；`handicap_test` 覆盖 0/2/5/7/9 与 9 路（10 项通过）。

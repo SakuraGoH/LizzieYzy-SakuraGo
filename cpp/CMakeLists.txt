@@ -95,6 +95,9 @@ if(LIZZIE_WITH_QT)
   add_executable(ui_smoke_test tests/ui_smoke_test.cpp)
   target_link_libraries(ui_smoke_test PRIVATE lizzie_ui)
 
+  add_executable(handicap_test tests/handicap_test.cpp)
+  target_link_libraries(handicap_test PRIVATE lizzie_core)
+
   add_executable(coordinate_test tests/coordinate_test.cpp)
   target_link_libraries(coordinate_test PRIVATE lizzie_core Qt6::Core)
 
