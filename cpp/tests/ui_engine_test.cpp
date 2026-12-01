@@ -58,6 +58,12 @@ int main(int argc, char** argv) {
   window.undoForTest();
   check(window.board()->moveNumber() == 0, "undo after engine move");
 
+  window.sendEngineRawForTest(QStringLiteral("crash"));
+  check(waitFor([&]() { return !window.engineLoadedForTest(); }, 5000),
+        "engine crash detected by the UI");
+  check(window.engineStatusForTest().contains(QStringLiteral("engine exited")),
+        "status reports the engine exit");
+
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }

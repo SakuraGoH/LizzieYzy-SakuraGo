@@ -2578,6 +2578,14 @@ bool MainWindow::startEngineForTest(const QString& command) {
 
 bool MainWindow::engineLoadedForTest() const { return engine_ && engine_->isLoaded(); }
 
+void MainWindow::sendEngineRawForTest(const QString& command) {
+  if (engine_) engine_->sendRaw(command);
+}
+
+QString MainWindow::engineStatusForTest() const {
+  return statusEngine_ ? statusEngine_->text() : QString();
+}
+
 void MainWindow::engineMoveForTest() { onEngineMove(); }
 
 bool MainWindow::startFoxForTest() { return fox_ && fox_->listen(0); }

@@ -7,6 +7,9 @@
 int main() {
   std::string line;
   while (std::getline(std::cin, line)) {
+    if (line == "crash") {
+      return 3;
+    }
     if (line == "quit") {
       std::printf("=\n\n");
       std::fflush(stdout);

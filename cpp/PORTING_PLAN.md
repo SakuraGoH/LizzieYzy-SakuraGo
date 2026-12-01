@@ -329,3 +329,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
   - 每个局面同步后先等 150ms 再开始计时分析；
   - 若计时结束仍无 info，自动延长最多 2 次，避免短间隔丢数据；
   - 移除 GTP 发送时每命令 `waitForBytesWritten(50)` 的阻塞等待，命令下发更快（UI 更顺）。
+- 引擎崩溃检测测试：`ui_engine_test` 通过假引擎的 `crash` 命令模拟进程退出，验证 UI 检测到 `loaded=false` 且状态栏显示 `engine exited`（10 项）。

@@ -76,6 +76,8 @@ class MainWindow : public QMainWindow {
   void undoForTest();
   bool startEngineForTest(const QString& command);
   bool engineLoadedForTest() const;
+  void sendEngineRawForTest(const QString& command);
+  QString engineStatusForTest() const;
   void engineMoveForTest();
   void beginAnalysisForTest();
   void setPlayAgainstEngineForTest(bool enabled);
