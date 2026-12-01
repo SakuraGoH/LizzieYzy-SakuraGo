@@ -38,6 +38,7 @@
 #include <QToolBar>
 
 #include "core/scoring.h"
+#include "core/gib.h"
 #include "core/sgf.h"
 #include "engine/batch_analysis.h"
 #include "engine/engine_match.h"
@@ -332,6 +333,7 @@ void MainWindow::createMenus() {
       ->setShortcut(QKeySequence::New);
   fileMenu->addAction(QStringLiteral("Clear board"), this, &MainWindow::onNewGame);
   fileMenu->addSeparator();
+  fileMenu->addAction(QStringLiteral("Open GIB..."), this, &MainWindow::onOpenGib);
   fileMenu->addAction(QStringLiteral("Open SGF..."), this, &MainWindow::onOpenSgf)
       ->setShortcut(QKeySequence::Open);
   fileMenu->addAction(QStringLiteral("Save SGF..."), this, &MainWindow::onSaveSgf)
@@ -976,6 +978,42 @@ void MainWindow::onOpenSgf() {
                                                     QStringLiteral("SGF files (*.sgf);;All files (*)"));
   if (path.isEmpty()) return;
   openSgfPath(path);
+}
+
+void MainWindow::onOpenGib() {
+  const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("Open GIB"), {},
+                                                    QStringLiteral("GIB files (*.gib);;All files (*)"));
+  if (path.isEmpty()) return;
+  QFile file(path);
+  if (!file.open(QIODevice::ReadOnly)) {
+    QMessageBox::warning(this, QStringLiteral("GIB"), QStringLiteral("Cannot read the file."));
+    return;
+  }
+  const GibGame game = parseGib(file.readAll().toStdString());
+  if (game.moves.empty()) {
+    QMessageBox::warning(this, QStringLiteral("GIB"), QStringLiteral("No moves found."));
+    return;
+  }
+  tree_.setSize(game.size, game.size);
+  for (const SgfMove& move : game.moves) {
+    if (move.pass) {
+      tree_.pass(move.color);
+    } else {
+      tree_.play(move.x, move.y, move.color);
+    }
+  }
+  info_.playerBlack = game.blackPlayer;
+  info_.playerWhite = game.whitePlayer;
+  info_.komi = game.komi;
+  config_.komi = game.komi;
+  sgfPath_ = path;
+  applyTreeToBoard();
+  syncEnginePosition();
+  renderer_->clearAnalysis();
+  if (graph_) graph_->clear();
+  statusWinrate_->setText(QStringLiteral("loaded GIB: %1 moves").arg(tree_.moveNumber()));
+  setWindowTitle(QStringLiteral("LizzieYzy C++ - %1").arg(QFileInfo(path).fileName()));
+  rememberRecent(path);
 }
 
 void MainWindow::updateRecentMenu() {

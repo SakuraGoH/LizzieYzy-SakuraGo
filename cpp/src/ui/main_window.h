@@ -88,6 +88,7 @@ class MainWindow : public QMainWindow {
   void onClockTick();
   void updateClockLabel();
   void onOpenSgf();
+  void onOpenGib();
   void onSaveSgf();
   void openSgfPath(const QString& path);
   void rememberRecent(const QString& path);

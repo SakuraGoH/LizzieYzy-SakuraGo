@@ -170,3 +170,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 自动保存：`File → Auto-save games`（QSettings 记忆）；野狐对局结束或引擎对局结束时自动把当前棋谱写入 exe 同级 `save/game_YYYYMMDD_hhmmss.sgf`。
 - 引擎对局支持时间控制：`EngineMatch` 在开局时把 `time_settings` 下发给双方引擎。
 - 打包默认配置：`cpp/packaging/config.template.txt`（含一个 KataGo 占位引擎与 ui 默认值）；无现成 config 时自动写入，实测打包目录用模板配置可正常启动并读主题。
+- GIB 棋谱：`core/gib` 解析 Tygem 格式（GONGJE 贴目、棋手名、INI 让子按 Java 表放子、STO 落子、SKI 停一手），`File → Open GIB...` 载入；`gib_test` 11 项断言通过。
