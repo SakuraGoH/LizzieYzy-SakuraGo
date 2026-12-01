@@ -192,7 +192,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | EnginePkConfig | ⏳ 引擎对战/PK 对话框 |
 | FoxDirectWindow / FoxSgfsLauncher / BrowserFrame | ⏳ 野狐协议与直连窗口；❌ 棋谱浏览/下载界面 |
 | CaptureTsumeGo* / Tsumego | ⏳ 整盘截图 + 区域框选保存到 `captureTsumeGo/`；❌ 题集管理与做题流程 |
-| DrawPainting / Input* / IndependentMainBoard | ⏳ 摆子编辑器（Set up position）；❌ 画板与独立多棋盘 |
+| DrawPainting / Input* / IndependentMainBoard | ⏳ 摆子编辑器 + 独立副棋盘（自带引擎/棋谱）；❌ 画板与多副盘 |
 | EstimateResults / ZenEstimate | ⏳ 数子 + 地盘标记（`Show estimate`）；❌ ZenEstimate 外部工具集成 |
 | CheckVersion / DeviceInfoDialog / HtmlMessage | ❌ 版本与设备信息 |
 | Contribute* / EditShareFrame / BatchShareFrame | ❌ 在线共享功能 |
@@ -206,3 +206,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 首次启动向导：无引擎时弹出 FirstUse 对话框（引擎 exe / 模型 / gtp.cfg / 主题），确定后写入 `config.txt` 并刷新引擎下拉。
 - 全量回归：8 个测试套件通过（theme 需传主题路径；fox 单独运行），打包目录 `lizzie.exe --smoke` 正常。
 - 变化导航：`Game` 菜单新增 Next/Previous variation（↑/↓）、Promote current line、Delete from here，复用 `GameTree::promote/removeSubtree`。
+- 独立副棋盘：`View → Independent board...` 打开第二个棋盘，拥有独立 `GameTree` 与独立引擎实例，可单独 Pass/悔棋/engine move。

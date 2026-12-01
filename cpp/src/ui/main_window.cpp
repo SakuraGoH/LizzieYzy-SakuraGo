@@ -53,6 +53,7 @@
 #include "ui/board_editor_dialog.h"
 #include "ui/first_use_dialog.h"
 #include "ui/gtp_console_dialog.h"
+#include "ui/independent_board_dialog.h"
 #include "ui/settings_dialog.h"
 #include "ui/float_board.h"
 #include "ui/move_list.h"
@@ -565,6 +566,16 @@ void MainWindow::createMenus() {
   floatAction->setCheckable(true);
   connect(floatAction, &QAction::triggered, this, &MainWindow::onToggleFloatBoard);
 
+  viewMenu->addAction(QStringLiteral("Independent board..."), this, [this]() {
+    const int index = engineCombo_ ? engineCombo_->currentIndex() : -1;
+    if (index < 0 || index >= config_.engines.size()) {
+      QMessageBox::information(this, QStringLiteral("Independent board"),
+                               QStringLiteral("Configure an engine first."));
+      return;
+    }
+    IndependentBoardDialog dialog(config_.engines.at(index), this);
+    dialog.exec();
+  });
   viewMenu->addAction(QStringLiteral("Zoom in"), this, [this]() {
     renderer_->setZoom(renderer_->zoom() + 0.05);
   })->setShortcut(QKeySequence::ZoomIn);

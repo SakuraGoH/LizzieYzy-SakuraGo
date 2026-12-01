@@ -59,6 +59,7 @@ if(LIZZIE_WITH_QT)
     src/ui/analysis_batch_dialog.cpp
     src/ui/board_editor_dialog.cpp
     src/ui/first_use_dialog.cpp
+    src/ui/independent_board_dialog.cpp
     src/ui/fox_dialog.cpp
     src/ui/float_board.cpp
     src/ui/move_list.cpp
