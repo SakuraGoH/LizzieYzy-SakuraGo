@@ -58,6 +58,7 @@
 #include "ui/engine_match_dialog.h"
 #include "ui/engine_manager_dialog.h"
 #include "ui/engine_parameters_dialog.h"
+#include "ui/game_browser_dialog.h"
 #include "ui/engine_pk_dialog.h"
 #include "ui/fox_dialog.h"
 #include "ui/analysis_batch_dialog.h"
@@ -485,7 +486,23 @@ void MainWindow::createMenus() {
     QDir().mkpath(dir);
     QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
   });
-  fileMenu->addAction(QStringLiteral("Open GIB..."), this, &MainWindow::onOpenGib);
+  fileMenu->addAction(QStringLiteral("Browse records..."), this, [this]() {
+    QString dir = autoSaveDir_;
+    if (dir.isEmpty()) {
+      const QStringList recent = QSettings().value(QStringLiteral("recentFiles")).toStringList();
+      if (!recent.isEmpty()) dir = QFileInfo(recent.first()).absolutePath();
+    }
+    if (dir.isEmpty()) dir = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("save"));
+    GameBrowserDialog dialog(dir, this);
+    connect(&dialog, &GameBrowserDialog::recordSelected, this, [this](const QString& path) {
+      if (path.endsWith(QStringLiteral(".gib"), Qt::CaseInsensitive)) {
+        openGibPath(path);
+      } else {
+        openSgfFile(path);
+      }
+    });
+    dialog.exec();
+  });  fileMenu->addAction(QStringLiteral("Open GIB..."), this, &MainWindow::onOpenGib);
   fileMenu->addAction(QStringLiteral("Open SGF..."), this, &MainWindow::onOpenSgf)
       ->setShortcut(QKeySequence::Open);
   fileMenu->addAction(QStringLiteral("Copy analysis summary"), this, [this]() {
@@ -1986,6 +2003,10 @@ void MainWindow::onOpenGib() {
   const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("Open GIB"), {},
                                                     QStringLiteral("GIB files (*.gib);;All files (*)"));
   if (path.isEmpty()) return;
+  openGibPath(path);
+}
+
+void MainWindow::openGibPath(const QString& path) {
   QFile file(path);
   if (!file.open(QIODevice::ReadOnly)) {
     QMessageBox::warning(this, QStringLiteral("GIB"), QStringLiteral("Cannot read the file."));

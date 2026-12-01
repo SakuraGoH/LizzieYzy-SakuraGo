@@ -313,3 +313,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 快速棋盘尺寸：`View → Board size` 直接切 9/11/13/19（有棋谱时先确认清空，同时退出飞刀模式）；`ui_smoke_test` 校验切换后棋盘清空（35 项）。
 - 棋盘显示对局者：`View → Show player names` 在棋盘下缘绘制 `B: 黑方 / W: 白方`（无名字时显示 Black/White），状态记 QSettings。
 - 第 142 轮：版本 **0.4.2**（纯主线/纯分支导出、棋盘尺寸快捷切换、对局者名字、副盘平铺/层叠、节点信息、`--version/--help`），19 套件全 PASS；打包 zip 15.5 MB、发布目录 smoke 正常。
+- 棋谱浏览：`File → Browse records...` 扫描目录中的 SGF/GIB，预览黑/白/贴目/手数，双击打开；GIB 载入逻辑抽出 `openGibPath` 复用。

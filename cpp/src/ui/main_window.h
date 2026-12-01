@@ -152,6 +152,7 @@ class MainWindow : public QMainWindow {
   void updateClockLabel();
   void onOpenSgf();
   void onOpenGib();
+  void openGibPath(const QString& path);
   void onSaveSgf();
   void openSgfPath(const QString& path);
   void rememberRecent(const QString& path);
