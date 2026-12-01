@@ -22,6 +22,7 @@ namespace lizzie {
 class Leelaz;
 class EngineMatch;
 class FoxBridge;
+class BatchAnalysis;
 }
 
 namespace lizzie::ui {
@@ -81,6 +82,7 @@ class MainWindow : public QMainWindow {
   void onTimeSettings();
   void onShowScore();
   void onGameInfo();
+  void onBatchAnalysis();
   void onToggleClock();
   void onClockTick();
   void updateClockLabel();
@@ -119,6 +121,7 @@ class MainWindow : public QMainWindow {
   BoardRenderer* renderer_ = nullptr;
   std::unique_ptr<Leelaz> engine_;
   std::unique_ptr<EngineMatch> match_;
+  std::unique_ptr<BatchAnalysis> batch_;
   FoxBridge* fox_ = nullptr;
   Stone foxTurn_ = Stone::Empty;
   bool foxAutoPlay_ = true;

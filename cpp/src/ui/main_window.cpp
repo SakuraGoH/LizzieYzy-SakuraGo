@@ -38,6 +38,7 @@
 
 #include "core/scoring.h"
 #include "core/sgf.h"
+#include "engine/batch_analysis.h"
 #include "engine/engine_match.h"
 #include "engine/fox_bridge.h"
 #include "engine/leelaz.h"
@@ -368,6 +369,7 @@ void MainWindow::createMenus() {
                       [this]() { onEditNodeComment(tree_.currentId()); });
   gameMenu->addAction(QStringLiteral("Count score..."), this, &MainWindow::onShowScore);
   gameMenu->addAction(QStringLiteral("Game info..."), this, &MainWindow::onGameInfo);
+  gameMenu->addAction(QStringLiteral("Batch analysis..."), this, &MainWindow::onBatchAnalysis);
   auto* clockAction = gameMenu->addAction(QStringLiteral("Start clock"));
   clockAction->setCheckable(true);
   connect(clockAction, &QAction::triggered, this, [this](bool checked) {
@@ -717,6 +719,37 @@ void MainWindow::onShowScore() {
           .arg(score.whiteScore(), 0, 'f', 1)
           .arg(score.neutralPoints);
   QMessageBox::information(this, QStringLiteral("Score"), text);
+}
+
+void MainWindow::onBatchAnalysis() {
+  if (!engine_ || !engine_->isLoaded()) {
+    QMessageBox::information(this, QStringLiteral("Batch analysis"),
+                             QStringLiteral("Load an engine first."));
+    return;
+  }
+  bool ok = false;
+  const int seconds = QInputDialog::getInt(this, QStringLiteral("Batch analysis"),
+                                           QStringLiteral("Seconds per move:"), 2, 1, 60, 1, &ok);
+  if (!ok) return;
+  batch_ = std::make_unique<BatchAnalysis>(engine_.get(), &tree_, this);
+  connect(batch_.get(), &BatchAnalysis::progress, this, [this](int index, int total) {
+    statusWinrate_->setText(QStringLiteral("batch analysis %1/%2").arg(index).arg(total));
+  });
+  connect(batch_.get(), &BatchAnalysis::finished, this, [this](int analyzed) {
+    statusWinrate_->setText(
+        QStringLiteral("batch analysis finished (%1 positions)").arg(analyzed));
+    if (moveList_) moveList_->refresh();
+    if (variation_) variation_->refresh();
+    if (graph_) {
+      const std::vector<int> line = tree_.mainLine();
+      for (std::size_t i = 1; i < line.size(); ++i) {
+        const double winrate = tree_.winrate(line[i]);
+        if (winrate >= 0.0) graph_->setWinrate(static_cast<int>(i), winrate);
+      }
+    }
+  });
+  batch_->start(seconds * 1000);
+  statusWinrate_->setText(QStringLiteral("batch analysis starting..."));
 }
 
 void MainWindow::onGameInfo() {

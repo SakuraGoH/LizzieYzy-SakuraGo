@@ -1,0 +1,93 @@
+#include "engine/batch_analysis.h"
+
+#include "core/game_tree.h"
+#include "engine/leelaz.h"
+
+namespace lizzie {
+
+BatchAnalysis::BatchAnalysis(Leelaz* engine, GameTree* tree, QObject* parent)
+    : QObject(parent), engine_(engine), tree_(tree) {
+  timer_.setSingleShot(true);
+  connect(&timer_, &QTimer::timeout, this, &BatchAnalysis::finishPosition);
+}
+
+BatchAnalysis::~BatchAnalysis() { stop(); }
+
+void BatchAnalysis::start(int timePerMoveMs) {
+  if (!engine_ || !tree_ || running_) return;
+  stop();
+  running_ = true;
+  analyzed_ = 0;
+  index_ = 0;
+  line_ = tree_->mainLine();
+  timer_.setInterval(timePerMoveMs);
+  analysisConnection_ = connect(engine_, &Leelaz::analysis, this, &BatchAnalysis::onAnalysis);
+  beginPosition();
+}
+
+void BatchAnalysis::stop() {
+  if (!running_) return;
+  running_ = false;
+  timer_.stop();
+  if (analysisConnection_) disconnect(analysisConnection_);
+  analysisConnection_ = {};
+  if (engine_) engine_->stopAnalyze();
+}
+
+void BatchAnalysis::syncEngineToNode(int nodeId) {
+  if (!engine_ || !tree_) return;
+  engine_->stopAnalyze();
+  engine_->clearBoard();
+  engine_->setBoardSize(tree_->width(), tree_->height());
+  const std::vector<int> path = tree_->pathTo(nodeId);
+  for (std::size_t i = 1; i < path.size(); ++i) {
+    const GameTree::Node& node = tree_->node(path[i]);
+    if (node.pass) {
+      engine_->playPass(node.color);
+    } else {
+      char letter = static_cast<char>('A' + node.x + (node.x >= 8 ? 1 : 0));
+      const std::string coordinate =
+          std::string(1, letter) + std::to_string(tree_->height() - node.y);
+      engine_->play(node.color, QString::fromStdString(coordinate));
+    }
+  }
+}
+
+void BatchAnalysis::beginPosition() {
+  if (!running_ || !tree_ || !engine_) return;
+  if (index_ >= line_.size()) {
+    running_ = false;
+    timer_.stop();
+    if (analysisConnection_) disconnect(analysisConnection_);
+    analysisConnection_ = {};
+    engine_->stopAnalyze();
+    emit finished(analyzed_);
+    return;
+  }
+  lastWinrate_ = -1.0;
+  const int nodeId = line_[index_];
+  syncEngineToNode(nodeId);
+  const Stone side = tree_->node(nodeId).data.blackToPlay ? Stone::Black : Stone::White;
+  engine_->beginAnalyze(side, 100);
+  emit progress(static_cast<int>(index_), static_cast<int>(line_.size()));
+  timer_.start();
+}
+
+void BatchAnalysis::finishPosition() {
+  if (!running_ || !tree_) return;
+  const int nodeId = line_[index_];
+  if (lastWinrate_ >= 0.0) tree_->setWinrate(nodeId, lastWinrate_);
+  ++analyzed_;
+  ++index_;
+  beginPosition();
+}
+
+void BatchAnalysis::onAnalysis(const AnalysisInfo& info) {
+  if (!running_ || !tree_ || info.moves.empty()) return;
+  const MoveInfo& best = info.moves.front();
+  const int nodeId = line_[index_];
+  const bool blackToPlay = tree_->node(nodeId).data.blackToPlay;
+  lastWinrate_ = blackToPlay ? best.winrate * 100.0 : (1.0 - best.winrate) * 100.0;
+}
+
+}  // namespace lizzie

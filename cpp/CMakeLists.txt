@@ -64,6 +64,7 @@ if(LIZZIE_WITH_QT)
     src/engine/fox_protocol.cpp
     src/engine/fox_bridge.cpp
     src/engine/engine_pk.cpp
+    src/engine/batch_analysis.cpp
   )
   target_link_libraries(lizzie_engine PUBLIC lizzie_core Qt6::Core Qt6::Network)
 
