@@ -740,7 +740,42 @@ void MainWindow::createMenus() {
   feidaoMenu->addAction(QStringLiteral("Sickle (3 in a row)"), this, [this]() { startFeidao(1); });
   gameMenu->addAction(QStringLiteral("Flatten moves (no undo)"), this, &MainWindow::onFlatten);
   gameMenu->addAction(QStringLiteral("Resign"), this, &MainWindow::onResign);
-  gameMenu->addAction(QStringLiteral("Current node info..."), this, [this]() {
+  gameMenu->addAction(QStringLiteral("Go to move..."), this, [this]() {
+    const std::vector<int> path = tree_.pathTo(tree_.currentId());
+    if (path.empty()) return;
+    bool ok = false;
+    const int target = QInputDialog::getInt(this, QStringLiteral("Go to move"),
+                                            QStringLiteral("Move number:"),
+                                            static_cast<int>(path.size()) - 1, 0,
+                                            static_cast<int>(path.size()) - 1, 1, &ok);
+    if (!ok) return;
+    if (!tree_.goTo(path[static_cast<std::size_t>(target)])) return;
+    FeidaoMode::cancelChain();
+    applyTreeToBoard();
+    syncEnginePosition();
+    refreshTreeViews();
+    restartAnalysisIfNeeded();
+    updateStatus();
+  })->setShortcut(QKeySequence(QStringLiteral("Ctrl+G")));
+  gameMenu->addAction(QStringLiteral("Go to start"), this, [this]() {
+    if (!tree_.goTo(0)) return;
+    FeidaoMode::cancelChain();
+    applyTreeToBoard();
+    syncEnginePosition();
+    refreshTreeViews();
+    restartAnalysisIfNeeded();
+    updateStatus();
+  })->setShortcut(QKeySequence(Qt::Key_Home));
+  gameMenu->addAction(QStringLiteral("Go to end"), this, [this]() {
+    const std::vector<int> line = tree_.mainLine();
+    if (line.empty() || !tree_.goTo(line.back())) return;
+    FeidaoMode::cancelChain();
+    applyTreeToBoard();
+    syncEnginePosition();
+    refreshTreeViews();
+    restartAnalysisIfNeeded();
+    updateStatus();
+  })->setShortcut(QKeySequence(Qt::Key_End));  gameMenu->addAction(QStringLiteral("Current node info..."), this, [this]() {
     const GameTree::Node& node = tree_.node(tree_.currentId());
     const QString move =
         node.parent < 0 ? QStringLiteral("root")
@@ -2541,6 +2576,23 @@ bool MainWindow::feidaoRunningForTest() const { return FeidaoMode::isRunning(); 
 QString MainWindow::analysisSummaryForTest() const { return analysisSummary(); }
 
 QString MainWindow::pureSgfForTest() const { return sgfTextPure(); }
+
+void MainWindow::goToStartForTest() {
+  if (!tree_.goTo(0)) return;
+  FeidaoMode::cancelChain();
+  applyTreeToBoard();
+  syncEnginePosition();
+  updateStatus();
+}
+
+void MainWindow::goToEndForTest() {
+  const std::vector<int> line = tree_.mainLine();
+  if (line.empty() || !tree_.goTo(line.back())) return;
+  FeidaoMode::cancelChain();
+  applyTreeToBoard();
+  syncEnginePosition();
+  updateStatus();
+}
 
 void MainWindow::setBoardSizeForTest(int size) {
   FeidaoMode::stopGame();

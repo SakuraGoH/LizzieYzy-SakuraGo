@@ -67,6 +67,11 @@ int main(int argc, char** argv) {
         "sgf text generated");
   check(window.pasteForTest(sgf), "round trip paste");
   check(window.board()->moveNumber() == 2, "round trip moves");
+  window.goToStartForTest();
+  check(window.board()->moveNumber() == 0, "go to start empties the board");
+  window.goToEndForTest();
+  check(window.board()->moveNumber() == 2, "go to end returns to the last move");
+
   const QString pure = window.pureSgfForTest();
   check(pure.contains("B[ee]") && !pure.contains("C["), "pure SGF keeps moves without comments");
   check(window.pureBranchForTest() == pure, "branch pure SGF matches the main line at the end");

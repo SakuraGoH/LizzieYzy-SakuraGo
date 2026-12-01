@@ -92,6 +92,8 @@ class MainWindow : public QMainWindow {
   QString pureSgfForTest() const;
   QString pureBranchForTest() const;
   void setBoardSizeForTest(int size);
+  void goToStartForTest();
+  void goToEndForTest();
   QString sgfTextPure() const;
   QString sgfTextPureForPath(const std::vector<int>& path) const;
   int candidateRowCountForTest() const;

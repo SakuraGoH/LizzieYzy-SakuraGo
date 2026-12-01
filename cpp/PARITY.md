@@ -41,7 +41,7 @@ not applicable (external service or platform specific), ❌ not ported.
 | LizzieFrame (main window) | ✅ | menus, docks, toolbars, shortcuts, drag&drop, recent files, geometry and dock layout persistence |
 | FloatBoard | ✅ | `ui/float_board` |
 | IndependentMainBoard (array) | ⏳ | multiple modeless boards with own engines, two-way sync, tile/cascade arrangement; not embedded in one window |
-| MoveListFrame / VariationTree | ✅ | `ui/move_list`, `ui/variation_tree` |
+| MoveListFrame / VariationTree / MovenumberDialog | ✅ | move list, variation tree, go-to-move and start/end navigation |
 | WinrateGraph | ✅ | series, save as image |
 | Candidate list / analysis panel | ✅ | table with winrate, score, visits, PV |
 | Comment / game info / node info | ✅ | comment edit, game info dialog, current-node information |
