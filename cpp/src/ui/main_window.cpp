@@ -445,6 +445,35 @@ void MainWindow::createMenus() {
       ->setShortcut(QKeySequence::Undo);
   gameMenu->addSeparator();
   gameMenu->addAction(QStringLiteral("Time settings..."), this, &MainWindow::onTimeSettings);
+  gameMenu->addAction(QStringLiteral("Next variation"), this, [this]() {
+    if (tree_.nextSibling()) {
+      applyTreeToBoard();
+      syncEnginePosition();
+      updateStatus();
+    }
+  })->setShortcut(QKeySequence(Qt::Key_Down));
+  gameMenu->addAction(QStringLiteral("Previous variation"), this, [this]() {
+    const int parent = tree_.parentOf(tree_.currentId());
+    if (parent < 0) return;
+    const auto& children = tree_.children(parent);
+    for (std::size_t i = 0; i < children.size(); ++i) {
+      if (children[i] != tree_.currentId()) continue;
+      if (i == 0) return;
+      tree_.goTo(children[i - 1]);
+      applyTreeToBoard();
+      syncEnginePosition();
+      updateStatus();
+      return;
+    }
+  })->setShortcut(QKeySequence(Qt::Key_Up));
+  gameMenu->addAction(QStringLiteral("Promote current line"), this, [this]() {
+    tree_.promote(tree_.currentId());
+    applyTreeToBoard();
+    refreshTreeViews();
+  });
+  gameMenu->addAction(QStringLiteral("Delete from here"), this, [this]() {
+    onDeleteNode(tree_.currentId());
+  });
   gameMenu->addAction(QStringLiteral("Edit comment..."), this,
                       [this]() { onEditNodeComment(tree_.currentId()); });
   gameMenu->addAction(QStringLiteral("Count score..."), this, &MainWindow::onShowScore);

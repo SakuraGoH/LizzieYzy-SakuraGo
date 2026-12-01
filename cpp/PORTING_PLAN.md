@@ -205,3 +205,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 死活题截图：`File → Capture tsumego...` 在棋盘上拖拽框选，松开后裁剪并保存到 `captureTsumeGo/tsumego_时间戳.png`。
 - 首次启动向导：无引擎时弹出 FirstUse 对话框（引擎 exe / 模型 / gtp.cfg / 主题），确定后写入 `config.txt` 并刷新引擎下拉。
 - 全量回归：8 个测试套件通过（theme 需传主题路径；fox 单独运行），打包目录 `lizzie.exe --smoke` 正常。
+- 变化导航：`Game` 菜单新增 Next/Previous variation（↑/↓）、Promote current line、Delete from here，复用 `GameTree::promote/removeSubtree`。
