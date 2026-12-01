@@ -315,3 +315,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 第 142 轮：版本 **0.4.2**（纯主线/纯分支导出、棋盘尺寸快捷切换、对局者名字、副盘平铺/层叠、节点信息、`--version/--help`），19 套件全 PASS；打包 zip 15.5 MB、发布目录 smoke 正常。
 - 棋谱浏览：`File → Browse records...` 扫描目录中的 SGF/GIB，预览黑/白/贴目/手数，双击打开；GIB 载入逻辑抽出 `openGibPath` 复用。
 - 棋谱浏览器测试：`ui_browser_test` 用临时目录验证列表数量、黑白名与手数预览（5 项）；套件总数 20。
+- 系统信息：`Help → System information` 显示版本、Qt 版本、操作系统、程序/配置/资源目录与引擎数量，便于问题反馈（对应 Java DeviceInfoDialog）。

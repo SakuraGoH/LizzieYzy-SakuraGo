@@ -50,7 +50,7 @@ not applicable (external service or platform specific), ❌ not ported.
 | Board editor / board size | ✅ | set up position, drag painting, quick 9/11/13/19 size switch |
 | Menus: New/Open/Save/Export/Share helpers | ✅ | SGF (normal, pure main line, pure branch), GIB import, clipboard, HTML report, images, CSV |
 | Theme + config | ✅ | theme.txt assets, config.txt engine list and ui keys |
-| First use / about / shortcuts / update check | ✅ | first-use dialog, About, shortcut list, Check for updates opens the release page |
+| First use / about / shortcuts / system info / update check | ✅ | first-use dialog, About, shortcut list, system information (Qt/OS/paths) and Check for updates |
 | Feidao UI (menu, status, engine pass) | ✅ | `Game → Feidao game` |
 
 ## Intentionally not ported

@@ -30,6 +30,7 @@
 #include <QMimeData>
 #include <QMessageBox>
 #include <QSettings>
+#include <QSysInfo>
 #include <QTableWidget>
 #include <QSpinBox>
 #include <cstdio>
@@ -1192,7 +1193,18 @@ void MainWindow::createMenus() {
   });
 
   QMenu* helpMenu = menuBar()->addMenu(QStringLiteral("&Help"));
-  helpMenu->addAction(QStringLiteral("Keyboard shortcuts"), this, [this]() {
+  helpMenu->addAction(QStringLiteral("System information"), this, [this]() {
+    const QString info =
+        QStringLiteral("LizzieYzy C++ %1\nQt %2\n%3\n\nApplication: %4\nConfig: %5\nAssets: %6\nEngines: %7")
+            .arg(QStringLiteral(LIZZIE_VERSION))
+            .arg(QString::fromLatin1(qVersion()))
+            .arg(QSysInfo::prettyProductName())
+            .arg(QCoreApplication::applicationDirPath())
+            .arg(AppConfig::defaultPath())
+            .arg(Theme::instance().assetsDirectory())
+            .arg(config_.engines.size());
+    QMessageBox::information(this, QStringLiteral("System information"), info);
+  });  helpMenu->addAction(QStringLiteral("Keyboard shortcuts"), this, [this]() {
     QMessageBox::information(
         this, QStringLiteral("Keyboard shortcuts"),
         QStringLiteral("Left / Right   previous / next move\n"
