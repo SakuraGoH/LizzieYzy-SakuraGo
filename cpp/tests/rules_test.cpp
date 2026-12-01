@@ -5,6 +5,7 @@
 
 #include "core/board.h"
 #include "core/scoring.h"
+#include "core/time_control.h"
 #include "core/sgf.h"
 
 using namespace lizzie;
@@ -130,6 +131,19 @@ int main() {
     check(japanese.toKataRulesJson().find("\"scoring\":\"TERRITORY\"") != std::string::npos,
           "japanese rules use TERRITORY scoring");
   }
+  // ---- time control ----
+  {
+    TimeControl tc;
+    tc.mainTimeSec = 1800;
+    tc.byoTimeSec = 30;
+    tc.byoCount = 5;
+    check(tc.enabled(), "time control enabled");
+    check(tc.toGtpSettings() == "time_settings 1800 30 5", "time_settings command");
+    check(tc.describe() == "30:00 + 5x30s", "time control description");
+    const TimeControl none;
+    check(!none.enabled() && none.describe() == "none", "disabled time control");
+  }
+
   std::cout << (failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }

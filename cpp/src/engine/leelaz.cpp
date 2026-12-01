@@ -54,6 +54,16 @@ void Leelaz::setKomi(double komi) {
   gtp_->send(QStringLiteral("komi %1").arg(komi));
 }
 
+void Leelaz::setTimeSettings(const TimeControl& timeControl) {
+  if (!gtp_ || !timeControl.enabled()) return;
+  gtp_->send(QString::fromStdString(timeControl.toGtpSettings()));
+}
+
+void Leelaz::setTimeLeft(Stone color, int seconds, int stones) {
+  if (!gtp_) return;
+  gtp_->send(QStringLiteral("time_left %1 %2 %3").arg(colorLetter(color)).arg(seconds).arg(stones));
+}
+
 void Leelaz::applyRules(const RuleSet& rules) {
   if (!gtp_ || !isKatago_) return;
   gtp_->send(QStringLiteral("kata-set-rules ") + QString::fromStdString(rules.toKataRulesJson()));

@@ -8,6 +8,7 @@
 
 #include "core/rules.h"
 #include "core/stone.h"
+#include "core/time_control.h"
 #include "engine/analysis.h"
 
 namespace lizzie {
@@ -36,6 +37,8 @@ class Leelaz : public QObject {
 
   void setBoardSize(int width, int height);
   void setKomi(double komi);
+  void setTimeSettings(const TimeControl& timeControl);
+  void setTimeLeft(Stone color, int seconds, int stones);
   void applyRules(const RuleSet& rules);
   void clearBoard();
 

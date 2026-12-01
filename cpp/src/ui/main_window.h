@@ -7,6 +7,7 @@
 #include "app/app_config.h"
 #include "core/board.h"
 #include "core/game_tree.h"
+#include "core/time_control.h"
 #include "engine/analysis.h"
 
 class QComboBox;
@@ -66,6 +67,7 @@ class MainWindow : public QMainWindow {
   void onManageEngines();
   void onToggleFloatBoard();
   void onEnginePk();
+  void onTimeSettings();
   void onOpenSgf();
   void onSaveSgf();
   void onChooseTheme();
@@ -106,11 +108,13 @@ class MainWindow : public QMainWindow {
   QLabel* statusEngine_ = nullptr;
   QLabel* statusWinrate_ = nullptr;
   QLabel* statusLead_ = nullptr;
+  QLabel* statusTime_ = nullptr;
   lizzie::AnalysisInfo lastAnalysis_;
   QAction* analyzeAction_ = nullptr;
   WinrateGraph* graph_ = nullptr;
   QComboBox* engineCombo_ = nullptr;
   AppConfig config_;
+  TimeControl timeControl_;
   bool analyzing_ = false;
 };
 

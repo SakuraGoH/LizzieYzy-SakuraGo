@@ -73,7 +73,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   statusEngine_ = new QLabel(QStringLiteral("no engine"), this);
   statusWinrate_ = new QLabel(QString(), this);
   statusLead_ = new QLabel(QString(), this);
+  statusTime_ = new QLabel(QStringLiteral("time: none"), this);
   statusBar()->addWidget(statusEngine_, 1);
+  statusBar()->addPermanentWidget(statusTime_);
   statusBar()->addPermanentWidget(statusLead_);
   statusBar()->addPermanentWidget(statusWinrate_);
 
@@ -278,6 +280,8 @@ void MainWindow::createMenus() {
       ->setShortcut(QKeySequence(Qt::Key_P));
   gameMenu->addAction(QStringLiteral("Undo"), this, &MainWindow::onUndo)
       ->setShortcut(QKeySequence::Undo);
+  gameMenu->addSeparator();
+  gameMenu->addAction(QStringLiteral("Time settings..."), this, &MainWindow::onTimeSettings);
 
   QMenu* engineMenu = menuBar()->addMenu(QStringLiteral("&Engine"));
   engineMenu->addAction(QStringLiteral("Start selected engine"), this,
@@ -513,6 +517,47 @@ void MainWindow::onEnginePk() {
   dialog.exec();
 }
 
+void MainWindow::onTimeSettings() {
+  QDialog dialog(this);
+  dialog.setWindowTitle(QStringLiteral("Time settings"));
+  auto* layout = new QVBoxLayout(&dialog);
+  auto* form = new QFormLayout();
+  layout->addLayout(form);
+
+  auto* mainMinutes = new QSpinBox(&dialog);
+  mainMinutes->setRange(0, 600);
+  mainMinutes->setSuffix(QStringLiteral(" min"));
+  mainMinutes->setValue(timeControl_.mainTimeSec / 60);
+
+  auto* byoSeconds = new QSpinBox(&dialog);
+  byoSeconds->setRange(0, 600);
+  byoSeconds->setSuffix(QStringLiteral(" s"));
+  byoSeconds->setValue(timeControl_.byoTimeSec);
+
+  auto* byoCount = new QSpinBox(&dialog);
+  byoCount->setRange(0, 20);
+  byoCount->setValue(timeControl_.byoCount);
+
+  form->addRow(QStringLiteral("Main time"), mainMinutes);
+  form->addRow(QStringLiteral("Byo-yomi time"), byoSeconds);
+  form->addRow(QStringLiteral("Byo-yomi periods"), byoCount);
+
+  auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+  layout->addWidget(buttons);
+  connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+  connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+
+  if (dialog.exec() != QDialog::Accepted) return;
+  timeControl_.mainTimeSec = mainMinutes->value() * 60;
+  timeControl_.byoTimeSec = byoSeconds->value();
+  timeControl_.byoCount = byoCount->value();
+  if (engine_ && engine_->isLoaded()) engine_->setTimeSettings(timeControl_);
+  if (statusTime_) {
+    statusTime_->setText(QStringLiteral("time: %1")
+                             .arg(QString::fromStdString(timeControl_.describe())));
+  }
+}
+
 void MainWindow::onForward() {
   if (!tree_.forward()) return;
   applyTreeToBoard();
@@ -694,6 +739,7 @@ bool MainWindow::startEngine(const QString& command, int width, int height, doub
     engine_->setBoardSize(tree_.width(), tree_.height());
     engine_->setKomi(komi);
     engine_->applyRules(RuleSet::chinese());
+    if (timeControl_.enabled()) engine_->setTimeSettings(timeControl_);
     if (config_.playPonder) {
       analyzing_ = true;
       analyzeAction_->setChecked(true);
