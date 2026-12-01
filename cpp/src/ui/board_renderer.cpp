@@ -39,6 +39,8 @@ void BoardRenderer::computeMetrics() {
   boardRect_ = QRect(x0, y0, side, side);
 
   if (!board_) return;
+  columns_ = board_->width();
+  rows_ = board_->height();
   const int n = std::max(board_->width(), board_->height());
   margin_ = static_cast<int>(side * marginFactor_);
   const int gridSide = side - 2 * margin_;
@@ -46,17 +48,24 @@ void BoardRenderer::computeMetrics() {
 }
 
 QPointF BoardRenderer::pointFromCoord(int x, int y) const {
-  return QPointF(boardRect_.x() + margin_ + cell_ * x, boardRect_.y() + margin_ + cell_ * y);
+  const int drawX = flipped_ ? columns_ - 1 - x : x;
+  const int drawY = flipped_ ? rows_ - 1 - y : y;
+  return QPointF(boardRect_.x() + margin_ + cell_ * drawX,
+                 boardRect_.y() + margin_ + cell_ * drawY);
 }
 
 std::optional<QPoint> BoardRenderer::coordFromPoint(const QPointF& p) const {
   if (!board_ || cell_ <= 0.0) return std::nullopt;
   const double fx = (p.x() - boardRect_.x() - margin_) / cell_;
   const double fy = (p.y() - boardRect_.y() - margin_) / cell_;
-  const int x = static_cast<int>(std::lround(fx));
-  const int y = static_cast<int>(std::lround(fy));
+  int x = static_cast<int>(std::lround(fx));
+  int y = static_cast<int>(std::lround(fy));
   if (!board_->isValid(x, y)) return std::nullopt;
   if (std::abs(fx - x) > 0.55 || std::abs(fy - y) > 0.55) return std::nullopt;
+  if (flipped_) {
+    x = board_->width() - 1 - x;
+    y = board_->height() - 1 - y;
+  }
   return QPoint(x, y);
 }
 
@@ -198,14 +207,16 @@ void BoardRenderer::drawCoordinates(QPainter& p) {
   const double rightBandX = boardRect_.x() + boardRect_.width() - band * 0.52;
 
   for (int i = 0; i < n; ++i) {
-    const QString letter = QString(QChar('A' + i + (i >= 8 ? 1 : 0)));
-    const QPointF t = pointFromCoord(i, 0);
+    const int column = flipped_ ? n - 1 - i : i;
+    const QString letter = QString(QChar('A' + column + (column >= 8 ? 1 : 0)));
+    const QPointF t = pointFromCoord(column, 0);
     p.drawText(QRectF(t.x() - cell_ / 2, topBandY, cell_, band * 0.5), Qt::AlignCenter, letter);
     p.drawText(QRectF(t.x() - cell_ / 2, bottomBandY, cell_, band * 0.5), Qt::AlignCenter, letter);
   }
   for (int j = 0; j < m; ++j) {
-    const QString number = QString::number(m - j);
-    const QPointF t = pointFromCoord(0, j);
+    const int row = flipped_ ? m - 1 - j : j;
+    const QString number = QString::number(m - row);
+    const QPointF t = pointFromCoord(0, row);
     p.drawText(QRectF(leftBandX, t.y() - cell_ / 2, band * 0.5, cell_), Qt::AlignCenter, number);
     p.drawText(QRectF(rightBandX, t.y() - cell_ / 2, band * 0.5, cell_), Qt::AlignCenter, number);
   }
@@ -294,6 +305,11 @@ void BoardRenderer::setEditMode(bool enabled, Stone color) {
   editing_ = enabled;
   editColor_ = color;
   setCursor(enabled ? Qt::CrossCursor : Qt::ArrowCursor);
+  update();
+}
+
+void BoardRenderer::setFlipped(bool flipped) {
+  flipped_ = flipped;
   update();
 }
 

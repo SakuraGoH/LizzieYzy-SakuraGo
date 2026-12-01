@@ -727,6 +727,14 @@ void MainWindow::createMenus() {
     IndependentBoardDialog dialog(config_.engines.at(index), this);
     dialog.exec();
   });
+  auto* flipAction = viewMenu->addAction(QStringLiteral("Flip board"));
+  flipAction->setCheckable(true);
+  flipAction->setChecked(QSettings().value(QStringLiteral("view/flip"), false).toBool());
+  renderer_->setFlipped(flipAction->isChecked());
+  connect(flipAction, &QAction::toggled, this, [this](bool enabled) {
+    renderer_->setFlipped(enabled);
+    QSettings().setValue(QStringLiteral("view/flip"), enabled);
+  });
   auto* fullScreenAction = viewMenu->addAction(QStringLiteral("Full screen"));
   fullScreenAction->setCheckable(true);
   fullScreenAction->setShortcut(QKeySequence(Qt::Key_F11));
