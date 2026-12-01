@@ -310,6 +310,8 @@ void MainWindow::applyTreeToBoard() {
   }
   renderer_->setBoard(&board_);
   renderer_->setMarkups(tree_.markups(tree_.currentId()));
+  renderer_->setPlayerNames(QString::fromStdString(info_.playerBlack),
+                             QString::fromStdString(info_.playerWhite));
   renderer_->setHint(std::nullopt);
   updateMoveNumbers();
   updateMoveRanks();
@@ -1112,7 +1114,14 @@ void MainWindow::createMenus() {
     renderer_->setShowPv(enabled);
     QSettings().setValue(QStringLiteral("view/pv"), enabled);
   });
-  auto* numbersAction = viewMenu->addAction(QStringLiteral("Move numbers"));
+  auto* namesAction = viewMenu->addAction(QStringLiteral("Show player names"));
+  namesAction->setCheckable(true);
+  namesAction->setChecked(QSettings().value(QStringLiteral("view/playerNames"), false).toBool());
+  renderer_->setShowPlayerNames(namesAction->isChecked());
+  connect(namesAction, &QAction::toggled, this, [this](bool enabled) {
+    renderer_->setShowPlayerNames(enabled);
+    QSettings().setValue(QStringLiteral("view/playerNames"), enabled);
+  });  auto* numbersAction = viewMenu->addAction(QStringLiteral("Move numbers"));
   numbersAction->setCheckable(true);
   numbersAction->setChecked(QSettings().value(QStringLiteral("view/moveNumbers"), false).toBool());
   showMoveNumbers_ = numbersAction->isChecked();

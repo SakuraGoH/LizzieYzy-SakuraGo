@@ -40,6 +40,8 @@ class BoardRenderer : public QWidget {
   void cancelCapture();
   bool isCapturing() const { return capturing_; }
   void setShowOwnershipHeatmap(bool show);
+  void setShowPlayerNames(bool show);
+  void setPlayerNames(const QString& black, const QString& white);
   void setShowPv(bool show);
   void setFlipped(bool flipped);
   bool isFlipped() const { return flipped_; }
@@ -96,6 +98,7 @@ class BoardRenderer : public QWidget {
   void drawOwnershipHeatmap(QPainter& p);
   void drawHint(QPainter& p);
   void drawPv(QPainter& p);
+  void drawPlayerNames(QPainter& p);
 
   Board* board_ = nullptr;
   QRect boardRect_;
@@ -114,6 +117,9 @@ class BoardRenderer : public QWidget {
   bool showOwnershipHeatmap_ = false;
   std::optional<QPoint> hint_;
   bool showPv_ = false;
+  bool showPlayerNames_ = false;
+  QString playerBlack_;
+  QString playerWhite_;
   bool flipped_ = false;
   int columns_ = 19;
   int rows_ = 19;

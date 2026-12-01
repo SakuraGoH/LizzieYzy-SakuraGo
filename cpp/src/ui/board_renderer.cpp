@@ -381,6 +381,33 @@ void BoardRenderer::drawPv(QPainter& p) {
   }
 }
 
+void BoardRenderer::setShowPlayerNames(bool show) {
+  showPlayerNames_ = show;
+  update();
+}
+
+void BoardRenderer::setPlayerNames(const QString& black, const QString& white) {
+  playerBlack_ = black;
+  playerWhite_ = white;
+  update();
+}
+
+void BoardRenderer::drawPlayerNames(QPainter& p) {
+  if (!showPlayerNames_ || !board_) return;
+  QFont font = p.font();
+  font.setPointSizeF(std::max(7.0, cell_ * 0.28 * fontScale_));
+  p.setFont(font);
+  p.setPen(QColor(30, 30, 30, 220));
+  const double y = boardRect_.y() + boardRect_.height() - margin_ * 0.55;
+  const QString black = playerBlack_.isEmpty() ? QStringLiteral("Black") : playerBlack_;
+  const QString white = playerWhite_.isEmpty() ? QStringLiteral("White") : playerWhite_;
+  p.drawText(QRectF(boardRect_.x(), y, boardRect_.width() / 2, margin_ * 0.5),
+             Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("B: ") + black);
+  p.drawText(QRectF(boardRect_.x() + boardRect_.width() / 2, y, boardRect_.width() / 2,
+                    margin_ * 0.5),
+             Qt::AlignRight | Qt::AlignVCenter, QStringLiteral("W: ") + white);
+}
+
 void BoardRenderer::setFlipped(bool flipped) {
   flipped_ = flipped;
   update();
