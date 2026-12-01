@@ -191,7 +191,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | AutoPlay | ✅ 引擎自战（可设间隔、两次 pass 自动结束）|
 | EnginePkConfig | ⏳ 引擎对战/PK 对话框 |
 | FoxDirectWindow / FoxSgfsLauncher / BrowserFrame | ⏳ 野狐协议与直连窗口；❌ 棋谱浏览/下载界面 |
-| CaptureTsumeGo* / Tsumego | ❌ 死活题工具 |
+| CaptureTsumeGo* / Tsumego | ⏳ 棋盘截图导出（Save/Copy board image）；❌ 死活题框选与题集管理 |
 | DrawPainting / Input* / IndependentMainBoard | ❌ 画板与多棋盘输入 |
 | EstimateResults / ZenEstimate | ⏳ 数子 + 地盘标记（`Show estimate`）；❌ ZenEstimate 外部工具集成 |
 | CheckVersion / DeviceInfoDialog / HtmlMessage | ❌ 版本与设备信息 |
@@ -200,3 +200,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 自动对局：`Game → Auto play (engine vs engine)`，引擎每手间隔 800ms 自战，双方连续 pass 时结束并提示。
 - 形势判断：`Game → Show estimate` 用 `territoryMap()` 在地盘空点画黑/白小方块，状态栏显示 `B+/W+`；`rules_test` 新增 4 项领土归属断言。
 - 多文件批量分析：`Engine → Batch analysis (files)...` 依次载入多个 SGF，逐盘跑主线分析，表格统计手数/已分析数/平均胜率。
+- 棋盘截图：`File → Save board image...` 保存 PNG，`Copy board image` 复制到剪贴板（含棋子/标记/候选/估计）。

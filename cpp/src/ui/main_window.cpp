@@ -338,6 +338,17 @@ void MainWindow::createMenus() {
       ->setShortcut(QKeySequence::New);
   fileMenu->addAction(QStringLiteral("Clear board"), this, &MainWindow::onNewGame);
   fileMenu->addSeparator();
+  fileMenu->addAction(QStringLiteral("Save board image..."), this, [this]() {
+    const QString path = QFileDialog::getSaveFileName(
+        this, QStringLiteral("Save board image"), QStringLiteral("board.png"),
+        QStringLiteral("PNG image (*.png)"));
+    if (path.isEmpty()) return;
+    if (renderer_->grab().save(path, "PNG")) {
+      statusWinrate_->setText(QStringLiteral("saved %1").arg(QFileInfo(path).fileName()));
+    }
+  });
+  fileMenu->addAction(QStringLiteral("Copy board image"), this,
+                      [this]() { QApplication::clipboard()->setPixmap(renderer_->grab()); });
   fileMenu->addAction(QStringLiteral("Open GIB..."), this, &MainWindow::onOpenGib);
   fileMenu->addAction(QStringLiteral("Open SGF..."), this, &MainWindow::onOpenSgf)
       ->setShortcut(QKeySequence::Open);
