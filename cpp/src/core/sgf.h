@@ -25,6 +25,31 @@ struct SgfGame {
 /** Parse the first branch of an SGF record (moves + basic root properties). */
 SgfGame parseSgf(const std::string& text);
 
+/** One node of a full SGF tree (variations included). */
+struct SgfTreeNode {
+  Stone color = Stone::Empty;  // Empty for the root/property node
+  int x = -1;
+  int y = -1;
+  bool pass = false;
+  std::string comment;
+  std::vector<SgfTreeNode> children;
+};
+
+struct SgfTree {
+  int size = 19;
+  double komi = 7.5;
+  std::string playerBlack;
+  std::string playerWhite;
+  std::string comment;
+  std::vector<SgfTreeNode> children;  // first moves (the main line comes first)
+};
+
+/** Parse a full SGF record including variations and comments. */
+SgfTree parseSgfTree(const std::string& text);
+
+/** Serialise a full SGF tree. */
+std::string writeSgfTree(const SgfTree& tree);
+
 /** Serialise a game record. */
 std::string writeSgf(const SgfGame& game);
 

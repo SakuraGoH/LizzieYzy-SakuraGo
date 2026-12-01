@@ -58,6 +58,9 @@ class MainWindow : public QMainWindow {
   void onFoxAiTurn(Stone color);
   void onMoveSelected(int moveNumber);
   void onNodeSelected(int nodeId);
+  void onPromoteNode(int nodeId);
+  void onDeleteNode(int nodeId);
+  void onEditNodeComment(int nodeId);
   void onOpenSgf();
   void onSaveSgf();
   void onChooseTheme();

@@ -218,6 +218,68 @@ bool GameTree::nextSibling() {
   return false;
 }
 
+bool GameTree::removeSubtree(int id) {
+  if (id <= 0 || id >= static_cast<int>(nodes_.size())) return false;
+  std::vector<char> removed(nodes_.size(), 0);
+  std::vector<int> stack{id};
+  while (!stack.empty()) {
+    const int current = stack.back();
+    stack.pop_back();
+    if (removed[static_cast<std::size_t>(current)]) continue;
+    removed[static_cast<std::size_t>(current)] = 1;
+    for (const int child : nodes_[static_cast<std::size_t>(current)].children) {
+      stack.push_back(child);
+    }
+  }
+
+  const int parent = nodes_[static_cast<std::size_t>(id)].parent;
+  if (parent >= 0) {
+    auto& siblings = nodes_[static_cast<std::size_t>(parent)].children;
+    siblings.erase(std::remove(siblings.begin(), siblings.end(), id), siblings.end());
+  }
+
+  std::vector<int> remap(nodes_.size(), -1);
+  int next = 0;
+  for (std::size_t i = 0; i < nodes_.size(); ++i) {
+    if (!removed[i]) remap[i] = next++;
+  }
+  std::vector<Node> rebuilt;
+  rebuilt.reserve(static_cast<std::size_t>(next));
+  for (std::size_t i = 0; i < nodes_.size(); ++i) {
+    if (removed[i]) continue;
+    Node node = std::move(nodes_[i]);
+    node.parent = (node.parent >= 0 && remap[static_cast<std::size_t>(node.parent)] >= 0)
+                      ? remap[static_cast<std::size_t>(node.parent)]
+                      : -1;
+    std::vector<int> children;
+    for (const int child : node.children) {
+      if (remap[static_cast<std::size_t>(child)] >= 0) {
+        children.push_back(remap[static_cast<std::size_t>(child)]);
+      }
+    }
+    node.children = std::move(children);
+    rebuilt.push_back(std::move(node));
+  }
+  const int oldCurrent = current_;
+  const int newCurrent = remap[static_cast<std::size_t>(oldCurrent)];
+  nodes_ = std::move(rebuilt);
+  current_ = (newCurrent >= 0) ? newCurrent : (remap[static_cast<std::size_t>(parent)] >= 0
+                                                   ? remap[static_cast<std::size_t>(parent)]
+                                                   : 0);
+  if (current_ < 0) current_ = 0;
+  return true;
+}
+
+void GameTree::setComment(int id, const std::string& comment) {
+  if (id < 0 || id >= static_cast<int>(nodes_.size())) return;
+  nodes_[static_cast<std::size_t>(id)].comment = comment;
+}
+
+const std::string& GameTree::comment(int id) const {
+  static const std::string empty;
+  if (id < 0 || id >= static_cast<int>(nodes_.size())) return empty;
+  return nodes_[static_cast<std::size_t>(id)].comment;
+}
 bool GameTree::promote(int id) {
   if (id <= 0 || id >= static_cast<int>(nodes_.size())) return false;
   int child = id;

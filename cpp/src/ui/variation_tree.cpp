@@ -1,5 +1,6 @@
 #include "ui/variation_tree.h"
 
+#include <QMenu>
 #include <QSignalBlocker>
 #include <QTreeWidget>
 #include <QTreeWidgetItemIterator>
@@ -37,6 +38,22 @@ VariationTreeWidget::VariationTreeWidget(QWidget* parent) : QWidget(parent) {
     if (!item) return;
     emit nodeSelected(item->data(0, Qt::UserRole).toInt());
   });
+
+  treeView_->setContextMenuPolicy(Qt::CustomContextMenu);
+  connect(treeView_, &QTreeWidget::customContextMenuRequested, this,
+          [this](const QPoint& position) {
+            QTreeWidgetItem* item = treeView_->itemAt(position);
+            if (!item) return;
+            const int id = item->data(0, Qt::UserRole).toInt();
+            QMenu menu(this);
+            QAction* promote = menu.addAction(QStringLiteral("Set as main line"));
+            QAction* removeBranch = menu.addAction(QStringLiteral("Delete branch"));
+            QAction* editComment = menu.addAction(QStringLiteral("Edit comment..."));
+            QAction* chosen = menu.exec(treeView_->viewport()->mapToGlobal(position));
+            if (chosen == promote) emit promoteRequested(id);
+            else if (chosen == removeBranch) emit deleteRequested(id);
+            else if (chosen == editComment) emit commentRequested(id);
+          });
 }
 
 void VariationTreeWidget::setTree(GameTree* tree) {

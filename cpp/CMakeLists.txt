@@ -24,6 +24,10 @@ target_include_directories(lizzie_core PUBLIC src)
 target_compile_features(lizzie_core PUBLIC cxx_std_20)
 
 # ---- console test harness for the core ----
+add_executable(sgf_tree_test tests/sgf_tree_test.cpp)
+  target_link_libraries(sgf_tree_test PRIVATE lizzie_core)
+
+
 add_executable(game_tree_test tests/game_tree_test.cpp)
 target_link_libraries(game_tree_test PRIVATE lizzie_core)
 

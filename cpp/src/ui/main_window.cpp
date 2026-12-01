@@ -112,6 +112,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   treeDock->setWidget(variation_);
   addDockWidget(Qt::LeftDockWidgetArea, treeDock);
   connect(variation_, &VariationTreeWidget::nodeSelected, this, &MainWindow::onNodeSelected);
+  connect(variation_, &VariationTreeWidget::promoteRequested, this, &MainWindow::onPromoteNode);
+  connect(variation_, &VariationTreeWidget::deleteRequested, this, &MainWindow::onDeleteNode);
+  connect(variation_, &VariationTreeWidget::commentRequested, this,
+          &MainWindow::onEditNodeComment);
 
   fox_ = new FoxBridge(this);
   connect(fox_, &FoxBridge::foxMove, this, [this](int x, int y, Stone color) {
@@ -184,6 +188,36 @@ void MainWindow::syncEnginePosition() {
 
 void MainWindow::refreshTreeViews() {
   if (moveList_) moveList_->refresh();
+  if (variation_) variation_->refresh();
+}
+
+void MainWindow::onPromoteNode(int nodeId) {
+  if (!tree_.promote(nodeId)) return;
+  applyTreeToBoard();
+  refreshTreeViews();
+  statusWinrate_->setText(QStringLiteral("main line updated"));
+}
+
+void MainWindow::onDeleteNode(int nodeId) {
+  if (nodeId == 0) return;
+  const auto answer = QMessageBox::question(
+      this, QStringLiteral("Delete branch"),
+      QStringLiteral("Delete this branch and every variation below it?"));
+  if (answer != QMessageBox::Yes) return;
+  tree_.removeSubtree(nodeId);
+  applyTreeToBoard();
+  syncEnginePosition();
+  restartAnalysisIfNeeded();
+  updateStatus();
+}
+
+void MainWindow::onEditNodeComment(int nodeId) {
+  bool ok = false;
+  const QString text = QInputDialog::getMultiLineText(
+      this, QStringLiteral("Comment"), QStringLiteral("Comment:"),
+      QString::fromStdString(tree_.comment(nodeId)), &ok);
+  if (!ok) return;
+  tree_.setComment(nodeId, text.toStdString());
   if (variation_) variation_->refresh();
 }
 
@@ -474,8 +508,8 @@ void MainWindow::onOpenSgf() {
     QMessageBox::warning(this, QStringLiteral("SGF"), QStringLiteral("Cannot read the file."));
     return;
   }
-  const SgfGame game = parseSgf(file.readAll().toStdString());
-  if (game.moves.empty() && game.size < 2) {
+  const SgfTree sgf = parseSgfTree(file.readAll().toStdString());
+  if (sgf.children.empty() && sgf.size < 2) {
     QMessageBox::warning(this, QStringLiteral("SGF"), QStringLiteral("No moves found."));
     return;
   }
@@ -483,16 +517,30 @@ void MainWindow::onOpenSgf() {
     engine_->stop();
     engine_.reset();
   }
-  tree_.setSize(game.size, game.size);
-  for (const SgfMove& move : game.moves) {
-    if (move.pass) {
-      tree_.pass(move.color);
-    } else {
-      tree_.play(move.x, move.y, move.color);
+  tree_.setSize(sgf.size, sgf.size);
+  // Walk the SGF tree: replay each node, attach comments, then visit children.
+  std::function<void(const SgfTreeNode&)> visit = [&](const SgfTreeNode& node) {
+    if (node.color != Stone::Empty) {
+      if (node.pass) {
+        tree_.pass(node.color);
+      } else {
+        tree_.play(node.x, node.y, node.color);
+      }
     }
+    const int id = tree_.currentId();
+    if (!node.comment.empty()) tree_.setComment(id, node.comment);
+    for (const SgfTreeNode& child : node.children) {
+      visit(child);
+      tree_.goTo(id);
+    }
+  };
+  for (const SgfTreeNode& child : sgf.children) {
+    visit(child);
+    tree_.goTo(0);
   }
   sgfPath_ = path;
   applyTreeToBoard();
+  syncEnginePosition();
   renderer_->clearAnalysis();
   if (graph_) graph_->clear();
   statusWinrate_->setText(QStringLiteral("loaded %1 moves").arg(board_.moveNumber()));
@@ -506,10 +554,22 @@ void MainWindow::onSaveSgf() {
   const QString path = QFileDialog::getSaveFileName(
       this, QStringLiteral("Save SGF"), suggested, QStringLiteral("SGF files (*.sgf)"));
   if (path.isEmpty()) return;
-  SgfGame info;
-  info.size = board_.width();
-  info.komi = 7.5;
-  const std::string text = writeSgf(board_, info);
+  SgfTree sgfOut;
+  sgfOut.size = tree_.width();
+  sgfOut.komi = 7.5;
+  std::function<SgfTreeNode(int)> convert = [&](int id) {
+    const GameTree::Node& node = tree_.node(id);
+    SgfTreeNode out;
+    out.color = node.color;
+    out.x = node.x;
+    out.y = node.y;
+    out.pass = node.pass;
+    out.comment = node.comment;
+    for (const int child : node.children) out.children.push_back(convert(child));
+    return out;
+  };
+  for (const int child : tree_.children(0)) sgfOut.children.push_back(convert(child));
+  const std::string text = writeSgfTree(sgfOut);
   QFile file(path);
   if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
     QMessageBox::warning(this, QStringLiteral("SGF"), QStringLiteral("Cannot write the file."));

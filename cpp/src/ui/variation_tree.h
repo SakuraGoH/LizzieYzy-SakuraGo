@@ -24,6 +24,9 @@ class VariationTreeWidget : public QWidget {
 
  signals:
   void nodeSelected(int id);
+  void promoteRequested(int id);
+  void deleteRequested(int id);
+  void commentRequested(int id);
 
  private:
   void addNode(QTreeWidgetItem* parentItem, int id);

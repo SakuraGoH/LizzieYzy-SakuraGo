@@ -117,7 +117,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | 阶段 | 状态 | 说明 |
 |---|---|---|
 | 0 工具链/骨架 | ✅ | CMake 4.2 + MSVC 14.52；`cpp/` 工程可编译 |
-| 1 规则核心 | ✅ | 棋盘/提子/劫/自杀/pass/undo/Zobrist/SGF、规则集、数子、博弈树 GameTree（分支/主线/提拔/跳转） |
+| 1 规则核心 | ✅ | 棋盘/提子/劫/自杀/pass/undo/Zobrist、规则集、数子、博弈树（分支/主线/提拔/删除/解说）、SGF 完整树读写 |
 | 2 引擎层 | 🚧 | `GtpEngine` FIFO 队列、`Leelaz` 封装、`AnalysisInfo` 解析、`EngineMatch` 双引擎整局对战、野狐 AI 协议服务端（FARULE/FASTATUS/FAMOVE/FASKIP/FARESULT/AFPLAY/AFSKIP/AFGIVEUP）已通；与真实野狐客户端联调待做 |
 | 3 渲染 | 🚧 | 木纹/棋子/网格/星位/坐标/最后一手/落子交互 + 候选点圆圈 + 胜率图 + `theme.txt`（字体/纯色/阴影）|
 | 4 主界面 | 🚧 | 主窗口（落子/悔棋/跳转全部走 GameTree）+ 变化树面板 + 棋谱列表 + SGF + 主题切换 + 引擎/对战/野狐对话框 |
@@ -144,3 +144,5 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - `game_tree_test`：19 项断言通过（创建节点、重复着法复用、分支、主线、promote 切换主线、提子计数、自杀拒绝、pass 节点、路径查询）。
 - 主窗口已切换到 GameTree：落子/pass/悔棋/棋谱跳转/变化树点击都通过树节点，`applyTreeToBoard()` 从根到当前节点重建棋盘，`syncEnginePosition()` 同步引擎。
 - 变化树面板（QTreeWidget 版）显示 root→主线/分支，点击节点切换。
+- 变化树右键菜单：设为主线（promote）、删除分支、编辑解说；解说写入 SGF `C[]`。
+- SGF 读写升级为完整树：`parseSgfTree` / `writeSgfTree` 支持分支 `(;B[..])(;W[..])`、解说、pass（`B[]`/`W[tt]`），`sgf_tree_test` 15 项断言通过。

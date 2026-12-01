@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 #include <vector>
 
 #include "core/board.h"
@@ -19,6 +20,7 @@ class GameTree {
     int y = -1;
     Stone color = Stone::Empty;
     bool pass = false;
+    std::string comment;
   };
 
   explicit GameTree(int width = 19, int height = 19);
@@ -47,8 +49,12 @@ class GameTree {
   bool back();
   bool forward(int childIndex = 0);
   bool nextSibling();
-  /** Move `id` (and its ancestors) to the front of every sibling list. */
+  /** Move id (and its ancestors) to the front of every sibling list. */
   bool promote(int id);
+  /** Remove a branch (the node and all its descendants). */
+  bool removeSubtree(int id);
+  void setComment(int id, const std::string& comment);
+  const std::string& comment(int id) const;
 
   /** Node ids from the root following first children. */
   std::vector<int> mainLine() const;

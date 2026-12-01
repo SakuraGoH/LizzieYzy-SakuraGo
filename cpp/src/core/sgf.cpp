@@ -122,4 +122,179 @@ std::string writeSgf(const Board& board, const SgfGame& info) {
   return writeSgf(game);
 }
 
+
+namespace {
+
+std::string escapeValue(const std::string& value) {
+  std::string out;
+  for (const char c : value) {
+    if (c == '\\' || c == ']') out.push_back('\\');
+    out.push_back(c);
+  }
+  return out;
+}
+
+class TreeParser {
+ public:
+  explicit TreeParser(const std::string& text) : text_(text) {}
+
+  SgfTree parse() {
+    SgfTree tree;
+    skip();
+    if (peek() != '(') return tree;
+    const std::vector<SgfTreeNode> nodes = parseGameTree(tree);
+    if (!nodes.empty()) tree.children.push_back(nodes.front());
+    return tree;
+  }
+
+ private:
+  void skip() {
+    while (pos_ < text_.size() && std::isspace(static_cast<unsigned char>(text_[pos_]))) ++pos_;
+  }
+  char peek() { return pos_ < text_.size() ? text_[pos_] : '\0'; }
+  void expect(char c) {
+    skip();
+    if (peek() == c) ++pos_;
+  }
+
+  std::string parseValue() {
+    std::string value;
+    skip();
+    if (peek() != '[') return value;
+    ++pos_;
+    while (pos_ < text_.size()) {
+      const char c = text_[pos_++];
+      if (c == '\\' && pos_ < text_.size()) {
+        value.push_back(text_[pos_++]);
+        continue;
+      }
+      if (c == ']') break;
+      value.push_back(c);
+    }
+    return value;
+  }
+
+  void applyProperty(const std::string& ident, const std::string& value, SgfTreeNode& node,
+                     SgfTree& tree) {
+    if (ident == "B" || ident == "W") {
+      node.color = ident == "B" ? Stone::Black : Stone::White;
+      if (value.empty() || value == "tt") {
+        node.pass = true;
+      } else {
+        node.x = value[0] - 'a';
+        node.y = value[1] - 'a';
+      }
+    } else if (ident == "C") {
+      node.comment = value;
+      if (node.color == Stone::Empty && tree.comment.empty()) tree.comment = value;
+    } else if (ident == "SZ") {
+      const std::size_t colon = value.find(':');
+      tree.size = std::atoi(value.substr(0, colon).c_str());
+      if (tree.size < 2) tree.size = 19;
+    } else if (ident == "KM") {
+      tree.komi = std::atof(value.c_str());
+    } else if (ident == "PB") {
+      tree.playerBlack = value;
+    } else if (ident == "PW") {
+      tree.playerWhite = value;
+    }
+  }
+
+  SgfTreeNode parseNode(SgfTree& tree) {
+    SgfTreeNode node;
+    if (peek() == ';') ++pos_;
+    for (;;) {
+      skip();
+      if (!std::isupper(static_cast<unsigned char>(peek()))) break;
+      std::string ident;
+      while (std::isupper(static_cast<unsigned char>(peek()))) ident.push_back(text_[pos_++]);
+      for (;;) {
+        skip();
+        if (peek() != '[') break;
+        applyProperty(ident, parseValue(), node, tree);
+      }
+    }
+    return node;
+  }
+
+  std::vector<SgfTreeNode> parseGameTree(SgfTree& tree) {
+    expect('(');
+    std::vector<SgfTreeNode> nodes;
+    for (;;) {
+      skip();
+      if (peek() != ';') break;
+      nodes.push_back(parseNode(tree));
+    }
+    for (;;) {
+      skip();
+      if (peek() != '(') break;
+      std::vector<SgfTreeNode> sub = parseGameTree(tree);
+      if (!nodes.empty()) {
+        for (auto& node : sub) nodes.back().children.push_back(std::move(node));
+      }
+    }
+    expect(')');
+    if (nodes.empty()) return nodes;
+
+    // Fold the sequence into a parent/child chain.
+    for (int i = static_cast<int>(nodes.size()) - 2; i >= 0; --i) {
+      std::vector<SgfTreeNode> children;
+      children.push_back(std::move(nodes[static_cast<std::size_t>(i) + 1]));
+      children.insert(children.end(), nodes[static_cast<std::size_t>(i)].children.begin(),
+                      nodes[static_cast<std::size_t>(i)].children.end());
+      nodes[static_cast<std::size_t>(i)].children = std::move(children);
+    }
+    std::vector<SgfTreeNode> result;
+    result.push_back(std::move(nodes.front()));
+    return result;
+  }
+
+  const std::string& text_;
+  std::size_t pos_ = 0;
+};
+
+void writeNodeInline(std::ostream& os, const SgfTreeNode& node) {
+  if (node.color == Stone::Empty && node.comment.empty() && node.children.size() == 1) {
+    writeNodeInline(os, node.children.front());
+    return;
+  }
+  os << ";";
+  if (node.color != Stone::Empty) {
+    os << (node.color == Stone::Black ? "B[" : "W[");
+    if (!node.pass) os << static_cast<char>('a' + node.x) << static_cast<char>('a' + node.y);
+    os << "]";
+  }
+  if (!node.comment.empty()) os << "C[" << escapeValue(node.comment) << "]";
+  if (node.children.size() == 1) {
+    writeNodeInline(os, node.children.front());
+  } else {
+    for (const SgfTreeNode& child : node.children) {
+      os << "(";
+      writeNodeInline(os, child);
+      os << ")";
+    }
+  }
+}
+
+}  // namespace
+
+SgfTree parseSgfTree(const std::string& text) { return TreeParser(text).parse(); }
+
+std::string writeSgfTree(const SgfTree& tree) {
+  std::ostringstream os;
+  os << "(;GM[1]FF[4]CA[UTF-8]SZ[" << tree.size << "]KM[" << tree.komi << "]";
+  if (!tree.playerBlack.empty()) os << "PB[" << escapeValue(tree.playerBlack) << "]";
+  if (!tree.playerWhite.empty()) os << "PW[" << escapeValue(tree.playerWhite) << "]";
+  if (tree.children.size() == 1) {
+    writeNodeInline(os, tree.children.front());
+  } else {
+    for (const SgfTreeNode& child : tree.children) {
+      os << "(";
+      writeNodeInline(os, child);
+      os << ")";
+    }
+  }
+  os << ")";
+  return os.str();
+}
 }  // namespace lizzie
