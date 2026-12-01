@@ -44,14 +44,19 @@ if(LIZZIE_WITH_QT)
     src/engine/analysis.cpp
     src/engine/leelaz.cpp
     src/engine/engine_match.cpp
+    src/engine/fox_protocol.cpp
+    src/engine/fox_bridge.cpp
   )
-  target_link_libraries(lizzie_engine PUBLIC lizzie_core Qt6::Core)
+  target_link_libraries(lizzie_engine PUBLIC lizzie_core Qt6::Core Qt6::Network)
 
   add_executable(lizzie_qt src/app/main.cpp)
   target_link_libraries(lizzie_qt PRIVATE lizzie_ui lizzie_engine)
 
   add_executable(analysis_test tests/analysis_test.cpp)
   target_link_libraries(analysis_test PRIVATE lizzie_engine)
+
+  add_executable(fox_test tests/fox_test.cpp)
+  target_link_libraries(fox_test PRIVATE lizzie_engine)
 
   add_executable(engine_match_demo tests/engine_match_demo.cpp)
   target_link_libraries(engine_match_demo PRIVATE lizzie_engine)

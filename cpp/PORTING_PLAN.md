@@ -118,7 +118,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 |---|---|---|
 | 0 工具链/骨架 | ✅ | CMake 4.2 + MSVC 14.52；`cpp/` 工程可编译 |
 | 1 规则核心 | ✅ | 棋盘/提子/劫/自杀/pass/undo/Zobrist/SGF、规则集（中国/日本/韩国/AGA）、数子与形势判断、终局结果字符串 |
-| 2 引擎层 | 🚧 | `GtpEngine` FIFO 队列、`Leelaz` 封装、`AnalysisInfo` 解析、`EngineMatch` 双引擎整局对战已通；野狐直连待做 |
+| 2 引擎层 | 🚧 | `GtpEngine` FIFO 队列、`Leelaz` 封装、`AnalysisInfo` 解析、`EngineMatch` 双引擎整局对战、野狐 AI 协议服务端（FARULE/FASTATUS/FAMOVE/FASKIP/FARESULT/AFPLAY/AFSKIP/AFGIVEUP）已通；与真实野狐客户端联调待做 |
 | 3 渲染 | 🚧 | 木纹/棋子/网格/星位/坐标/最后一手/落子交互 + 候选点圆圈 + 胜率图 WinrateGraph |
 | 4 主界面 | 🚧 | 主窗口 + 菜单（File/Game/Engine/Help）+ 工具栏 + 加载引擎 + 实时分析 |
 | 5 对话框 | ⬜ | 未开始 |
@@ -134,3 +134,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - ngine_analyze：真实 KataGo 9 路对局两回合 + 3 秒连续分析，拿到 80 个候选，
   最佳着法 `G7 visits=2681 winrate=0.601 pv=G7 C3 E7 E3 F4`。
 - `engine_match_demo`：两个真实 KataGo 在 9 路上下了 20 手，逐手输出、终局棋盘一致，`max moves reached` 正常结束。
+- `fox_test`：21 项断言通过（包校验和、坐标换算、FARULE/FASTATUS/FAMOVE/FASKIP/FARESULT 分发、重复落子去重、AFPLAY 回包、TCP 收发）。
