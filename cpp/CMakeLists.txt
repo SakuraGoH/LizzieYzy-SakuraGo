@@ -93,6 +93,7 @@ if(LIZZIE_WITH_QT)
   add_executable(lizzie_qt src/app/main.cpp)
   target_link_libraries(lizzie_qt PRIVATE lizzie_ui lizzie_engine)
   target_compile_definitions(lizzie_ui PRIVATE LIZZIE_VERSION="${PROJECT_VERSION}")
+  target_compile_definitions(lizzie_qt PRIVATE LIZZIE_VERSION="${PROJECT_VERSION}")
 
   add_executable(ui_smoke_test tests/ui_smoke_test.cpp)
   target_link_libraries(ui_smoke_test PRIVATE lizzie_ui)

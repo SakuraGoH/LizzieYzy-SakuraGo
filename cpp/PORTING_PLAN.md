@@ -309,3 +309,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 纯棋谱保存：`File → Save pure SGF (no comments)...`（Ctrl+Shift+S）只导出主线着法，去掉解说/标记/分支，对应 Java 的「保存纯净棋谱」；`ui_smoke_test` 增加校验（33 项）。
 - 纯分支棋谱：`File → Save pure branch SGF...`（Ctrl+Alt+S）只导出当前分支的着法；`ui_smoke_test` 校验其在主线末端与纯净棋谱一致（34 项）。
 - 纯色棋子美化：主题未使用棋子贴图时，用径向渐变绘制黑白子（高光+边缘），替代原平涂圆形。
+- 命令行：新增 `--version` / `--help`（无需启动界面即可查看版本与用法），README 增加命令行说明。

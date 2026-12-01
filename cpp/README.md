@@ -73,6 +73,15 @@ panels and an end-to-end UI run.
 - Rule set selection (Chinese/Japanese/Korean/AGA) and KataGo engine parameters.
 - Batch analysis CSV export, HTML report export, clipboard SGF import/export.
 
+## Command line
+
+```
+lizzie.exe [theme-directory] [record.sgf] [--smoke] [--version] [--help]
+```
+
+`--version` prints the build version, `--help` prints this usage, `--smoke` runs
+the headless self-test that writes `smoke.png`.
+
 ## Test suite
 
 ```powershell

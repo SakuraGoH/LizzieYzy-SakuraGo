@@ -36,6 +36,24 @@ QString resolveThemeDir(const QString& requested) {
 }  // namespace
 
 int main(int argc, char** argv) {
+  for (int i = 1; i < argc; ++i) {
+    const std::string arg(argv[i]);
+    if (arg == "--version" || arg == "-v") {
+      std::printf("LizzieYzy C++ %s\n", LIZZIE_VERSION);
+      return 0;
+    }
+    if (arg == "--help" || arg == "-h") {
+      std::printf(
+          "LizzieYzy C++ %s\n"
+          "usage: lizzie.exe [theme-directory] [record.sgf] [--smoke]\n"
+          "  theme-directory  load a theme folder (theme.txt + images)\n"
+          "  record.sgf       open a record on start\n"
+          "  --smoke          headless self-test that saves smoke.png\n"
+          "  --version        print the version and exit\n",
+          LIZZIE_VERSION);
+      return 0;
+    }
+  }
   QApplication app(argc, argv);
 
   bool smoke = false;
