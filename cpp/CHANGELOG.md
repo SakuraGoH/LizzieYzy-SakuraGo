@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2 — board details
+
+- Board rendering: translucent ghost stone over empty points, a yellow focus ring on
+  the hovered stone and a red PASS marker for pass moves.
+- Tests unchanged (twenty-two suites, 45 smoke assertions).
+
 ## 0.5.1 — drawing and deployment checks
 
 - Freehand drawing on the board (View -> Draw on board, Clear drawing), the local
