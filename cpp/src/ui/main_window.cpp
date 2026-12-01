@@ -280,6 +280,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   marginPercent_ = settings.value(QStringLiteral("view/marginPercent"), 6).toInt();
   fontScalePercent_ = settings.value(QStringLiteral("view/fontScalePercent"), 100).toInt();
   suggestionLimit_ = settings.value(QStringLiteral("view/suggestionLimit"), 5).toInt();
+  autoPlayDelayMs_ = settings.value(QStringLiteral("engine/autoPlayDelay"), 800).toInt();
   autoSaveDir_ = settings.value(QStringLiteral("save/dir"), QString()).toString();
   renderer_->setMarginFactor(marginPercent_ / 100.0);
   renderer_->setFontScale(fontScalePercent_ / 100.0);
@@ -595,6 +596,7 @@ void MainWindow::createMenus() {
     values.suggestionLimit = suggestionLimit_;
     values.rankMoves = QSettings().value(QStringLiteral("view/rankMoves"), 0).toInt();
     values.autoSaveDir = autoSaveDir_;
+    values.autoPlayDelayMs = autoPlayDelayMs_;
     SettingsDialog dialog(values, this);
     if (dialog.exec() != QDialog::Accepted) return;
     const SettingsDialog::Values result = dialog.values();
@@ -608,6 +610,8 @@ void MainWindow::createMenus() {
     suggestionLimit_ = result.suggestionLimit;
     QSettings().setValue(QStringLiteral("view/rankMoves"), result.rankMoves);
     autoSaveDir_ = result.autoSaveDir;
+    autoPlayDelayMs_ = result.autoPlayDelayMs;
+    QSettings().setValue(QStringLiteral("engine/autoPlayDelay"), autoPlayDelayMs_);
     renderer_->setMarginFactor(marginPercent_ / 100.0);
     updateMoveRanks();
     renderer_->setFontScale(fontScalePercent_ / 100.0);
@@ -1670,7 +1674,8 @@ void MainWindow::onShowScore() {
   const ScoreResult score = scoreBoard(board_, config_.komi, ruleSet_.scoring);
   const QString text =
       QStringLiteral("%1\n\nBlack: %2 territory + %3 stones = %4\n"
-                     "White: %5 territory + %6 stones + %7 komi = %8\nNeutral: %9 points")
+                     "White: %5 territory + %6 stones + %7 komi = %8\nNeutral: %9 points\n"
+                     "Captures: black %10, white %11")
           .arg(QString::fromStdString(score.resultString()))
           .arg(score.blackTerritory)
           .arg(score.blackAlive)
@@ -1679,7 +1684,9 @@ void MainWindow::onShowScore() {
           .arg(score.whiteAlive)
           .arg(score.komi, 0, 'f', 1)
           .arg(score.whiteScore(), 0, 'f', 1)
-          .arg(score.neutralPoints);
+          .arg(score.neutralPoints)
+          .arg(score.blackCaptures)
+          .arg(score.whiteCaptures);
   QMessageBox::information(this, QStringLiteral("Score"), text);
 }
 

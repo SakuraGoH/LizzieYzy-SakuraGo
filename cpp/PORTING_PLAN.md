@@ -319,3 +319,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 跳转导航：`Game → Go to move...`（Ctrl+G 输入手数）、`Go to start`（Home）、`Go to end`（End）；`ui_smoke_test` 增加起止跳转断言（37 项）。
 - 引擎启动失败提示：`startEngine` 失败时弹窗给出完整命令与排查提示（对应 EngineFailedMessage）；Help 菜单新增「Manual (online)」链接。
 - 对局统计：`Game → Game statistics...` 显示手数、双方提子、平均胜率、失误数与解说条数；`ui_smoke_test` 增加统计文本断言（38 项）。
+- 设置补充：Settings 新增 `Auto-play delay`（100–10000ms，记忆并用于自动对弈间隔）；数子对话框补充双方提子信息。

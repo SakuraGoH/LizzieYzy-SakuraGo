@@ -50,6 +50,12 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   rankMoves_->setSpecialValueText(QStringLiteral("all"));
   rankMoves_->setValue(values.rankMoves);
 
+  autoPlayDelay_ = new QSpinBox(this);
+  autoPlayDelay_->setRange(100, 10000);
+  autoPlayDelay_->setSingleStep(100);
+  autoPlayDelay_->setSuffix(QStringLiteral(" ms"));
+  autoPlayDelay_->setValue(values.autoPlayDelayMs);
+
   auto* dirRow = new QHBoxLayout();
   autoSaveDir_ = new QLineEdit(values.autoSaveDir, this);
   autoSaveDir_->setPlaceholderText(QStringLiteral("save (next to the executable)"));
@@ -70,6 +76,7 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   form->addRow(QStringLiteral("Font scale"), fontScale_);
   form->addRow(QStringLiteral("Suggestion circles"), suggestions_);
   form->addRow(QStringLiteral("Quality marks (last N)"), rankMoves_);
+  form->addRow(QStringLiteral("Auto-play delay"), autoPlayDelay_);
   form->addRow(QStringLiteral("Auto-save folder"), dirRow);
 
   auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -89,6 +96,7 @@ SettingsDialog::Values SettingsDialog::values() const {
   result.fontScalePercent = fontScale_->value();
   result.suggestionLimit = suggestions_->value();
   result.rankMoves = rankMoves_->value();
+  result.autoPlayDelayMs = autoPlayDelay_->value();
   result.autoSaveDir = autoSaveDir_->text().trimmed();
   return result;
 }

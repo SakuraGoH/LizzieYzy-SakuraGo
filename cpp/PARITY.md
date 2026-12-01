@@ -49,7 +49,7 @@ not applicable (external service or platform specific), ❌ not ported.
 | Record browser | ✅ | folder list with SGF/GIB metadata preview |
 | Board editor / board size | ✅ | set up position, drag painting, quick 9/11/13/19 size switch |
 | Menus: New/Open/Save/Export/Share helpers | ✅ | SGF (normal, pure main line, pure branch), GIB import, clipboard, HTML report, images, CSV |
-| Theme + config | ✅ | theme.txt assets, config.txt engine list and ui keys |
+| Theme + config | ✅ | theme.txt assets, config.txt engine list and ui keys, settings incl. auto-play delay |
 | First use / about / manual / shortcuts / system info / update | ✅ | first-use dialog, About, online manual link, shortcut list, system information and Check for updates |
 | Feidao UI (menu, status, engine pass) | ✅ | `Game → Feidao game` |
 
