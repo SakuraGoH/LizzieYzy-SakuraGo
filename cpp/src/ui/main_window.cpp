@@ -50,6 +50,7 @@
 #include "ui/engine_pk_dialog.h"
 #include "ui/fox_dialog.h"
 #include "ui/gtp_console_dialog.h"
+#include "ui/settings_dialog.h"
 #include "ui/float_board.h"
 #include "ui/move_list.h"
 #include "ui/sound.h"
@@ -360,8 +361,28 @@ void MainWindow::createMenus() {
   });
   soundEnabled_ = soundAction->isChecked();
   fileMenu->addAction(QStringLiteral("Theme..."), this, &MainWindow::onChooseTheme);
-  fileMenu->addAction(QStringLiteral("Theme settings..."), this, [this]() {
-    ThemeSettingsDialog dialog(this);
+  fileMenu->addAction(QStringLiteral("Settings..."), this, [this]() {
+    SettingsDialog::Values values;
+    values.playPonder = config_.playPonder;
+    values.sound = soundEnabled_;
+    values.autoSave = autoSave_;
+    values.showCoordinates = renderer_->showCoordinates();
+    values.analyzeIntervalMs = analyzeIntervalMs_;
+    SettingsDialog dialog(values, this);
+    if (dialog.exec() != QDialog::Accepted) return;
+    const SettingsDialog::Values result = dialog.values();
+    config_.playPonder = result.playPonder;
+    soundEnabled_ = result.sound;
+    autoSave_ = result.autoSave;
+    renderer_->setShowCoordinates(result.showCoordinates);
+    analyzeIntervalMs_ = result.analyzeIntervalMs;
+    QSettings().setValue(QStringLiteral("sound"), soundEnabled_);
+    QSettings().setValue(QStringLiteral("autoSave"), autoSave_);
+    const QString configPath = AppConfig::defaultPath();
+    if (!configPath.isEmpty()) config_.saveTo(configPath);
+    renderer_->update();
+  });
+  fileMenu->addAction(QStringLiteral("Theme settings..."), this, [this]() {    ThemeSettingsDialog dialog(this);
     connect(&dialog, &ThemeSettingsDialog::changed, this, [this]() {
       renderer_->update();
       const QString uiFont = Theme::instance().uiFontName;
@@ -1307,7 +1328,7 @@ void MainWindow::onToggleAnalyze() {
   }
   analyzing_ = analyzeAction_->isChecked();
   if (analyzing_) {
-    engine_->beginAnalyze(board_.blacksTurn() ? Stone::Black : Stone::White, 100);
+    engine_->beginAnalyze(board_.blacksTurn() ? Stone::Black : Stone::White, analyzeIntervalMs_);
   } else {
     engine_->stopAnalyze();
   }
@@ -1396,7 +1417,7 @@ void MainWindow::onGenmove(const QString& move) {
 void MainWindow::restartAnalysisIfNeeded() {
   if (!engine_ || !analyzing_) return;
   engine_->stopAnalyze();
-  engine_->beginAnalyze(board_.blacksTurn() ? Stone::Black : Stone::White, 100);
+  engine_->beginAnalyze(board_.blacksTurn() ? Stone::Black : Stone::White, analyzeIntervalMs_);
 }
 
 void MainWindow::updateStatus() {

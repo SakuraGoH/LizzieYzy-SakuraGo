@@ -186,7 +186,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | WinrateGraph | ✅ |
 | GameInfoDialog | ✅ |
 | GtpConsolePane | ✅ 新增 GTP 控制台 |
-| ConfigDialog2 / FirstUseSettings / AnalysisSettings | ⏳ 引擎管理 + 主题设置；⏳ 完整配置项 |
+| ConfigDialog2 / FirstUseSettings / AnalysisSettings | ⏳ 引擎管理 + 主题设置 + 设置对话框（ponder/音效/自动保存/坐标/分析间隔）；⏳ 其余配置项 |
 | AnalysisFrame / AnalysisTable / AnalysisPartGame | ❌ 多局批量分析界面 |
 | AutoPlay | ❌ 自动对局调度 |
 | EnginePkConfig | ⏳ 引擎对战/PK 对话框 |

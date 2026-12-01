@@ -1,0 +1,35 @@
+#pragma once
+
+#include <QDialog>
+
+class QCheckBox;
+class QSpinBox;
+
+namespace lizzie::ui {
+
+/** Central place for the everyday options (ponder, sound, auto-save, ...). */
+class SettingsDialog : public QDialog {
+  Q_OBJECT
+
+ public:
+  struct Values {
+    bool playPonder = true;
+    bool sound = true;
+    bool autoSave = false;
+    bool showCoordinates = true;
+    int analyzeIntervalMs = 100;
+  };
+
+  explicit SettingsDialog(const Values& values, QWidget* parent = nullptr);
+
+  Values values() const;
+
+ private:
+  QCheckBox* ponder_ = nullptr;
+  QCheckBox* sound_ = nullptr;
+  QCheckBox* autoSave_ = nullptr;
+  QCheckBox* coordinates_ = nullptr;
+  QSpinBox* interval_ = nullptr;
+};
+
+}  // namespace lizzie::ui

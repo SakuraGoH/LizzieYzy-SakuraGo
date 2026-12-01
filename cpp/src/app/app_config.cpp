@@ -97,6 +97,7 @@ bool AppConfig::saveTo(const QString& filePath) const {
     engineArray.append(object);
   }
   leelaz.insert(QStringLiteral("engine-settings-list"), engineArray);
+  leelaz.insert(QStringLiteral("play-ponder"), playPonder);
   root.insert(QStringLiteral("leelaz"), leelaz);
 
   QJsonObject ui = root.value(QStringLiteral("ui")).toObject();
