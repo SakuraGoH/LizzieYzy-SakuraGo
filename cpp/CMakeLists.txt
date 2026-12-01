@@ -1,0 +1,48 @@
+cmake_minimum_required(VERSION 3.20)
+project(LizzieYzyCpp VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_AUTOMOC ON)
+
+if(MSVC)
+  add_compile_options(/utf-8 /W4 /permissive-)
+  add_compile_definitions(_CRT_SECURE_NO_WARNINGS NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
+
+# ---- core: rules / sgf / history (framework independent) ----
+add_library(lizzie_core STATIC
+  src/core/zobrist.cpp
+  src/core/board.cpp
+  src/core/sgf.cpp
+)
+target_include_directories(lizzie_core PUBLIC src)
+target_compile_features(lizzie_core PUBLIC cxx_std_20)
+
+# ---- console test harness for the core ----
+add_executable(lizzie_rules_test tests/rules_test.cpp)
+target_link_libraries(lizzie_rules_test PRIVATE lizzie_core)
+
+# ---- Qt layer: UI + engine ----
+option(LIZZIE_WITH_QT "Build the Qt Widgets GUI" OFF)
+if(LIZZIE_WITH_QT)
+  find_package(Qt6 REQUIRED COMPONENTS Core Widgets Network)
+
+  add_library(lizzie_ui STATIC
+    src/ui/theme.cpp
+    src/ui/board_renderer.cpp
+  )
+  target_link_libraries(lizzie_ui PUBLIC lizzie_core Qt6::Widgets)
+
+  add_library(lizzie_engine STATIC
+    src/engine/gtp_engine.cpp
+  )
+  target_link_libraries(lizzie_engine PUBLIC lizzie_core Qt6::Core)
+
+  add_executable(lizzie_qt src/app/main.cpp)
+  target_link_libraries(lizzie_qt PRIVATE lizzie_ui lizzie_engine)
+
+  add_executable(engine_smoke tests/engine_smoke.cpp)
+  target_link_libraries(engine_smoke PRIVATE lizzie_engine)
+endif()

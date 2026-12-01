@@ -1,0 +1,131 @@
+# Java → C++ 重构计划（LizzieYzy-SakuraGo）
+
+> 目标：把现有 Java 版 **199 个源文件 / 111,839 行**（其中 GUI 132 个文件 / 81,682 行）全部用 C++ 重写，
+> 功能与 Java 版一一对应，不删减任何功能；所有图片资源（`assets/**`、`newtheme/**`）继续使用同一批文件。
+
+## 0. 现状（第 0 阶段，已完成）
+
+- 工具链：CMake 4.2.3 + MSVC 14.52（Visual Studio 18 2026，x64），已验证可编译。
+- 已建立 `cpp/` 工程骨架并跑通：
+  - `src/core/zobrist.*`：Zobrist 哈希
+  - `src/core/board.*`：棋盘 / 提子 / 自杀 / 简单劫 / pass / undo / 历史节点
+  - `src/core/sgf.*`：SGF 解析与保存（主分支）
+  - `tests/rules_test.cpp`：22 项断言全部通过（提子、禁入、劫、pass、undo、SGF 往返）
+- GUI 框架尚未引入（`-DLIZZIE_WITH_QT=ON` 时才会构建 GUI 目标）。
+
+## 1. 技术选型（待确认）
+
+| Java | C++ 方案 |
+|---|---|
+| Swing / AWT | **Qt 6 Widgets**（菜单、工具栏、表格、对话框、文本编辑与现有 UI 最接近） |
+| Graphics2D / BufferedImage | `QPainter` / `QImage`（棋盘、棋子、标记、胜率图全部自绘） |
+| org.json | nlohmann/json（header-only） |
+| ProcessBuilder（引擎进程） | `QProcess`（异步读写、独立 stderr 线程） |
+| ServerSocket / Socket（野狐直连、readboard） | `QTcpServer` / `QTcpSocket` |
+| HttpURLConnection / okhttp（棋谱搜索、分享、贡献） | `QNetworkAccessManager` |
+| Properties 国际化（7 个语言） | 自研轻量 i18n（同一批 `.properties` 文件直接读，保持文案不变） |
+| java.util.Timer / Swing Timer | `QTimer` |
+| SplashScreen-Image | `QSplashScreen`（继续用 `assets/splash.png`） |
+| Robot / JNA（已废弃的鼠标调用） | Win32 API（沿用现在 `SilentClicker` / `WindowFocusHelper` 的做法） |
+
+## 2. 模块映射（按 Java 包）
+
+| Java 包 | 文件 | 行数 | C++ 目标目录 |
+|---|---:|---:|---|
+| `rules` | 20 | 11,712 | `src/core/`（棋盘、历史、SGF、规则、贴目、死活、数子） |
+| `analysis` | 25 | 12,339 | `src/engine/`（GTP 进程、genmove、引擎对战、野狐直连、裁判引擎、认输/读秒） |
+| `fox` | 5 | 761 | `src/engine/fox/`（Fox 协议解析、桥接、直连控制） |
+| `theme` | 1 | 368 | `src/ui/theme/`（主题图片、颜色、字体） |
+| `util` | 11 | 1,694 | `src/util/`（工具、i18n、静默点击、窗口焦点、内存清理） |
+| `lizzie`（入口） | 5 | 3,283 | `src/app/`（启动、全局状态、版本检查） |
+| `gui` | 132 | 81,682 | `src/ui/`（主窗口、渲染、工具栏、菜单、全部对话框） |
+
+## 3. 阶段划分与验收标准
+
+每个阶段都以「可编译 + 可运行 + 与 Java 版行为一致」为退出门槛。
+
+### 阶段 1：规则核心（进行中）
+- 棋盘/提子/劫/自杀、历史树（分支、undo/redo）、SGF 读写、贴目、规则（中国/日本/韩国…）、数子/形势判断。
+- 退出：与 Java 版对同一批 SGF 的着法、提子数、终局结果一致（脚本对比）。
+
+### 阶段 2：引擎层
+- GTP 进程管理（KataGo / Leela Zero / Sai / Sayuri 不同命令族）、分析流解析、genmove、ponder、
+  引擎对战（单局/批量/多道）、认输与读秒、裁判引擎、野狐协议直连（FoxBridge/FoxDirectController）。
+- 退出：能加载两个真实引擎完成一整局对战，GTP 日志与 Java 版一致。
+
+### 阶段 3：棋盘渲染
+- `BoardRenderer` 平移：主题木纹/棋子/阴影图片、最后一手、选点、变化图、领地、胜率、坐标、玩家名、
+  漂浮棋盘 FloatBoard、小棋盘 SubBoard、独立棋盘窗口。
+- 退出：同一局面截图与 Java 版逐像素近似（同主题、同尺寸）。
+
+### 阶段 4：主界面与交互
+- 主窗口、菜单栏（约 9,300 行 Menu 的全部菜单项）、底部工具栏、输入（鼠标/滚轮/快捷键）、
+  棋谱列表、变化树、胜率图、评论面板、GTP 控制台。
+- 退出：所有菜单项可用，快捷键与 Java 版一致。
+
+### 阶段 5：全部对话框与设置
+- 132 个 GUI 类逐一对应：对局设置、引擎设置、KataGo 参数、主题/界面设置、分享、贡献、
+  棋谱搜索、野狐棋谱、截图死活题、绘图板、命令历史、设备信息等。
+- 退出：清单逐项打勾，无缺项。
+
+### 阶段 6：外部工具与集成
+- `readboard.exe` / `readboard_java` 调用与协议、FoxSgfsDownload、clockHelper、
+  Fox 直连端口、剪贴板、文件对话框、SGF 批量处理。
+- 退出：与 Java 版同样的外部程序调用路径。
+
+### 阶段 7：打包与回归
+- 单文件发布目录、图标、启动画面、配置迁移（读取现有 `config.txt`/`persist`）。
+- 退出：把 `lizzie-yzy2.5.3-shaded.jar` 换成 C++ 可执行文件后，现有用户配置可直接使用。
+
+## 4. 功能对照清单（GUI 类，132 个）
+
+`AnalysisFrame, AnalysisPartGame, AnalysisSettings, AnalysisTable, AutoPlay, AwareScaled, BatchShareFrame,
+BoardRenderer, BoardToast, BottomToolbar, BrowserFrame, BrowserInitializing, CaptureTsumeGoFrame,
+CaptureTsumeGoSettings, CheckVersion, ChooseMoreEngine, CommandHistoryDialog, ConfigDialog2,
+ContributeSettings, ContributeView, Controller, DemoScrollBarUI, DemoScrollBarUI2, DeviceInfoDialog,
+Discribe, DoubleDocument, DrawPainting, EditShareFrame, EngineData, EngineFailedMessage, EngineParameter,
+EnginePkConfig, EstimateResults, FastCommands, FeidaoControls, FileFilterTest1, FileFilterTest2,
+FirstUseSettings, FloatBoard, FloatBoardRenderer, FoxDirectWindow, FoxSgfsLauncher, GameInfoDialog,
+GetEngineLine, GtpConsolePane, HtmlMessage, IndependentMainBoard, IndependentSubBoard, Input,
+InputIndependentMainBoard, InputIndependentSubboard, InputSubboard, IntDocument, JFontButton,
+JFontCheckBox, JFontCheckBoxMenuItem, JFontComboBox, JFontLabel, JFontMenu, JFontMenuItem,
+JFontRadioButton, JFontTextArea, JFontTextField, JIMSendTextPane, JPaintTextPane, KomiDocument,
+LizzieFrame, LoadEngine, Loggin, Manual, Menu, Message, ModifiedFlowLayout, MoreEngines,
+MoveListFrame, MovenumberDialog, NewAnaGameDialog, NewEngineGameDialog, NewGameDialog, OnlineDialog,
+OtherPrograms, PanelWithToolTips, PrivateKifuSearch, ProgramData, PublicKifuSearch, RemoteEngineData,
+RemoteEngineSettings, RightClickMenu, RightClickMenu2, ScoreResult, SelectInfo, SetAiTimes,
+SetAnaGameRandomStart, SetAnalysisRules, SetBoardSize, SetCustomMode, SetDelayShowCandidates,
+SetDiffAnalyze, SetEstimateParam, SetFrameFontSize, SetKataEngines, SetKataPDA, SetKataRules, SetKomi,
+SetLeelaEngines, SetMatchAiPara, SetReplayTime, SetShareLabel, SetThreshold, SgfWinLossList, ShareFrame,
+ShareMessage, SMessage, SocketCheckVersion, SocketEditFile, SocketGetFile, SocketKifuSearch, SocketLoggin,
+SocketUpfile, StartAnaDialog, StatisticsThreshold, SubBoardRenderer, SuggestionInfoOrderSettings,
+TempGameData, ToolbarPositionConfig, TsumeGoFrame, UiMemoryCleaner, VariationTree, VariationTreeBig,
+VisitsTemp, WaitForAnalysis, WinrateGraph`
+
+## 5. 风险与说明
+
+1. **工作量**：111,839 行 Java（GUI 占 73%）按 1:1 重写是多人月级别；本计划按阶段交付，每阶段可运行。
+2. **UI 一致性**：Swing 的 GridBagLayout 需要逐面板手工换算；Qt 布局不完全等价，外观允许像素级差异，
+   功能与操作路径必须一致。
+3. **性能预期**：搜索强度由 KataGo 决定，C++ 重写主要收益在启动速度、内存占用与棋盘重绘；
+   不会提升棋力，这一点需要预期一致。
+4. **配置兼容**：直接读现有 `config.txt` / `persist`，避免用户重新设置。
+5. **飞刀围棋等自研功能**：与 Java 版同规则（窗口 15~58 / 15~64、同色连下、引擎补 pass）。
+
+## 6. 进度记录
+
+| 阶段 | 状态 | 说明 |
+|---|---|---|
+| 0 工具链/骨架 | ✅ | CMake 4.2 + MSVC 14.52；`cpp/` 工程可编译 |
+| 1 规则核心 | 🚧 | 棋盘/提子/劫/自杀/pass/undo/Zobrist/SGF 已通；规则集、数子待做 |
+| 2 引擎层 | 🚧 | `GtpEngine`（QProcess）已能启动 KataGo 1.18.2 并 genmove 成功；分析流/对战管理待做 |
+| 3 渲染 | 🚧 | `BoardRenderer` 已还原木纹/棋子/网格/星位/坐标/最后一手/落子交互 |
+| 4 主界面 | ⬜ | 未开始 |
+| 5 对话框 | ⬜ | 未开始 |
+| 6 外部工具 | ⬜ | 未开始 |
+| 7 打包 | ⬜ | 未开始 |
+
+已验证：
+- `lizzie_rules_test`：22 项断言全部通过。
+- `lizzie_qt --smoke`：用 `assets/newtheme` 的 board.png/black.png/white.png 渲染出 19 路棋盘与棋子。
+- `engine_smoke`：真实 KataGo，`name`/`version`/`genmove B` 全部返回正常（R15）。

@@ -1,0 +1,56 @@
+#pragma once
+
+#include <QPoint>
+#include <QRect>
+#include <QWidget>
+#include <optional>
+
+#include "core/board.h"
+
+namespace lizzie::ui {
+
+/** Qt port of `BoardRenderer`: draws the board, stones, coordinates and markers. */
+class BoardRenderer : public QWidget {
+  Q_OBJECT
+
+ public:
+  explicit BoardRenderer(QWidget* parent = nullptr);
+
+  void setBoard(Board* board);
+  Board* board() const { return board_; }
+  void setShowCoordinates(bool show);
+  bool showCoordinates() const { return showCoordinates_; }
+
+  QPointF pointFromCoord(int x, int y) const;
+  std::optional<QPoint> coordFromPoint(const QPointF& p) const;
+
+ signals:
+  void movePlayed(int x, int y, Stone color);
+
+ protected:
+  void paintEvent(QPaintEvent* event) override;
+  void mouseMoveEvent(QMouseEvent* event) override;
+  void mouseReleaseEvent(QMouseEvent* event) override;
+  void leaveEvent(QEvent* event) override;
+  void keyPressEvent(QKeyEvent* event) override;
+
+ private:
+  void computeMetrics();
+  void drawBoard(QPainter& p);
+  void drawGrid(QPainter& p);
+  void drawStarPoints(QPainter& p);
+  void drawCoordinates(QPainter& p);
+  void drawStones(QPainter& p);
+  void drawLastMove(QPainter& p);
+  void drawHover(QPainter& p);
+  void drawStatus(QPainter& p);
+
+  Board* board_ = nullptr;
+  QRect boardRect_;
+  double cell_ = 0.0;
+  int margin_ = 0;
+  bool showCoordinates_ = true;
+  std::optional<QPoint> hover_;
+};
+
+}  // namespace lizzie::ui
