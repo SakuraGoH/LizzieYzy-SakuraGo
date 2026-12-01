@@ -97,6 +97,9 @@ if(LIZZIE_WITH_QT)
   add_executable(ui_smoke_test tests/ui_smoke_test.cpp)
   target_link_libraries(ui_smoke_test PRIVATE lizzie_ui)
 
+  add_executable(feidao_engine_demo tests/feidao_engine_demo.cpp)
+  target_link_libraries(feidao_engine_demo PRIVATE lizzie_ui)
+
   add_executable(feidao_demo tests/feidao_demo.cpp)
   target_link_libraries(feidao_demo PRIVATE lizzie_ui)
 
