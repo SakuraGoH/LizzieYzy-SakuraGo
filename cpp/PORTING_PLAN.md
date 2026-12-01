@@ -233,3 +233,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 引擎参数：`Engine → Engine parameters...` 设置 maxVisits / maxPlayouts / maxTime / pondering，通过 `kata-set-param` 下发并在引擎启动时自动应用；新增 `engine_command` 工具用于验证任意 GTP 命令（已确认 `kata-list-params`、`kata-get-param`、`kata-set-param` 可用）。
 - 终局处理：连续两次 pass 自动用数子结果写入 `RE` 并提示 `game over: B+3.5`；`Game → Resign` 写入 `W+R`/`B+R`；两者都会触发自动保存。
 - 规则选择：`Game → Rules`（中国/日本/韩国/AGA）切换后通过 `kata-set-rules` 下发引擎，数子/终局判定使用对应计分法，选择记入 QSettings 并在启动时恢复。
+- 第 66 轮回归：`test.ps1` 已含 10 个套件（新增 readboard_test）全部 PASS；重新打包 zip 15.4 MB，打包目录 smoke 正常。

@@ -61,9 +61,9 @@ be reused as is.
 pwsh cpp/scripts/test.ps1
 ```
 
-Builds in Release and runs every console test (rules, game tree, SGF tree, GIB,
-coordinates, analysis parsing, theme, and the headless UI smoke test with the
-offscreen platform). All eight suites currently pass.
+Builds in Release and runs every test (rules, game tree, SGF tree, GIB,
+coordinates, analysis parsing, theme, tsumego progress, readboard protocol and
+the headless UI smoke test). All ten suites currently pass.
 
 ## Packaging
 
@@ -86,11 +86,16 @@ Implemented:
   GIB, open/save, recent files, drag & drop, command line, board image export
   and tsumego region capture.
 - Analysis: live engine analysis with winrate graph, score lead, per-move
-  winrate history in the move list and variation tree, batch analysis over the
-  main line / current branch, multi-file batch analysis, GTP console, engine
-  match, engine PK, engine self-play.
+  winrate history and blunder markers, ownership heatmap and hover ownership,
+  hints, batch analysis over the main line / current branch, multi-file batch
+  analysis, GTP console, engine parameters (kata-set-param), engine match,
+  engine PK, engine self-play.
 - Fox: AI protocol server (FARULE/FASTATUS/FAMOVE/FASKIP/FARESULT/AFPLAY/
   AFSKIP/AFGIVEUP) with auto-play toggle and connection indicator, auto-save.
+- Readboard: client for the external recognition tool (TCP line protocol) plus
+  a connection dialog that loads a recognised position into the tree.
+- Rules: Chinese / Japanese / Korean / AGA forwarded with kata-set-rules and used
+  by the scorer; automatic game end on two passes and resign.
 - Config: reads the Java `config.txt` (engines, board size, theme, feidao flags),
   writes back engines/board/theme/play-ponder, first-run assistant, settings and
   theme dialogs, time control with a countdown clock, sound effects, splash.
