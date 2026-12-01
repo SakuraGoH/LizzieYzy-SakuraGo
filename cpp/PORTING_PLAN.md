@@ -209,3 +209,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 独立副棋盘：`View → Independent board...` 打开第二个棋盘，拥有独立 `GameTree` 与独立引擎实例，可单独 Pass/悔棋/engine move。
 - 时间控制联调：`engine_match_demo` 支持主时间/读秒参数，真实双 KataGo 带 `time_settings 600 30 5` 跑完 6 手无错误。
 - `cpp/README.md` 功能清单已按当前实现更新。
+- 显示与保存设置：设置对话框新增棋盘边距（3–15%）、字体缩放（60–200%）、候选圈数量（1–20）、自动保存目录；全部持久化到 QSettings 并即时生效。

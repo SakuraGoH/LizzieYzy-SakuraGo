@@ -3,6 +3,7 @@
 #include <QDialog>
 
 class QCheckBox;
+class QLineEdit;
 class QSpinBox;
 
 namespace lizzie::ui {
@@ -18,6 +19,10 @@ class SettingsDialog : public QDialog {
     bool autoSave = false;
     bool showCoordinates = true;
     int analyzeIntervalMs = 100;
+    int marginPercent = 6;
+    int fontScalePercent = 100;
+    int suggestionLimit = 5;
+    QString autoSaveDir;
   };
 
   explicit SettingsDialog(const Values& values, QWidget* parent = nullptr);
@@ -30,6 +35,10 @@ class SettingsDialog : public QDialog {
   QCheckBox* autoSave_ = nullptr;
   QCheckBox* coordinates_ = nullptr;
   QSpinBox* interval_ = nullptr;
+  QSpinBox* margin_ = nullptr;
+  QSpinBox* fontScale_ = nullptr;
+  QSpinBox* suggestions_ = nullptr;
+  QLineEdit* autoSaveDir_ = nullptr;
 };
 
 }  // namespace lizzie::ui

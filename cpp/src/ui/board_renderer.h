@@ -42,6 +42,12 @@ class BoardRenderer : public QWidget {
   void clearTerritory();
   bool showCoordinates() const { return showCoordinates_; }
   void setZoom(double zoom);
+  void setMarginFactor(double factor);
+  double marginFactor() const { return marginFactor_; }
+  void setFontScale(double scale);
+  double fontScale() const { return fontScale_; }
+  void setSuggestionLimit(int limit);
+  int suggestionLimit() const { return suggestionLimit_; }
   double zoom() const { return zoom_; }
 
   QPointF pointFromCoord(int x, int y) const;
@@ -87,6 +93,9 @@ class BoardRenderer : public QWidget {
   MarkupTool markupTool_ = MarkupTool::None;
   MarkupMap markups_;
   double zoom_ = 1.0;
+  double marginFactor_ = 0.06;
+  double fontScale_ = 1.0;
+  int suggestionLimit_ = 5;
   std::vector<Stone> territory_;
   bool editing_ = false;
   Stone editColor_ = Stone::Empty;

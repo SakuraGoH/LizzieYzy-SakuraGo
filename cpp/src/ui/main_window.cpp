@@ -245,6 +245,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     restoreState(settings.value(QStringLiteral("window/state")).toByteArray());
   }
   renderer_->setZoom(settings.value(QStringLiteral("view/zoom"), 1.0).toDouble());
+  marginPercent_ = settings.value(QStringLiteral("view/marginPercent"), 6).toInt();
+  fontScalePercent_ = settings.value(QStringLiteral("view/fontScalePercent"), 100).toInt();
+  suggestionLimit_ = settings.value(QStringLiteral("view/suggestionLimit"), 5).toInt();
+  autoSaveDir_ = settings.value(QStringLiteral("save/dir"), QString()).toString();
+  renderer_->setMarginFactor(marginPercent_ / 100.0);
+  renderer_->setFontScale(fontScalePercent_ / 100.0);
+  renderer_->setSuggestionLimit(suggestionLimit_);
 
   clockTimer_ = new QTimer(this);
   clockTimer_->setInterval(1000);
@@ -406,6 +413,10 @@ void MainWindow::createMenus() {
     values.autoSave = autoSave_;
     values.showCoordinates = renderer_->showCoordinates();
     values.analyzeIntervalMs = analyzeIntervalMs_;
+    values.marginPercent = marginPercent_;
+    values.fontScalePercent = fontScalePercent_;
+    values.suggestionLimit = suggestionLimit_;
+    values.autoSaveDir = autoSaveDir_;
     SettingsDialog dialog(values, this);
     if (dialog.exec() != QDialog::Accepted) return;
     const SettingsDialog::Values result = dialog.values();
@@ -414,6 +425,17 @@ void MainWindow::createMenus() {
     autoSave_ = result.autoSave;
     renderer_->setShowCoordinates(result.showCoordinates);
     analyzeIntervalMs_ = result.analyzeIntervalMs;
+    marginPercent_ = result.marginPercent;
+    fontScalePercent_ = result.fontScalePercent;
+    suggestionLimit_ = result.suggestionLimit;
+    autoSaveDir_ = result.autoSaveDir;
+    renderer_->setMarginFactor(marginPercent_ / 100.0);
+    renderer_->setFontScale(fontScalePercent_ / 100.0);
+    renderer_->setSuggestionLimit(suggestionLimit_);
+    QSettings().setValue(QStringLiteral("view/marginPercent"), marginPercent_);
+    QSettings().setValue(QStringLiteral("view/fontScalePercent"), fontScalePercent_);
+    QSettings().setValue(QStringLiteral("view/suggestionLimit"), suggestionLimit_);
+    QSettings().setValue(QStringLiteral("save/dir"), autoSaveDir_);
     QSettings().setValue(QStringLiteral("sound"), soundEnabled_);
     QSettings().setValue(QStringLiteral("autoSave"), autoSave_);
     const QString configPath = AppConfig::defaultPath();
@@ -989,7 +1011,7 @@ void MainWindow::playStoneSound(Stone color) {
 void MainWindow::saveAutoSgf() {
   if (!autoSave_ || tree_.moveNumber() == 0) return;
   const QDir base(QCoreApplication::applicationDirPath());
-  QDir dir(base.filePath(QStringLiteral("save")));
+  QDir dir(autoSaveDir_.isEmpty() ? base.filePath(QStringLiteral("save")) : autoSaveDir_);
   if (!dir.exists() && !base.mkdir(QStringLiteral("save"))) return;
   const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_hhmmss"));
   const QString path = dir.filePath(QStringLiteral("game_%1.sgf").arg(stamp));

@@ -2,7 +2,11 @@
 
 #include <QCheckBox>
 #include <QDialogButtonBox>
+#include <QFileDialog>
 #include <QFormLayout>
+#include <QHBoxLayout>
+#include <QLineEdit>
+#include <QPushButton>
 #include <QSpinBox>
 #include <QVBoxLayout>
 
@@ -28,11 +32,39 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   interval_->setSuffix(QStringLiteral(" ms"));
   interval_->setValue(values.analyzeIntervalMs);
 
+  margin_ = new QSpinBox(this);
+  margin_->setRange(3, 15);
+  margin_->setSuffix(QStringLiteral(" %"));
+  margin_->setValue(values.marginPercent);
+  fontScale_ = new QSpinBox(this);
+  fontScale_->setRange(60, 200);
+  fontScale_->setSingleStep(10);
+  fontScale_->setSuffix(QStringLiteral(" %"));
+  fontScale_->setValue(values.fontScalePercent);
+  suggestions_ = new QSpinBox(this);
+  suggestions_->setRange(1, 20);
+  suggestions_->setValue(values.suggestionLimit);
+
+  auto* dirRow = new QHBoxLayout();
+  autoSaveDir_ = new QLineEdit(values.autoSaveDir, this);
+  autoSaveDir_->setPlaceholderText(QStringLiteral("save (next to the executable)"));
+  auto* browse = new QPushButton(QStringLiteral("Browse..."), this);
+  dirRow->addWidget(autoSaveDir_);
+  dirRow->addWidget(browse);
+  connect(browse, &QPushButton::clicked, this, [this]() {
+    const QString dir = QFileDialog::getExistingDirectory(this, QStringLiteral("Auto-save folder"));
+    if (!dir.isEmpty()) autoSaveDir_->setText(dir);
+  });
+
   form->addRow(QString(), ponder_);
   form->addRow(QString(), sound_);
   form->addRow(QString(), autoSave_);
   form->addRow(QString(), coordinates_);
   form->addRow(QStringLiteral("Analysis interval"), interval_);
+  form->addRow(QStringLiteral("Board margin"), margin_);
+  form->addRow(QStringLiteral("Font scale"), fontScale_);
+  form->addRow(QStringLiteral("Suggestion circles"), suggestions_);
+  form->addRow(QStringLiteral("Auto-save folder"), dirRow);
 
   auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
   layout->addWidget(buttons);
@@ -47,6 +79,10 @@ SettingsDialog::Values SettingsDialog::values() const {
   result.autoSave = autoSave_->isChecked();
   result.showCoordinates = coordinates_->isChecked();
   result.analyzeIntervalMs = interval_->value();
+  result.marginPercent = margin_->value();
+  result.fontScalePercent = fontScale_->value();
+  result.suggestionLimit = suggestions_->value();
+  result.autoSaveDir = autoSaveDir_->text().trimmed();
   return result;
 }
 

@@ -153,6 +153,10 @@ class MainWindow : public QMainWindow {
   bool soundEnabled_ = true;
   bool autoPlayMode_ = false;
   bool showEstimate_ = false;
+  QString autoSaveDir_;
+  int marginPercent_ = 6;
+  int fontScalePercent_ = 100;
+  int suggestionLimit_ = 5;
   int autoPlayDelayMs_ = 800;
   int analyzeIntervalMs_ = 100;
   QTimer* clockTimer_ = nullptr;

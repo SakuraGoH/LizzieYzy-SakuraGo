@@ -39,7 +39,7 @@ void BoardRenderer::computeMetrics() {
 
   if (!board_) return;
   const int n = std::max(board_->width(), board_->height());
-  margin_ = static_cast<int>(side * 0.06);
+  margin_ = static_cast<int>(side * marginFactor_);
   const int gridSide = side - 2 * margin_;
   cell_ = n > 1 ? static_cast<double>(gridSide) / (n - 1) : gridSide;
 }
@@ -183,7 +183,7 @@ void BoardRenderer::drawCoordinates(QPainter& p) {
   const int n = board_->width();
   const int m = board_->height();
   QFont font = p.font();
-  font.setPointSizeF(std::max(7.0, margin_ * 0.42));
+  font.setPointSizeF(std::max(7.0, margin_ * 0.42 * fontScale_));
   if (!Theme::instance().fontName.isEmpty()) font.setFamily(Theme::instance().fontName);
   p.setFont(font);
   p.setPen(QColor(30, 30, 30, 220));
@@ -329,11 +329,11 @@ void BoardRenderer::drawSuggestions(QPainter& p) {
   if (!board_ || analysis_.moves.empty()) return;
 
   QFont font = p.font();
-  font.setPointSizeF(std::max(7.0, cell_ * 0.3));
+  font.setPointSizeF(std::max(7.0, cell_ * 0.3 * fontScale_));
   font.setBold(true);
   if (!Theme::instance().fontName.isEmpty()) font.setFamily(Theme::instance().fontName);
 
-  const int shown = std::min<int>(5, static_cast<int>(analysis_.moves.size()));
+  const int shown = std::min<int>(suggestionLimit_, static_cast<int>(analysis_.moves.size()));
   for (int i = shown - 1; i >= 0; --i) {
     const MoveInfo& m = analysis_.moves[static_cast<std::size_t>(i)];
     const auto coord = gtpToCoord(m.move, board_->width(), board_->height());
@@ -437,7 +437,7 @@ void BoardRenderer::drawHover(QPainter& p) {
 void BoardRenderer::drawStatus(QPainter& p) {
   if (!board_) return;
   QFont font = p.font();
-  font.setPointSizeF(std::max(8.0, cell_ * 0.28));
+  font.setPointSizeF(std::max(8.0, cell_ * 0.28 * fontScale_));
   if (!Theme::instance().fontName.isEmpty()) font.setFamily(Theme::instance().fontName);
   p.setFont(font);
   p.setPen(QPen(QColor(20, 20, 20, 220)));
@@ -514,6 +514,21 @@ void BoardRenderer::leaveEvent(QEvent* event) {
   hover_.reset();
   update();
   QWidget::leaveEvent(event);
+}
+
+void BoardRenderer::setMarginFactor(double factor) {
+  marginFactor_ = std::clamp(factor, 0.03, 0.15);
+  update();
+}
+
+void BoardRenderer::setFontScale(double scale) {
+  fontScale_ = std::clamp(scale, 0.6, 2.0);
+  update();
+}
+
+void BoardRenderer::setSuggestionLimit(int limit) {
+  suggestionLimit_ = std::clamp(limit, 1, 20);
+  update();
 }
 
 void BoardRenderer::setZoom(double zoom) {
