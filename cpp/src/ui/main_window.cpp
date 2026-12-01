@@ -827,6 +827,30 @@ void MainWindow::createMenus() {
     applyEngineParameters();
     statusWinrate_->setText(QStringLiteral("engine parameters applied"));
   });
+  engineMenu->addAction(QStringLiteral("Restart current engine"), this, [this]() {
+    const int index = engineCombo_ ? engineCombo_->currentIndex() : -1;
+    if (index < 0 || index >= config_.engines.size()) {
+      QMessageBox::information(this, QStringLiteral("Restart engine"),
+                               QStringLiteral("Configure an engine first."));
+      return;
+    }
+    const EngineEntry entry = config_.engines.at(index);
+    if (engine_) {
+      engine_->stop();
+      engine_.reset();
+    }
+    if (!startEngine(entry.command, tree_.width(), tree_.height(), config_.komi)) {
+      statusEngine_->setText(QStringLiteral("failed to restart the engine"));
+    }
+  });
+  engineMenu->addAction(QStringLiteral("Shut down all engines"), this, [this]() {
+    if (engine_) {
+      engine_->stop();
+      engine_.reset();
+    }
+    for (IndependentBoardDialog* board : independentBoards_) board->close();
+    statusEngine_->setText(QStringLiteral("no engine"));
+  });
   engineMenu->addAction(QStringLiteral("GTP console..."), this, [this]() {
     if (!engine_) {
       QMessageBox::information(this, QStringLiteral("GTP console"),
