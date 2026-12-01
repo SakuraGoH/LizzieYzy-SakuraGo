@@ -1,3 +1,10 @@
+// Game tree with variations (port of BoardHistoryNode/BoardHistoryList).
+//
+// Every node owns a `BoardData` snapshot plus move metadata, a parent id and a
+// list of children. `play`/`pass` append (or reuse) children on the current
+// node and apply the Go rules; `goTo`/`back`/`forward`/`nextSibling` navigate,
+// `promote` switches the main line, `removeSubtree` deletes a branch and the
+// comment/markup/winrate fields carry the annotation data used by the UI.
 #pragma once
 
 #include <cstdint>

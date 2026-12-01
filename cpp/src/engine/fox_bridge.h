@@ -1,3 +1,9 @@
+// Fox Weiqi AI protocol server (port of FoxBridge + FoxClientServer).
+//
+// Listens on a TCP port, decodes the `$COMMAND,items*hh` packets sent by the
+// Fox client (FARULE/FASTATUS/FAMOVE/FASKIP/FATIMELEFT/FARESULT/FASCORE) and
+// answers with AFPLAY/AFSKIP/AFGIVEUP. Recognition of the packet format and the
+// 19x19 coordinate mapping lives in fox_protocol.h.
 #pragma once
 
 #include <QMap>

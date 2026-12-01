@@ -1,3 +1,9 @@
+// kata-analyze / lz-analyze line parser.
+//
+// Turns one `info ...` line into candidate moves with visits, winrate,
+// scoreMean, pv and optional ownership, and decodes GTP responses ("= D4") into
+// the move text. The GUI subscribes to `Leelaz::analysis` and receives these
+// structures directly.
 #pragma once
 
 #include <QString>

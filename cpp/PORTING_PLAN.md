@@ -223,3 +223,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 回归脚本 `scripts/test.ps1`：一键构建 + 运行 8 个测试套件，全部 PASS。
 - 发布走查（第 55 轮）：`package.ps1` 产出 165 个文件 / 30.2 MB（Qt DLL + assets + config + sound + save），打包目录 `lizzie.exe --smoke` 正常读主题并出图。
 - 做题进度：`TsumegoProgress`（JSON）按文件名记录已解/未解，浏览器显示 ✓ 与 "N problems, M solved"，Mark solved / Clear mark 即时保存；`tsumego_progress_test` 7 项断言通过。
+- 模块文档：为核心（board/game_tree/sgf/scoring）、引擎（analysis/leelaz/engine_match/fox_bridge）与主窗口头文件补写文件级说明，交代职责、数据流与对应 Java 类。

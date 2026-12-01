@@ -1,3 +1,8 @@
+// High level engine wrapper (port of the Java `Leelaz`).
+//
+// Owns a GtpEngine, performs the handshake, forwards board setup and moves,
+// implements genmove and the continuous analysis stream, and re-emits parsed
+// analysis lines for the UI. One instance corresponds to one engine process.
 #pragma once
 
 #include <QObject>

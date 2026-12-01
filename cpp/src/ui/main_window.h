@@ -1,3 +1,11 @@
+// Main window (port of the central parts of LizzieFrame).
+//
+// Owns the game tree (authoritative position model), the view board rendered by
+// BoardRenderer, the move list / variation tree / comment / winrate docks, the
+// engine instance and the dialogs (engine management, match, PK, Fox, readboard,
+// tsumego, settings, theme, board editor). Every board change goes through
+// applyTreeToBoard() and syncEnginePosition() so the rendered board and the
+// engine position always match the tree.
 #pragma once
 
 #include <QMainWindow>

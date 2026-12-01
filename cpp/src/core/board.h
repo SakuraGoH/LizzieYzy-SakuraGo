@@ -1,3 +1,13 @@
+// Board rules engine.
+//
+// `BoardData` is an immutable snapshot of a position (stones, hash, move
+// number, captures, last move); `BoardHistory` keeps the linear list of
+// snapshots; `Board` applies moves on top of the current snapshot (capture,
+// suicide rejection, simple ko, pass) and exposes navigation helpers.
+//
+// Port of the Java `Board`/`BoardData`/`BoardHistoryList` classes. The game
+// tree in game_tree.h stores the same snapshots and is the authoritative model
+// used by the UI; `Board` is used for rendering and for the position editors.
 #pragma once
 
 #include <cstdint>

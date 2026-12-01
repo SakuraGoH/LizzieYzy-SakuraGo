@@ -1,3 +1,9 @@
+// SGF reading and writing.
+//
+// `parseSgf`/`writeSgf` handle a linear record and are used by tests and simple
+// exports; `parseSgfTree`/`writeSgfTree` keep variations, comments (C), markups
+// (TR/SQ/MA/CR), pass moves and the root properties SZ/KM/PB/PW/DT/EV/RE for
+// the full game tree used by the UI.
 #pragma once
 
 #include <string>

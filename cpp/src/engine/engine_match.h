@@ -1,3 +1,8 @@
+// Two-engine match driver (port of the Java EngineManager game loop).
+//
+// Starts two Leelaz instances, alternates genmove, applies pass/resign and the
+// move limit, forwards each move to the opponent engine and reports the result
+// string ("B+R", "W+R", "two passes", "max moves reached").
 #pragma once
 
 #include <QObject>

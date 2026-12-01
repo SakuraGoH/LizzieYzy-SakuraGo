@@ -1,3 +1,9 @@
+// Score estimation.
+//
+// `scoreBoard` computes area/territory scores (flood filling empty regions and
+// attributing them to the only colour that borders them) and produces the
+// B+/W+ result string; `territoryMap` returns the same ownership per point for
+// the on-board estimate overlay.
 #pragma once
 
 #include <string>
