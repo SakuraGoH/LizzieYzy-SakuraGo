@@ -81,6 +81,13 @@ void GameTree::setSize(int width, int height) {
   current_ = 0;
 }
 
+void GameTree::setRootData(const BoardData& data) {
+  Node root;
+  root.data = data;
+  nodes_.clear();
+  nodes_.push_back(std::move(root));
+  current_ = 0;
+}
 void GameTree::reset() { setSize(width_, height_); }
 
 int GameTree::appendNode(const BoardData& data, int parent, int x, int y, Stone color, bool pass) {

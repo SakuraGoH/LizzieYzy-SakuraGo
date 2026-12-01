@@ -192,7 +192,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | EnginePkConfig | ⏳ 引擎对战/PK 对话框 |
 | FoxDirectWindow / FoxSgfsLauncher / BrowserFrame | ⏳ 野狐协议与直连窗口；❌ 棋谱浏览/下载界面 |
 | CaptureTsumeGo* / Tsumego | ⏳ 棋盘截图导出（Save/Copy board image）；❌ 死活题框选与题集管理 |
-| DrawPainting / Input* / IndependentMainBoard | ❌ 画板与多棋盘输入 |
+| DrawPainting / Input* / IndependentMainBoard | ⏳ 摆子编辑器（Set up position）；❌ 画板与独立多棋盘 |
 | EstimateResults / ZenEstimate | ⏳ 数子 + 地盘标记（`Show estimate`）；❌ ZenEstimate 外部工具集成 |
 | CheckVersion / DeviceInfoDialog / HtmlMessage | ❌ 版本与设备信息 |
 | Contribute* / EditShareFrame / BatchShareFrame | ❌ 在线共享功能 |
@@ -201,3 +201,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 形势判断：`Game → Show estimate` 用 `territoryMap()` 在地盘空点画黑/白小方块，状态栏显示 `B+/W+`；`rules_test` 新增 4 项领土归属断言。
 - 多文件批量分析：`Engine → Batch analysis (files)...` 依次载入多个 SGF，逐盘跑主线分析，表格统计手数/已分析数/平均胜率。
 - 棋盘截图：`File → Save board image...` 保存 PNG，`Copy board image` 复制到剪贴板（含棋子/标记/候选/估计）。
+- 摆子编辑：`Game → Set up position...` 在独立棋盘上摆黑/白/擦除/清空，确定后作为新对局根局面（`GameTree::setRootData`），引擎同步。

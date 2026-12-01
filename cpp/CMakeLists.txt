@@ -57,6 +57,7 @@ if(LIZZIE_WITH_QT)
     src/ui/gtp_console_dialog.cpp
     src/ui/settings_dialog.cpp
     src/ui/analysis_batch_dialog.cpp
+    src/ui/board_editor_dialog.cpp
     src/ui/fox_dialog.cpp
     src/ui/float_board.cpp
     src/ui/move_list.cpp

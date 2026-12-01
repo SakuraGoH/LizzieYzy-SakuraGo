@@ -70,6 +70,20 @@ void Board::resetSize(int width, int height) {
   history_ = BoardHistory(this);
 }
 
+void Board::setStone(int x, int y, Stone color) {
+  if (!isValid(x, y)) return;
+  BoardData& data = const_cast<BoardData&>(history_.data());
+  data.stones[static_cast<std::size_t>(index(x, y))] = color;
+  std::uint64_t hash = 0;
+  for (int yy = 0; yy < height_; ++yy) {
+    for (int xx = 0; xx < width_; ++xx) {
+      const Stone stone = data.stones[static_cast<std::size_t>(index(xx, yy))];
+      if (stone == Stone::Empty) continue;
+      hash ^= Zobrist::instance().stone(xx, yy, stone == Stone::Black ? 0 : 1);
+    }
+  }
+  data.hash = hash;
+}
 void Board::clear() { history_.reset(); }
 
 std::vector<int> Board::collectChain(int x, int y, const std::vector<Stone>& stones) const {

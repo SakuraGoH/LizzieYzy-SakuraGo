@@ -261,6 +261,13 @@ std::optional<QPoint> gtpToCoord(const QString& move, int width, int height) {
 
 }  // namespace
 
+void BoardRenderer::setEditMode(bool enabled, Stone color) {
+  editing_ = enabled;
+  editColor_ = color;
+  setCursor(enabled ? Qt::CrossCursor : Qt::ArrowCursor);
+  update();
+}
+
 void BoardRenderer::setTerritory(const std::vector<Stone>& territory) {
   territory_ = territory;
   update();
@@ -440,6 +447,11 @@ void BoardRenderer::mouseReleaseEvent(QMouseEvent* event) {
   }
   const auto coord = coordFromPoint(event->position());
   if (!coord) return;
+  if (editing_) {
+    board_->setStone(coord->x(), coord->y(), editColor_);
+    update();
+    return;
+  }
   if (markupTool_ != MarkupTool::None) {
     markups_[{coord->x(), coord->y()}] = markupTool_;
     emit markupAdded(coord->x(), coord->y(), markupTool_);

@@ -50,6 +50,7 @@
 #include "ui/engine_pk_dialog.h"
 #include "ui/fox_dialog.h"
 #include "ui/analysis_batch_dialog.h"
+#include "ui/board_editor_dialog.h"
 #include "ui/gtp_console_dialog.h"
 #include "ui/settings_dialog.h"
 #include "ui/float_board.h"
@@ -438,6 +439,15 @@ void MainWindow::createMenus() {
   });
   gameMenu->addAction(QStringLiteral("Game info..."), this, &MainWindow::onGameInfo);
   gameMenu->addAction(QStringLiteral("Batch analysis..."), this, &MainWindow::onBatchAnalysis);
+  gameMenu->addAction(QStringLiteral("Set up position..."), this, [this]() {
+    BoardEditorDialog dialog(tree_.width(), tree_.height(), this);
+    if (dialog.exec() != QDialog::Accepted) return;
+    tree_.setSize(tree_.width(), tree_.height());
+    tree_.setRootData(dialog.result());
+    applyTreeToBoard();
+    syncEnginePosition();
+    statusWinrate_->setText(QStringLiteral("custom position set"));
+  });
   auto* autoPlayAction = gameMenu->addAction(QStringLiteral("Auto play (engine vs engine)"));
   autoPlayAction->setCheckable(true);
   connect(autoPlayAction, &QAction::triggered, this, [this](bool enabled) {

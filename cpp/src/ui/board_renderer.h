@@ -34,6 +34,7 @@ class BoardRenderer : public QWidget {
   void addMarkupForTest(int x, int y, MarkupTool tool);
   void setMarkups(const MarkupMap& markups);
   MarkupMap markups() const { return markups_; }
+  void setEditMode(bool enabled, Stone color);
   void setTerritory(const std::vector<Stone>& territory);
   void clearTerritory();
   bool showCoordinates() const { return showCoordinates_; }
@@ -82,6 +83,8 @@ class BoardRenderer : public QWidget {
   MarkupMap markups_;
   double zoom_ = 1.0;
   std::vector<Stone> territory_;
+  bool editing_ = false;
+  Stone editColor_ = Stone::Empty;
 };
 
 }  // namespace lizzie::ui

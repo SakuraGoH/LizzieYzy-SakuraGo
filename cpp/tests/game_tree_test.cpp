@@ -73,6 +73,17 @@ int main() {
     check(path.size() == 4 && path.front() == 0 && path.back() == passId, "path to node");
   }
 
+  // root position replacement (setup mode)
+  {
+    GameTree setup(9, 9);
+    BoardData data = setup.currentData();
+    data.stones[0] = Stone::Black;
+    data.stones[80] = Stone::White;
+    setup.setRootData(data);
+    check(setup.nodeCount() == 1, "setRootData keeps a single node");
+    check(setup.currentData().stones[0] == Stone::Black, "root stone applied");
+    check(setup.currentData().stones[80] == Stone::White, "second root stone applied");
+  }
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }

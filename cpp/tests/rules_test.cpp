@@ -156,6 +156,14 @@ int main() {
           "right side belongs to white");
     check(map[static_cast<std::size_t>(b.index(4, 4))] == Stone::Empty, "middle is neutral");
   }
+  // direct stone editing (setup dialog)
+  {
+    Board b(9, 9);
+    b.setStone(0, 0, Stone::Black);
+    check(b.at(0, 0) == Stone::Black, "setStone places a stone");
+    b.setStone(0, 0, Stone::Empty);
+    check(b.at(0, 0) == Stone::Empty, "setStone erases a stone");
+  }
   std::cout << (failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }

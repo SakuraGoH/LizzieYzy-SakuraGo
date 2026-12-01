@@ -69,6 +69,8 @@ class GameTree {
   std::vector<int> pathTo(int id) const;
 
   void reset();
+  /** Replace the root position (setup mode) and discard the tree below it. */
+  void setRootData(const BoardData& data);
 
  private:
   int appendNode(const BoardData& data, int parent, int x, int y, Stone color, bool pass);

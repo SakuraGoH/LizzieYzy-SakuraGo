@@ -81,6 +81,8 @@ class Board {
   /** Re-create the board in place with a new size (keeps the object address). */
   void resetSize(int width, int height);
   void clear();
+  /** Editor helper: write a stone directly (no captures, no history push). */
+  void setStone(int x, int y, Stone color);
 
   std::string toAscii() const;  // debugging aid
 
