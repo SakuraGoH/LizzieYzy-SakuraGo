@@ -51,6 +51,7 @@
 #include "ui/fox_dialog.h"
 #include "ui/float_board.h"
 #include "ui/move_list.h"
+#include "ui/sound.h"
 #include "ui/theme.h"
 #include "ui/theme_settings_dialog.h"
 #include "ui/variation_tree.h"
@@ -349,6 +350,14 @@ void MainWindow::createMenus() {
     QSettings().setValue(QStringLiteral("autoSave"), enabled);
   });
   autoSave_ = autoSaveAction->isChecked();
+  auto* soundAction = fileMenu->addAction(QStringLiteral("Sound effects"));
+  soundAction->setCheckable(true);
+  soundAction->setChecked(QSettings().value(QStringLiteral("sound"), true).toBool());
+  connect(soundAction, &QAction::toggled, this, [this](bool enabled) {
+    soundEnabled_ = enabled;
+    QSettings().setValue(QStringLiteral("sound"), enabled);
+  });
+  soundEnabled_ = soundAction->isChecked();
   fileMenu->addAction(QStringLiteral("Theme..."), this, &MainWindow::onChooseTheme);
   fileMenu->addAction(QStringLiteral("Theme settings..."), this, [this]() {
     ThemeSettingsDialog dialog(this);
@@ -762,6 +771,13 @@ void MainWindow::onBatchAnalysis() {
   });
   batch_->start(seconds * 1000);
   statusWinrate_->setText(QStringLiteral("batch analysis starting..."));
+}
+
+void MainWindow::playStoneSound(Stone color) {
+  if (!soundEnabled_) return;
+  const QString appDir = QCoreApplication::applicationDirPath();
+  const QString dir = QDir(appDir).filePath(QStringLiteral("sound"));
+  if (Sound::available(dir)) Sound::playStone(dir, color == Stone::Black);
 }
 
 void MainWindow::saveAutoSgf() {
@@ -1296,6 +1312,7 @@ void MainWindow::onEngineMove() {
 void MainWindow::onMovePlayed(int x, int y, Stone color) {
   tree_.play(x, y, color);
   applyTreeToBoard();
+  playStoneSound(color);
   if (engine_) engine_->play(color, coordinateFromPoint(x, y));
   if (engine_ && engine_->isLoaded() && timeControl_.enabled()) {
     engine_->setTimeLeft(color, color == Stone::Black ? blackSeconds_ : whiteSeconds_,
@@ -1348,6 +1365,7 @@ void MainWindow::onGenmove(const QString& move) {
   if (coord) {
     tree_.play(coord->x(), coord->y(), color);
     applyTreeToBoard();
+    playStoneSound(color);
     restartAnalysisIfNeeded();
   } else if (move.compare(QStringLiteral("pass"), Qt::CaseInsensitive) == 0) {
     tree_.pass(color);

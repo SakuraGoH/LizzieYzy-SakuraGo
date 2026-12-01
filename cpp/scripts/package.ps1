@@ -58,5 +58,10 @@ if (-not [string]::IsNullOrEmpty($ConfigSource) -and (Test-Path $ConfigSource)) 
   }
 }
 New-Item -ItemType Directory -Force -Path (Join-Path $OutDir "save") | Out-Null
+$soundSource = Join-Path ([Environment]::GetFolderPath("Desktop")) "LizzieYzy-FoxDist\sound"
+if (Test-Path $soundSource) {
+  Copy-Item $soundSource (Join-Path $OutDir "sound") -Recurse -Force
+  Write-Host "sound effects copied"
+}
 
 Write-Host "== done: $OutDir =="

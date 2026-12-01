@@ -84,6 +84,7 @@ class MainWindow : public QMainWindow {
   void onGameInfo();
   void onBatchAnalysis();
   void saveAutoSgf();
+  void playStoneSound(Stone color);
   void onToggleClock();
   void onClockTick();
   void updateClockLabel();
@@ -147,6 +148,7 @@ class MainWindow : public QMainWindow {
   TimeControl timeControl_;
   lizzie::GameInfo info_;
   bool autoSave_ = false;
+  bool soundEnabled_ = true;
   QTimer* clockTimer_ = nullptr;
   int blackSeconds_ = 0;
   int whiteSeconds_ = 0;
