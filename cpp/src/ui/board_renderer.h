@@ -35,6 +35,9 @@ class BoardRenderer : public QWidget {
   void setMarkups(const MarkupMap& markups);
   MarkupMap markups() const { return markups_; }
   void setEditMode(bool enabled, Stone color);
+  void startCapture();
+  void cancelCapture();
+  bool isCapturing() const { return capturing_; }
   void setTerritory(const std::vector<Stone>& territory);
   void clearTerritory();
   bool showCoordinates() const { return showCoordinates_; }
@@ -48,10 +51,12 @@ class BoardRenderer : public QWidget {
   void movePlayed(int x, int y, Stone color);
   void contextMenuRequested(int x, int y);
   void markupAdded(int x, int y, lizzie::Markup markup);
+  void capturedRegion(const QRect& region);
 
  protected:
   void paintEvent(QPaintEvent* event) override;
   void mouseMoveEvent(QMouseEvent* event) override;
+  void mousePressEvent(QMouseEvent* event) override;
   void mouseReleaseEvent(QMouseEvent* event) override;
   void leaveEvent(QEvent* event) override;
   void contextMenuEvent(QContextMenuEvent* event) override;
@@ -85,6 +90,9 @@ class BoardRenderer : public QWidget {
   std::vector<Stone> territory_;
   bool editing_ = false;
   Stone editColor_ = Stone::Empty;
+  bool capturing_ = false;
+  QPoint captureStart_;
+  QPoint captureEnd_;
 };
 
 }  // namespace lizzie::ui

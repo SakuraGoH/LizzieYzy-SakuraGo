@@ -191,7 +191,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | AutoPlay | ✅ 引擎自战（可设间隔、两次 pass 自动结束）|
 | EnginePkConfig | ⏳ 引擎对战/PK 对话框 |
 | FoxDirectWindow / FoxSgfsLauncher / BrowserFrame | ⏳ 野狐协议与直连窗口；❌ 棋谱浏览/下载界面 |
-| CaptureTsumeGo* / Tsumego | ⏳ 棋盘截图导出（Save/Copy board image）；❌ 死活题框选与题集管理 |
+| CaptureTsumeGo* / Tsumego | ⏳ 整盘截图 + 区域框选保存到 `captureTsumeGo/`；❌ 题集管理与做题流程 |
 | DrawPainting / Input* / IndependentMainBoard | ⏳ 摆子编辑器（Set up position）；❌ 画板与独立多棋盘 |
 | EstimateResults / ZenEstimate | ⏳ 数子 + 地盘标记（`Show estimate`）；❌ ZenEstimate 外部工具集成 |
 | CheckVersion / DeviceInfoDialog / HtmlMessage | ❌ 版本与设备信息 |
@@ -202,3 +202,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 多文件批量分析：`Engine → Batch analysis (files)...` 依次载入多个 SGF，逐盘跑主线分析，表格统计手数/已分析数/平均胜率。
 - 棋盘截图：`File → Save board image...` 保存 PNG，`Copy board image` 复制到剪贴板（含棋子/标记/候选/估计）。
 - 摆子编辑：`Game → Set up position...` 在独立棋盘上摆黑/白/擦除/清空，确定后作为新对局根局面（`GameTree::setRootData`），引擎同步。
+- 死活题截图：`File → Capture tsumego...` 在棋盘上拖拽框选，松开后裁剪并保存到 `captureTsumeGo/tsumego_时间戳.png`。

@@ -85,6 +85,12 @@ void BoardRenderer::paintEvent(QPaintEvent*) {
   drawSuggestions(p);
   drawMarkups(p);
   drawHover(p);
+  if (capturing_ && captureStart_ != captureEnd_) {
+    const QRect region = QRect(captureStart_, captureEnd_).normalized();
+    p.setPen(QPen(QColor(0, 180, 255), 1.5, Qt::DashLine));
+    p.setBrush(QColor(0, 180, 255, 40));
+    p.drawRect(region);
+  }
   drawStatus(p);
 }
 
@@ -261,6 +267,30 @@ std::optional<QPoint> gtpToCoord(const QString& move, int width, int height) {
 
 }  // namespace
 
+void BoardRenderer::startCapture() {
+  capturing_ = true;
+  captureStart_ = QPoint();
+  captureEnd_ = QPoint();
+  setCursor(Qt::CrossCursor);
+  update();
+}
+
+void BoardRenderer::cancelCapture() {
+  capturing_ = false;
+  setCursor(Qt::ArrowCursor);
+  update();
+}
+
+void BoardRenderer::mousePressEvent(QMouseEvent* event) {
+  if (capturing_ && event->button() == Qt::LeftButton) {
+    captureStart_ = event->pos();
+    captureEnd_ = captureStart_;
+    update();
+    return;
+  }
+  QWidget::mousePressEvent(event);
+}
+
 void BoardRenderer::setEditMode(bool enabled, Stone color) {
   editing_ = enabled;
   editColor_ = color;
@@ -432,6 +462,11 @@ void BoardRenderer::drawStatus(QPainter& p) {
 }
 
 void BoardRenderer::mouseMoveEvent(QMouseEvent* event) {
+  if (capturing_) {
+    captureEnd_ = event->pos();
+    update();
+    return;
+  }
   const auto coord = coordFromPoint(event->position());
   if (coord != hover_) {
     hover_ = coord;
@@ -441,6 +476,15 @@ void BoardRenderer::mouseMoveEvent(QMouseEvent* event) {
 }
 
 void BoardRenderer::mouseReleaseEvent(QMouseEvent* event) {
+  if (capturing_ && event->button() == Qt::LeftButton) {
+    captureEnd_ = event->pos();
+    const QRect region = QRect(captureStart_, captureEnd_).normalized();
+    capturing_ = false;
+    setCursor(Qt::ArrowCursor);
+    update();
+    if (region.width() > 8 && region.height() > 8) emit capturedRegion(region);
+    return;
+  }
   if (event->button() != Qt::LeftButton || !board_) {
     QWidget::mouseReleaseEvent(event);
     return;

@@ -90,6 +90,21 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   setAcceptDrops(true);
 
   connect(renderer_, &BoardRenderer::movePlayed, this, &MainWindow::onMovePlayed);
+  connect(renderer_, &BoardRenderer::capturedRegion, this, [this](const QRect& region) {
+    const QPixmap shot = renderer_->grab();
+    const QRect clipped = region.intersected(shot.rect());
+    if (clipped.isEmpty()) return;
+    QDir base(QCoreApplication::applicationDirPath());
+    QDir dir(base.filePath(QStringLiteral("captureTsumeGo")));
+    if (!dir.exists() && !base.mkdir(QStringLiteral("captureTsumeGo"))) return;
+    const QString path = dir.filePath(QStringLiteral("tsumego_%1.png")
+                                          .arg(QDateTime::currentDateTime().toString(
+                                              QStringLiteral("yyyyMMdd_hhmmss"))));
+    if (shot.copy(clipped).save(path, "PNG")) {
+      statusWinrate_->setText(QStringLiteral("saved %1").arg(QFileInfo(path).fileName()));
+    }
+  });
+
   connect(renderer_, &BoardRenderer::markupAdded, this, [this](int, int, lizzie::Markup) {
     tree_.setMarkups(tree_.currentId(), renderer_->markups());
   });
@@ -339,6 +354,10 @@ void MainWindow::createMenus() {
       ->setShortcut(QKeySequence::New);
   fileMenu->addAction(QStringLiteral("Clear board"), this, &MainWindow::onNewGame);
   fileMenu->addSeparator();
+  fileMenu->addAction(QStringLiteral("Capture tsumego..."), this, [this]() {
+    renderer_->startCapture();
+    statusWinrate_->setText(QStringLiteral("drag on the board to capture"));
+  });
   fileMenu->addAction(QStringLiteral("Save board image..."), this, [this]() {
     const QString path = QFileDialog::getSaveFileName(
         this, QStringLiteral("Save board image"), QStringLiteral("board.png"),
