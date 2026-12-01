@@ -7,7 +7,6 @@ import static java.lang.Math.max;
 import static java.lang.Math.min;
 import static java.lang.Math.round;
 
-import featurecat.lizzie.Config;
 import featurecat.lizzie.Lizzie;
 import featurecat.lizzie.analysis.Branch;
 import featurecat.lizzie.analysis.EngineManager;
@@ -694,6 +693,21 @@ public class BoardRenderer {
         boardWidth);
   }
 
+  /**
+   * 把道具标记拼在玩家名后面，并把整体宽度限制在 {@code cap} 像素内。
+   *
+   * <p>名字过长时优先截短名字，标记本身保留，这样「飞刀×3」不会被截掉，也不会压到两侧坐标。
+   */
+  private String joinNameAndTag(String name, String tag, Graphics2D g, int cap) {
+    if (tag.length() == 0) return name;
+    String label = name.length() == 0 ? tag : name + "  " + tag;
+    while (name.length() > 0 && g.getFontMetrics().stringWidth(label) > cap) {
+      name = name.substring(0, name.length() - 1);
+      label = name.length() == 0 ? tag : name + "  " + tag;
+    }
+    return label;
+  }
+
   private boolean isKoreanName(String input) {
     final Pattern p =
         Pattern.compile(
@@ -725,15 +739,17 @@ public class BoardRenderer {
     g0.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     boolean isKoreanBlack = isKoreanName(black);
     boolean isKoreanWhite = isKoreanName(white);
+    boolean feidaoTag = blackTag.length() > 0 || whiteTag.length() > 0;
+    // 「飞 / 镰」这类字在 Malgun Gothic / 界面字体里可能没有字形（会显示成 □），
+    // 带道具标记时一律改用 Java 复合字体 Dialog（一定带中文回退），并加粗以便看清。
     String nameFontName =
-        isKoreanWhite || isKoreanBlack ? "Malgun Gothic" : Lizzie.config.uiFontName;
-    if (!isKoreanWhite && !isKoreanBlack && (blackTag.length() > 0 || whiteTag.length() > 0)) {
-      // 玩家名用的界面字体可能缺少「飞 / 镰」等字形（会显示成 □），带道具标记时改用中文字体。
-      nameFontName = Config.sysDefaultFontName;
-    }
+        feidaoTag
+            ? "Dialog"
+            : (isKoreanWhite || isKoreanBlack ? "Malgun Gothic" : Lizzie.config.uiFontName);
+    int nameFontStyle = feidaoTag ? Font.BOLD : Font.PLAIN;
     g0.setFont(
         new Font(
-            nameFontName, Font.PLAIN, (int) (Math.min(28, this.scaledMarginHeight * 53 / 100))));
+            nameFontName, nameFontStyle, (int) (Math.min(28, this.scaledMarginHeight * 53 / 100))));
 
     int lengthB = g0.getFontMetrics().stringWidth(black);
     int height = g0.getFontMetrics().getHeight();
@@ -761,9 +777,10 @@ public class BoardRenderer {
       lengthB = g0.getFontMetrics().stringWidth(black);
       lengthW = g0.getFontMetrics().stringWidth(white);
     }
-    // 道具标记在名字截断之后再拼接，避免长名字把“飞刀×N”截掉。
-    if (blackTag.length() > 0) black = black.length() == 0 ? blackTag : black + "  " + blackTag;
-    if (whiteTag.length() > 0) white = white.length() == 0 ? whiteTag : white + "  " + whiteTag;
+    // 道具标记在名字截断之后再拼接，并把整体宽度限制在 30% 之内，避免压到左右两侧的坐标字母。
+    int feidaoCap = (int) (squareWidth * (Board.boardWidth * 0.30));
+    if (blackTag.length() > 0) black = joinNameAndTag(black, blackTag, g0, feidaoCap);
+    if (whiteTag.length() > 0) white = joinNameAndTag(white, whiteTag, g0, feidaoCap);
     if (EngineManager.isEngineGame && EngineManager.engineGameInfo.isBatchGame) {
       if (EngineManager.engineGameInfo.firstEngineIndex
           == EngineManager.engineGameInfo.blackEngineIndex) {
@@ -815,7 +832,9 @@ public class BoardRenderer {
     if (black.length() > 0) {
       Font font =
           new Font(
-              nameFontName, Font.PLAIN, (int) (Math.min(28, this.scaledMarginHeight * 53 / 100)));
+              nameFontName,
+              nameFontStyle,
+              (int) (Math.min(28, this.scaledMarginHeight * 53 / 100)));
       g0.setFont(font);
       FontRenderContext frcb = g0.getFontRenderContext();
 
@@ -835,7 +854,9 @@ public class BoardRenderer {
     if (white.length() > 0) {
       Font font =
           new Font(
-              nameFontName, Font.PLAIN, (int) (Math.min(28, this.scaledMarginHeight * 53 / 100)));
+              nameFontName,
+              nameFontStyle,
+              (int) (Math.min(28, this.scaledMarginHeight * 53 / 100)));
       g0.setFont(font);
       FontRenderContext frc = g0.getFontRenderContext();
       TextLayout tl = new TextLayout(white, font, frc);
