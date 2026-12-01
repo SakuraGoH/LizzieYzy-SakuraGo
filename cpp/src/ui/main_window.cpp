@@ -235,6 +235,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   connect(fox_, &FoxBridge::foxMove, this, [this](int x, int y, Stone color) {
     tree_.play(x, y, color);
     applyTreeToBoard();
+    syncEnginePosition();
+    restartAnalysisIfNeeded();
     updateStatus();
   });
   connect(fox_, &FoxBridge::ruleChanged, this, [this](int size, double komi, const QStringList&) {
@@ -244,6 +246,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
       if (engine_ && engine_->isLoaded()) {
         engine_->setBoardSize(size, size);
         engine_->setKomi(komi);
+        engine_->clearBoard();
       }
     }
     statusWinrate_->setText(QStringLiteral("fox: %1x%1, komi %2").arg(size).arg(komi));
@@ -379,6 +382,8 @@ void MainWindow::refreshTreeViews() {
 void MainWindow::onPromoteNode(int nodeId) {
   if (!tree_.promote(nodeId)) return;
   applyTreeToBoard();
+  syncEnginePosition();
+  restartAnalysisIfNeeded();
   refreshTreeViews();
   statusWinrate_->setText(QStringLiteral("main line updated"));
 }
@@ -698,6 +703,8 @@ void MainWindow::createMenus() {
   gameMenu->addAction(QStringLiteral("Promote current line"), this, [this]() {
     tree_.promote(tree_.currentId());
     applyTreeToBoard();
+    syncEnginePosition();
+    restartAnalysisIfNeeded();
     refreshTreeViews();
   });
   gameMenu->addAction(QStringLiteral("Delete from here"), this, [this]() {
