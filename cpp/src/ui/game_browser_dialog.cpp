@@ -104,12 +104,20 @@ void GameBrowserDialog::previewCurrent() {
   } else {
     QFile file(path);
     if (file.open(QIODevice::ReadOnly)) {
-      const SgfGame game = parseSgf(file.readAll().toStdString());
+      const QByteArray data = file.readAll();
+      const SgfGame game = parseSgf(data.toStdString());
+      const SgfTree tree = parseSgfTree(data.toStdString());
       text = QStringLiteral("Black: %1\nWhite: %2\nKomi: %3\nMoves: %4")
                  .arg(QString::fromStdString(game.playerBlack))
                  .arg(QString::fromStdString(game.playerWhite))
                  .arg(game.komi)
                  .arg(game.moves.size());
+      if (!tree.result.empty()) {
+        text += QStringLiteral("\nResult: %1").arg(QString::fromStdString(tree.result));
+      }
+      if (!tree.event.empty()) {
+        text += QStringLiteral("\nEvent: %1").arg(QString::fromStdString(tree.event));
+      }
     } else {
       text = QStringLiteral("cannot read the record");
     }

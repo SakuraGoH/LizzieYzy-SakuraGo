@@ -31,7 +31,7 @@ int main(int argc, char** argv) {
   const QDir dir(root);
   QFile first(dir.filePath(QStringLiteral("alice_bob.sgf")));
   first.open(QIODevice::WriteOnly);
-  first.write("(;GM[1]SZ[9]KM[6.5]PB[Alice]PW[Bob];B[ee];W[cc])");
+  first.write("(;GM[1]SZ[9]KM[6.5]PB[Alice]PW[Bob]RE[B+R];B[ee];W[cc])");
   first.close();
   QFile second(dir.filePath(QStringLiteral("quick.sgf")));
   second.open(QIODevice::WriteOnly);
@@ -41,7 +41,6 @@ int main(int argc, char** argv) {
   lizzie::ui::GameBrowserDialog dialog(root);
   auto* list = dialog.findChild<QListWidget*>();
   check(list != nullptr, "record list present");
-  if (list) { for (int i = 0; i < list->count(); ++i) std::printf("item %d: %s\n", i, list->item(i)->text().toUtf8().constData()); }
   check(list && list->count() == 2, "two records listed");
 
   if (list) {
@@ -54,6 +53,7 @@ int main(int argc, char** argv) {
   check(preview.contains(QStringLiteral("Alice")), "preview shows the black player");
   check(preview.contains(QStringLiteral("Bob")), "preview shows the white player");
   check(preview.contains(QStringLiteral("Moves: 2")), "preview shows the move count");
+  check(preview.contains(QStringLiteral("Result: B+R")), "preview shows the result");
 
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
