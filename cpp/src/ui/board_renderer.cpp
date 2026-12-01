@@ -1,6 +1,9 @@
 #include "ui/board_renderer.h"
 
 #include <QContextMenuEvent>
+#include <QWheelEvent>
+
+#include <algorithm>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
@@ -29,7 +32,7 @@ void BoardRenderer::setShowCoordinates(bool show) {
 }
 
 void BoardRenderer::computeMetrics() {
-  const int side = std::min(width(), height());
+  const int side = static_cast<int>(std::min(width(), height()) * zoom_);
   const int x0 = (width() - side) / 2;
   const int y0 = (height() - side) / 2;
   boardRect_ = QRect(x0, y0, side, side);
@@ -427,6 +430,17 @@ void BoardRenderer::leaveEvent(QEvent* event) {
   hover_.reset();
   update();
   QWidget::leaveEvent(event);
+}
+
+void BoardRenderer::setZoom(double zoom) {
+  zoom_ = std::clamp(zoom, 0.4, 1.0);
+  update();
+}
+
+void BoardRenderer::wheelEvent(QWheelEvent* event) {
+  const double step = event->angleDelta().y() > 0 ? 0.05 : -0.05;
+  setZoom(zoom_ + step);
+  event->accept();
 }
 
 void BoardRenderer::contextMenuEvent(QContextMenuEvent* event) {

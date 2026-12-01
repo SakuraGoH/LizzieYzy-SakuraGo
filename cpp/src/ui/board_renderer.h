@@ -34,6 +34,8 @@ class BoardRenderer : public QWidget {
   void setMarkups(const MarkupMap& markups);
   MarkupMap markups() const { return markups_; }
   bool showCoordinates() const { return showCoordinates_; }
+  void setZoom(double zoom);
+  double zoom() const { return zoom_; }
 
   QPointF pointFromCoord(int x, int y) const;
   std::optional<QPoint> coordFromPoint(const QPointF& p) const;
@@ -50,6 +52,7 @@ class BoardRenderer : public QWidget {
   void leaveEvent(QEvent* event) override;
   void contextMenuEvent(QContextMenuEvent* event) override;
   void keyPressEvent(QKeyEvent* event) override;
+  void wheelEvent(QWheelEvent* event) override;
 
  private:
   void computeMetrics();
@@ -73,6 +76,7 @@ class BoardRenderer : public QWidget {
   AnalysisInfo analysis_;
   MarkupTool markupTool_ = MarkupTool::None;
   MarkupMap markups_;
+  double zoom_ = 1.0;
 };
 
 }  // namespace lizzie::ui

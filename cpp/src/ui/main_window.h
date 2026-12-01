@@ -52,6 +52,7 @@ class MainWindow : public QMainWindow {
   void openSgfFile(const QString& path);
 
  protected:
+  void closeEvent(QCloseEvent* event) override;
   void dragEnterEvent(QDragEnterEvent* event) override;
   void dropEvent(QDropEvent* event) override;
 

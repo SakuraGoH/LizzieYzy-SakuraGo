@@ -206,6 +206,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   connect(fox_, &FoxBridge::log, this, [this](const QString& line) {
     if (foxDialog_) foxDialog_->appendLog(line);
   });
+
+  QSettings settings;
+  if (!settings.value(QStringLiteral("window/geometry")).toByteArray().isEmpty()) {
+    restoreGeometry(settings.value(QStringLiteral("window/geometry")).toByteArray());
+    restoreState(settings.value(QStringLiteral("window/state")).toByteArray());
+  }
+  renderer_->setZoom(settings.value(QStringLiteral("view/zoom"), 1.0).toDouble());
 }
 
 MainWindow::~MainWindow() = default;
@@ -369,6 +376,13 @@ void MainWindow::createMenus() {
   auto* floatAction = viewMenu->addAction(QStringLiteral("Floating board"));
   floatAction->setCheckable(true);
   connect(floatAction, &QAction::triggered, this, &MainWindow::onToggleFloatBoard);
+
+  viewMenu->addAction(QStringLiteral("Zoom in"), this, [this]() {
+    renderer_->setZoom(renderer_->zoom() + 0.05);
+  })->setShortcut(QKeySequence::ZoomIn);
+  viewMenu->addAction(QStringLiteral("Zoom out"), this, [this]() {
+    renderer_->setZoom(renderer_->zoom() - 0.05);
+  })->setShortcut(QKeySequence::ZoomOut);
 
   QMenu* markupMenu = viewMenu->addMenu(QStringLiteral("Markup"));
   auto* group = new QActionGroup(this);
@@ -714,8 +728,15 @@ void MainWindow::openSgfFile(const QString& path) {
   openSgfPath(path);
 }
 
-void MainWindow::dragEnterEvent(QDragEnterEvent* event) {
-  if (event->mimeData()->hasUrls()) {
+void MainWindow::closeEvent(QCloseEvent* event) {
+  QSettings settings;
+  settings.setValue(QStringLiteral("window/geometry"), saveGeometry());
+  settings.setValue(QStringLiteral("window/state"), saveState());
+  settings.setValue(QStringLiteral("view/zoom"), renderer_->zoom());
+  QMainWindow::closeEvent(event);
+}
+
+void MainWindow::dragEnterEvent(QDragEnterEvent* event) {  if (event->mimeData()->hasUrls()) {
     for (const QUrl& url : event->mimeData()->urls()) {
       if (url.toLocalFile().endsWith(QStringLiteral(".sgf"), Qt::CaseInsensitive)) {
         event->acceptProposedAction();
