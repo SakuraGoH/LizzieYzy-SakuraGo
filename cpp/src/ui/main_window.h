@@ -83,6 +83,7 @@ class MainWindow : public QMainWindow {
   bool startFoxForTest();
   quint16 foxPortForTest() const;
   void setFoxAutoPlayForTest(bool enabled);
+  void flattenForTest();
   int candidateRowCountForTest() const;
   void forwardForTest();
   QString currentSgfForTest() const;
@@ -128,6 +129,7 @@ class MainWindow : public QMainWindow {
   void updateMoveNumbers();
   void updateMoveRanks();
   void onResign();
+  void onFlatten();
   QString saveAutoSgf();
   void onExportReport();
   void playStoneSound(Stone color);

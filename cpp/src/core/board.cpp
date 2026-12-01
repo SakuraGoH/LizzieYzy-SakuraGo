@@ -20,6 +20,11 @@ void BoardHistory::reset() {
   head_ = 0;
 }
 
+void BoardHistory::replaceData(const BoardData& node) {
+  nodes_.assign(1, node);
+  head_ = 0;
+}
+
 void BoardHistory::push(const BoardData& node) {
   if (head_ + 1 < static_cast<int>(nodes_.size())) nodes_.erase(nodes_.begin() + head_ + 1, nodes_.end());
   nodes_.push_back(node);
@@ -152,6 +157,8 @@ int Board::removeDeadChain(int x, int y, Stone color, std::vector<Stone>& stones
   }
   return static_cast<int>(chain.size());
 }
+
+void Board::replaceData(const BoardData& data) { history_.replaceData(data); }
 
 bool Board::place(int x, int y, Stone color) { return placeInternal(x, y, color, false); }
 

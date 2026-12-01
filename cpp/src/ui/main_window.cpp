@@ -298,6 +298,7 @@ MainWindow::~MainWindow() {
 
 void MainWindow::applyTreeToBoard() {
   board_.resetSize(tree_.width(), tree_.height());
+  board_.replaceData(tree_.node(0).data);
   const std::vector<int> path = tree_.pathTo(tree_.currentId());
   for (std::size_t i = 1; i < path.size(); ++i) {
     const GameTree::Node& node = tree_.node(path[i]);
@@ -678,7 +679,7 @@ void MainWindow::createMenus() {
     if (engine_ && engine_->isLoaded()) engine_->setKomi(config_.komi);
     updateStatus();
     statusWinrate_->setText(QStringLiteral("game info updated"));
-  });  gameMenu->addAction(QStringLiteral("Resign"), this, &MainWindow::onResign);
+  });  gameMenu->addAction(QStringLiteral("Flatten moves (no undo)"), this, &MainWindow::onFlatten);  gameMenu->addAction(QStringLiteral("Resign"), this, &MainWindow::onResign);
   gameMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass)
       ->setShortcut(QKeySequence(Qt::Key_P));
   gameMenu->addAction(QStringLiteral("Undo"), this, &MainWindow::onUndo)
@@ -1201,6 +1202,20 @@ void MainWindow::checkGameEnd() {
   statusWinrate_->setText(
       QStringLiteral("game over: %1").arg(QString::fromStdString(info_.result)));
   saveAutoSgf();
+}
+
+void MainWindow::onFlatten() {
+  if (tree_.moveNumber() == 0) {
+    statusWinrate_->setText(QStringLiteral("nothing to flatten"));
+    return;
+  }
+  tree_.setRootData(board_.data());
+  applyTreeToBoard();
+  syncEnginePosition();
+  restartAnalysisIfNeeded();
+  refreshTreeViews();
+  statusWinrate_->setText(
+      QStringLiteral("flattened at move %1 (history cleared)").arg(tree_.moveNumber()));
 }
 
 void MainWindow::onResign() {
@@ -2315,6 +2330,8 @@ void MainWindow::engineMoveForTest() { onEngineMove(); }
 bool MainWindow::startFoxForTest() { return fox_ && fox_->listen(0); }
 
 quint16 MainWindow::foxPortForTest() const { return fox_ ? fox_->port() : 0; }
+
+void MainWindow::flattenForTest() { onFlatten(); }
 
 void MainWindow::setFoxAutoPlayForTest(bool enabled) { foxAutoPlay_ = enabled; }
 

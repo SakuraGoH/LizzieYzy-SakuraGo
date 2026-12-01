@@ -82,6 +82,11 @@ int main(int argc, char** argv) {
     check(false, "report readable");
   }
 
+  window.flattenForTest();
+  check(window.board()->moveNumber() == 2, "flatten keeps the position");
+  window.undoForTest();
+  check(window.board()->moveNumber() == 2, "flatten clears the history");
+
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }

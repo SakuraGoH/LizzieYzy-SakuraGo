@@ -288,3 +288,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 退出路径测试：`ui_teardown_test` 覆盖「主窗口开着引擎销毁」「副盘启动中途关闭」，连续多次运行无崩溃；套件总数 17。
 - 退出路径补充：`ui_teardown_test` 增加「批量分析对话框在引擎运行中销毁」场景，连续多次运行无崩溃。
 - 第 113 轮：版本 0.3.1，CHANGELOG 记录稳定性修复；17 套件全 PASS，打包 zip 15.5 MB、发布目录 smoke 正常。
+- 折叠棋子：`Game → Flatten moves (no undo)` 把当前局面设为新的根（历史清空、手数保留），对应 Java 的 flattenBoard；同时修复渲染时忽略根节点棋子的缺陷（让子/摆子/折叠局面现在能正确显示），新增 `Board::replaceData`，`ui_smoke_test` 增加折叠断言。
