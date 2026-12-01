@@ -245,8 +245,19 @@ void BoardRenderer::drawStones(QPainter& p) {
       if (!theme.usePureStone && !img.isNull()) {
         p.drawImage(target, img);
       } else {
-        p.setBrush(s == Stone::Black ? QColor(20, 20, 20) : QColor(245, 245, 245));
-        p.setPen(QPen(QColor(0, 0, 0, 120), 1));
+        // Pure-stone fallback with a simple radial highlight.
+        QRadialGradient gradient(c - QPointF(radius * 0.3, radius * 0.3), radius * 1.1);
+        if (s == Stone::Black) {
+          gradient.setColorAt(0.0, QColor(90, 90, 90));
+          gradient.setColorAt(0.5, QColor(35, 35, 35));
+          gradient.setColorAt(1.0, QColor(10, 10, 10));
+        } else {
+          gradient.setColorAt(0.0, QColor(255, 255, 255));
+          gradient.setColorAt(0.6, QColor(238, 238, 238));
+          gradient.setColorAt(1.0, QColor(200, 200, 200));
+        }
+        p.setBrush(gradient);
+        p.setPen(QPen(QColor(0, 0, 0, 110), 1));
         p.drawEllipse(c, radius, radius);
       }
 
