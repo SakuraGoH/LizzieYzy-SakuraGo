@@ -34,8 +34,9 @@ if(LIZZIE_WITH_QT)
   add_library(lizzie_ui STATIC
     src/ui/theme.cpp
     src/ui/board_renderer.cpp
+    src/ui/main_window.cpp
   )
-  target_link_libraries(lizzie_ui PUBLIC lizzie_core Qt6::Widgets)
+  target_link_libraries(lizzie_ui PUBLIC lizzie_core lizzie_engine Qt6::Widgets)
 
   add_library(lizzie_engine STATIC
     src/engine/gtp_engine.cpp

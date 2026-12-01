@@ -75,6 +75,7 @@ void BoardRenderer::paintEvent(QPaintEvent*) {
   drawCoordinates(p);
   drawStones(p);
   drawLastMove(p);
+  drawSuggestions(p);
   drawHover(p);
   drawStatus(p);
 }
@@ -220,6 +221,65 @@ void BoardRenderer::drawStones(QPainter& p) {
   }
 }
 
+void BoardRenderer::setAnalysis(const AnalysisInfo& info) {
+  analysis_ = info;
+  update();
+}
+
+void BoardRenderer::clearAnalysis() {
+  analysis_ = AnalysisInfo{};
+  update();
+}
+
+namespace {
+
+/** "Q16" / "D4" -> board coordinates; returns nullopt for pass/resign/out of range. */
+std::optional<QPoint> gtpToCoord(const QString& move, int width, int height) {
+  if (move.size() < 2) return std::nullopt;
+  const QChar letter = move.at(0).toUpper();
+  if (letter < QLatin1Char('A') || letter > QLatin1Char('Z')) return std::nullopt;
+  int x = letter.unicode() - 'A';
+  if (letter > QLatin1Char('I')) --x;  // Go coordinates skip the letter I
+  bool ok = false;
+  const int number = move.mid(1).toInt(&ok);
+  if (!ok) return std::nullopt;
+  const int y = height - number;
+  if (x < 0 || x >= width || y < 0 || y >= height) return std::nullopt;
+  return QPoint(x, y);
+}
+
+}  // namespace
+
+void BoardRenderer::drawSuggestions(QPainter& p) {
+  if (!board_ || analysis_.moves.empty()) return;
+
+  QFont font = p.font();
+  font.setPointSizeF(std::max(7.0, cell_ * 0.3));
+  font.setBold(true);
+
+  const int shown = std::min<int>(5, static_cast<int>(analysis_.moves.size()));
+  for (int i = shown - 1; i >= 0; --i) {
+    const MoveInfo& m = analysis_.moves[static_cast<std::size_t>(i)];
+    const auto coord = gtpToCoord(m.move, board_->width(), board_->height());
+    if (!coord) continue;
+    if (board_->at(coord->x(), coord->y()) != Stone::Empty) continue;
+
+    const QPointF c = pointFromCoord(coord->x(), coord->y());
+    const double radius = cell_ * (i == 0 ? 0.42 : 0.34);
+    const int alpha = i == 0 ? 210 : std::max(70, 150 - i * 22);
+    QColor fill = (i == 0) ? QColor(0, 200, 255, alpha) : QColor(20, 160, 210, alpha);
+    p.setPen(Qt::NoPen);
+    p.setBrush(fill);
+    p.drawEllipse(c, radius, radius);
+
+    p.setFont(font);
+    p.setPen(QColor(255, 255, 255, 235));
+    QString text = QString::number(m.winrate * 100.0, 'f', 0);
+    p.drawText(QRectF(c.x() - radius, c.y() - radius, radius * 2, radius * 2), Qt::AlignCenter,
+               text);
+  }
+}
+
 void BoardRenderer::drawLastMove(QPainter& p) {
   if (!board_) return;
   const BoardData& d = board_->data();
@@ -249,10 +309,19 @@ void BoardRenderer::drawStatus(QPainter& p) {
   p.setFont(font);
   p.setPen(QPen(QColor(20, 20, 20, 220)));
 
-  const QString text =
-      QStringLiteral("#%1  %2 to play   (P pass, U undo, R reset)")
-          .arg(board_->moveNumber())
-          .arg(board_->blacksTurn() ? QStringLiteral("Black") : QStringLiteral("White"));
+  QString text = QStringLiteral("#%1  %2 to play   (P pass, U undo, R reset)")
+                     .arg(board_->moveNumber())
+                     .arg(board_->blacksTurn() ? QStringLiteral("Black") : QStringLiteral("White"));
+  if (!analysis_.moves.empty()) {
+    const MoveInfo& best = analysis_.moves.front();
+    text = QStringLiteral("#%1  %2 to play   %3 %4  winrate %5%%  visits %6")
+               .arg(board_->moveNumber())
+               .arg(board_->blacksTurn() ? QStringLiteral("Black") : QStringLiteral("White"))
+               .arg(best.move)
+               .arg(board_->blacksTurn() ? QStringLiteral("B") : QStringLiteral("W"))
+               .arg(best.winrate * 100.0, 0, 'f', 1)
+               .arg(best.visits);
+  }
 
   const double top = boardRect_.y() + boardRect_.height() + 4.0;
   if (top + 24.0 > height()) return;  // no room outside the board

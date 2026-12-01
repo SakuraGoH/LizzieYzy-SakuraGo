@@ -6,6 +6,7 @@
 #include <optional>
 
 #include "core/board.h"
+#include "engine/analysis.h"
 
 namespace lizzie::ui {
 
@@ -19,6 +20,9 @@ class BoardRenderer : public QWidget {
   void setBoard(Board* board);
   Board* board() const { return board_; }
   void setShowCoordinates(bool show);
+  /** Analysed candidates to draw on top of the stones. */
+  void setAnalysis(const lizzie::AnalysisInfo& info);
+  void clearAnalysis();
   bool showCoordinates() const { return showCoordinates_; }
 
   QPointF pointFromCoord(int x, int y) const;
@@ -44,6 +48,7 @@ class BoardRenderer : public QWidget {
   void drawLastMove(QPainter& p);
   void drawHover(QPainter& p);
   void drawStatus(QPainter& p);
+  void drawSuggestions(QPainter& p);
 
   Board* board_ = nullptr;
   QRect boardRect_;
@@ -51,6 +56,7 @@ class BoardRenderer : public QWidget {
   int margin_ = 0;
   bool showCoordinates_ = true;
   std::optional<QPoint> hover_;
+  AnalysisInfo analysis_;
 };
 
 }  // namespace lizzie::ui
