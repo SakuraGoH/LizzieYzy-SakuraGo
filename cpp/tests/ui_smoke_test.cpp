@@ -123,6 +123,14 @@ int main(int argc, char** argv) {
   const QString summary = window.analysisSummaryForTest();
   check(summary.contains("Q16") && summary.contains("#1"), "analysis summary text");
 
+  const QString variationSgf =
+      QStringLiteral("(;GM[1]SZ[19]PB[A]PW[B];B[pd](;W[dp];B[pq])(;W[dd]C[alt]))");
+  check(window.pasteForTest(variationSgf), "variation record loaded");
+  const QString roundTrip = window.currentSgfForTest();
+  check(roundTrip.contains(QStringLiteral("W[dd]")) &&
+            roundTrip.contains(QStringLiteral("C[alt]")),
+        "variations and comments survive a round trip");
+
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }
