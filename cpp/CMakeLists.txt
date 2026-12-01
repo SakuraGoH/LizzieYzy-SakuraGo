@@ -133,6 +133,9 @@ if(LIZZIE_WITH_QT)
   add_executable(engine_match_demo tests/engine_match_demo.cpp)
   target_link_libraries(engine_match_demo PRIVATE lizzie_engine)
 
+  add_executable(ui_real_engine_demo tests/ui_real_engine_demo.cpp)
+  target_link_libraries(ui_real_engine_demo PRIVATE lizzie_ui)
+
   add_executable(engine_options tests/engine_options.cpp)
   target_link_libraries(engine_options PRIVATE lizzie_engine)
 

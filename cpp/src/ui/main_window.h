@@ -78,6 +78,8 @@ class MainWindow : public QMainWindow {
   bool engineLoadedForTest() const;
   void engineMoveForTest();
   void beginAnalysisForTest();
+  void setPlayAgainstEngineForTest(bool enabled);
+  void stopAnalysisForTest();
   int candidateRowCountForTest() const;
   void forwardForTest();
   QString currentSgfForTest() const;

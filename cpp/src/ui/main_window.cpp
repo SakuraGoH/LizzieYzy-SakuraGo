@@ -32,6 +32,7 @@
 #include <QSettings>
 #include <QTableWidget>
 #include <QSpinBox>
+#include <cstdio>
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QUrl>
@@ -2276,6 +2277,16 @@ bool MainWindow::engineLoadedForTest() const { return engine_ && engine_->isLoad
 
 void MainWindow::engineMoveForTest() { onEngineMove(); }
 
+void MainWindow::stopAnalysisForTest() {
+  if (engine_) engine_->stopAnalyze();
+}
+
+void MainWindow::setPlayAgainstEngineForTest(bool enabled) {
+  playAgainstEngine_ = enabled;
+  engineColor_ = Stone::White;
+  maybeEngineReply();
+}
+
 void MainWindow::beginAnalysisForTest() {
   if (engine_ && engine_->isLoaded()) {
     engine_->beginAnalyze(tree_.blacksTurn() ? Stone::Black : Stone::White, 100);
@@ -2311,10 +2322,7 @@ void MainWindow::refreshMoveListForTest() {
   if (moveList_) moveList_->refresh();
 }
 
-void MainWindow::playForTest(int x, int y, Stone color) {
-  tree_.play(x, y, color);
-  applyTreeToBoard();
-}
+void MainWindow::playForTest(int x, int y, Stone color) { onMovePlayed(x, y, color); }
 
 void MainWindow::setFakeAnalysisForTest() {
   AnalysisInfo info;
