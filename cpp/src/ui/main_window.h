@@ -54,6 +54,8 @@ class MainWindow : public QMainWindow {
   void showEstimateForTest();
   /** Open an SGF file (command line / drag and drop / recent files). */
   void openSgfFile(const QString& path);
+  /** Write an HTML analysis report (used by File -> Export report). */
+  bool exportReportTo(const QString& path) const;
 
  protected:
   void closeEvent(QCloseEvent* event) override;
@@ -86,6 +88,7 @@ class MainWindow : public QMainWindow {
   void onBatchAnalysis();
   void showFirstUse();
   void saveAutoSgf();
+  void onExportReport();
   void playStoneSound(Stone color);
   void onToggleClock();
   void onClockTick();

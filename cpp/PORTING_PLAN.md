@@ -211,3 +211,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - `cpp/README.md` 功能清单已按当前实现更新。
 - 显示与保存设置：设置对话框新增棋盘边距（3–15%）、字体缩放（60–200%）、候选圈数量（1–20）、自动保存目录；全部持久化到 QSettings 并即时生效。
 - 代码整理：新增 `util/coordinate.h`（GTP 坐标 ↔ 棋盘点，跳过字母 I），替换 main_window / board_renderer / engine_match / independent_board 中重复实现；`coordinate_test` 6 项断言通过。
+- 分析报告导出：`File → Export report (HTML)...` 生成含棋盘截图（内嵌 base64）、对局信息、逐手胜率与解说的单文件 HTML（烟测验证成功，~1.2MB）。

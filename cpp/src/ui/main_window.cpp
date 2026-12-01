@@ -3,6 +3,7 @@
 #include <QAction>
 #include <QActionGroup>
 #include <QApplication>
+#include <QBuffer>
 #include <cmath>
 #include <QClipboard>
 #include <QComboBox>
@@ -32,6 +33,7 @@
 #include <QSpinBox>
 #include <QDateTime>
 #include <QStatusBar>
+#include <QTextStream>
 #include <QTimer>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -350,6 +352,7 @@ void MainWindow::createMenus() {
     renderer_->startCapture();
     statusWinrate_->setText(QStringLiteral("drag on the board to capture"));
   });
+  fileMenu->addAction(QStringLiteral("Export report (HTML)..."), this, &MainWindow::onExportReport);
   fileMenu->addAction(QStringLiteral("Save board image..."), this, [this]() {
     const QString path = QFileDialog::getSaveFileName(
         this, QStringLiteral("Save board image"), QStringLiteral("board.png"),
@@ -986,6 +989,53 @@ void MainWindow::playStoneSound(Stone color) {
   const QString appDir = QCoreApplication::applicationDirPath();
   const QString dir = QDir(appDir).filePath(QStringLiteral("sound"));
   if (Sound::available(dir)) Sound::playStone(dir, color == Stone::Black);
+}
+
+void MainWindow::onExportReport() {
+  const QString path = QFileDialog::getSaveFileName(
+      this, QStringLiteral("Export report"), QStringLiteral("report.html"),
+      QStringLiteral("HTML (*.html)"));
+  if (path.isEmpty()) return;
+  if (exportReportTo(path)) {
+    statusWinrate_->setText(QStringLiteral("report saved to %1").arg(QFileInfo(path).fileName()));
+  }
+}
+
+bool MainWindow::exportReportTo(const QString& path) const {
+  QByteArray image;
+  {
+    QBuffer buffer(&image);
+    buffer.open(QIODevice::WriteOnly);
+    renderer_->grab().save(&buffer, "PNG");
+  }
+
+  QFile file(path);
+  if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
+  QTextStream out(&file);
+  out << "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>LizzieYzy report</title>";
+  out << "<style>body{font-family:sans-serif;margin:24px}table{border-collapse:collapse}"
+         "td,th{border:1px solid #ccc;padding:4px 8px}</style></head><body>";
+  out << "<h1>" << QString::fromStdString(info_.playerBlack) << " vs "
+      << QString::fromStdString(info_.playerWhite) << "</h1>";
+  out << "<p>Komi " << config_.komi << " &middot; " << tree_.moveNumber() << " moves";
+  if (!info_.result.empty()) out << " &middot; result " << QString::fromStdString(info_.result);
+  out << "</p>";
+  out << "<img src=\"data:image/png;base64," << QString::fromLatin1(image.toBase64()) << "\">";
+  out << "<table><tr><th>#</th><th>Move</th><th>Winrate (B)</th><th>Comment</th></tr>";
+  for (const int id : tree_.pathTo(tree_.currentId())) {
+    const GameTree::Node& node = tree_.node(id);
+    if (node.parent < 0) continue;
+    QString move = node.pass ? QStringLiteral("pass")
+                             : lizzie::pointToGtp(node.x, node.y, tree_.height());
+    if (node.color == Stone::White) move = QStringLiteral("W ") + move;
+    else move = QStringLiteral("B ") + move;
+    const double winrate = node.winrate;
+    out << "<tr><td>" << node.data.moveNumber << "</td><td>" << move << "</td><td>"
+        << (winrate >= 0.0 ? QString::number(winrate, 'f', 1) + "%" : QString("-")) << "</td><td>"
+        << QString::fromStdString(node.comment) << "</td></tr>";
+  }
+  out << "</table></body></html>";
+  return true;
 }
 
 void MainWindow::saveAutoSgf() {
