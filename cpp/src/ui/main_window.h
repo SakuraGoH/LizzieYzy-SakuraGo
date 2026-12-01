@@ -81,6 +81,7 @@ class MainWindow : public QMainWindow {
   void engineMoveForTest();
   void beginAnalysisForTest();
   void setPlayAgainstEngineForTest(bool enabled);
+  void setAutoPlayForTest(bool enabled);
   void stopAnalysisForTest();
   bool startFoxForTest();
   quint16 foxPortForTest() const;

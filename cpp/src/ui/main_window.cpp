@@ -2787,6 +2787,13 @@ void MainWindow::stopAnalysisForTest() {
   if (engine_) engine_->stopAnalyze();
 }
 
+void MainWindow::setAutoPlayForTest(bool enabled) {
+  autoPlayMode_ = enabled;
+  if (enabled && engine_ && engine_->isLoaded()) {
+    engine_->genmove(tree_.blacksTurn() ? Stone::Black : Stone::White);
+  }
+}
+
 void MainWindow::setPlayAgainstEngineForTest(bool enabled) {
   playAgainstEngine_ = enabled;
   engineColor_ = Stone::White;
