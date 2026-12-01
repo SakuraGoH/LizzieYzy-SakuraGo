@@ -108,6 +108,10 @@ if(LIZZIE_WITH_QT)
   add_executable(tsumego_progress_test tests/tsumego_progress_test.cpp)
   target_link_libraries(tsumego_progress_test PRIVATE lizzie_ui)
 
+  add_executable(ui_teardown_test tests/ui_teardown_test.cpp)
+  target_link_libraries(ui_teardown_test PRIVATE lizzie_ui)
+  add_dependencies(ui_teardown_test fake_gtp_engine)
+
   add_executable(ui_fox_test tests/ui_fox_test.cpp)
   target_link_libraries(ui_fox_test PRIVATE lizzie_ui)
   add_dependencies(ui_fox_test fake_gtp_engine)

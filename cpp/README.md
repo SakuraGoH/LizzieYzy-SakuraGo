@@ -82,8 +82,8 @@ pwsh cpp/scripts/test.ps1
 Builds in Release and runs every test (rules, game tree, SGF tree, GIB,
 coordinates, handicap placement, analysis parsing, theme, tsumego progress,
 readboard protocol, GTP transport and the Leelaz wrapper against a fake engine,
-the UI panels/dialogs, the Fox move path, the UI engine round trip and the
-headless UI smoke test). All sixteen suites currently pass.
+the UI panels/dialogs, the Fox move path, teardown safety, the UI engine round
+trip and the headless UI smoke test). All seventeen suites currently pass.
 
 ## Packaging
 
