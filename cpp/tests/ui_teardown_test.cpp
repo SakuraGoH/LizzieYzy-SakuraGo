@@ -8,6 +8,8 @@
 #include <string>
 
 #include "app/app_config.h"
+#include "engine/leelaz.h"
+#include "ui/analysis_batch_dialog.h"
 #include "ui/independent_board_dialog.h"
 #include "ui/main_window.h"
 
@@ -58,6 +60,18 @@ int main(int argc, char** argv) {
     delete board;
   }
   check(true, "independent board closed while starting");
+
+  // Batch analysis dialog owns an engine wrapper; destroying it must stop cleanly.
+  {
+    lizzie::Leelaz engine;
+    engine.start(fake);
+    spin(1200);
+    auto* batch = new lizzie::ui::AnalysisBatchDialog(&engine, nullptr);
+    batch->show();
+    spin(300);
+    delete batch;
+  }
+  check(true, "batch analysis dialog destroyed");
 
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
