@@ -191,7 +191,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | AutoPlay | ✅ 引擎自战（可设间隔、两次 pass 自动结束）|
 | EnginePkConfig | ⏳ 引擎对战/PK 对话框 |
 | FoxDirectWindow / FoxSgfsLauncher / BrowserFrame | ⏳ 野狐协议与直连窗口；❌ 棋谱浏览/下载界面 |
-| CaptureTsumeGo* / Tsumego | ⏳ 整盘截图 + 区域框选保存到 `captureTsumeGo/`；❌ 题集管理与做题流程 |
+| CaptureTsumeGo* / Tsumego | ⏳ 截图/框选保存 + 题集浏览器（预览、随机、载入 SGF）；❌ 做题进度/评分 |
 | DrawPainting / Input* / IndependentMainBoard | ⏳ 摆子编辑器 + 独立副棋盘（自带引擎/棋谱）；❌ 画板与多副盘 |
 | EstimateResults / ZenEstimate | ⏳ 数子 + 地盘标记（`Show estimate`）；❌ ZenEstimate 外部工具集成 |
 | CheckVersion / DeviceInfoDialog / HtmlMessage | ❌ 版本与设备信息 |
@@ -213,3 +213,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 代码整理：新增 `util/coordinate.h`（GTP 坐标 ↔ 棋盘点，跳过字母 I），替换 main_window / board_renderer / engine_match / independent_board 中重复实现；`coordinate_test` 6 项断言通过。
 - 分析报告导出：`File → Export report (HTML)...` 生成含棋盘截图（内嵌 base64）、对局信息、逐手胜率与解说的单文件 HTML（烟测验证成功，~1.2MB）。
 - 无界面 UI 回归：`ui_smoke_test`（QT_QPA_PLATFORM=offscreen）构建主窗口、落 4 子、导出 HTML 报告并校验内容，7 项断言通过。
+- 死活题浏览器：`Game → Tsumego...` 扫描目录（默认 exe 同级 `captureTsumeGo/`），列出 SGF/GIB/PNG，支持预览、随机选题、双击载入主棋盘。

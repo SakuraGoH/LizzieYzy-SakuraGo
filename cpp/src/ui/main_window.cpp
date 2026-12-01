@@ -57,6 +57,7 @@
 #include "ui/gtp_console_dialog.h"
 #include "ui/independent_board_dialog.h"
 #include "ui/settings_dialog.h"
+#include "ui/tsumego_dialog.h"
 #include "ui/float_board.h"
 #include "ui/move_list.h"
 #include "ui/sound.h"
@@ -497,6 +498,14 @@ void MainWindow::createMenus() {
   });
   gameMenu->addAction(QStringLiteral("Game info..."), this, &MainWindow::onGameInfo);
   gameMenu->addAction(QStringLiteral("Batch analysis..."), this, &MainWindow::onBatchAnalysis);
+  gameMenu->addAction(QStringLiteral("Tsumego..."), this, [this]() {
+    const QString dir =
+        QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("captureTsumeGo"));
+    TsumegoDialog dialog(dir, this);
+    connect(&dialog, &TsumegoDialog::sgfSelected, this,
+            [this](const QString& path) { openSgfFile(path); });
+    dialog.exec();
+  });
   gameMenu->addAction(QStringLiteral("Set up position..."), this, [this]() {
     BoardEditorDialog dialog(tree_.width(), tree_.height(), this);
     if (dialog.exec() != QDialog::Accepted) return;

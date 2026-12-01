@@ -1,0 +1,118 @@
+#include "ui/tsumego_dialog.h"
+
+#include <QDir>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPixmap>
+#include <QPushButton>
+#include <QVBoxLayout>
+
+#include <random>
+
+namespace lizzie::ui {
+
+TsumegoDialog::TsumegoDialog(const QString& directory, QWidget* parent)
+    : QDialog(parent), directory_(directory) {
+  setWindowTitle(QStringLiteral("Tsumego"));
+  resize(680, 560);
+
+  auto* layout = new QVBoxLayout(this);
+  auto* row = new QHBoxLayout();
+  dirEdit_ = new QLineEdit(directory_, this);
+  auto* browse = new QPushButton(QStringLiteral("Browse..."), this);
+  auto* refresh = new QPushButton(QStringLiteral("Refresh"), this);
+  row->addWidget(dirEdit_);
+  row->addWidget(browse);
+  row->addWidget(refresh);
+  layout->addLayout(row);
+
+  auto* body = new QHBoxLayout();
+  list_ = new QListWidget(this);
+  preview_ = new QLabel(this);
+  preview_->setMinimumWidth(260);
+  preview_->setAlignment(Qt::AlignCenter);
+  body->addWidget(list_, 1);
+  body->addWidget(preview_, 1);
+  layout->addLayout(body, 1);
+
+  auto* actions = new QHBoxLayout();
+  auto* randomButton = new QPushButton(QStringLiteral("Random problem"), this);
+  auto* openButton = new QPushButton(QStringLiteral("Open in main board"), this);
+  actions->addWidget(randomButton);
+  actions->addStretch();
+  actions->addWidget(openButton);
+  layout->addLayout(actions);
+
+  connect(browse, &QPushButton::clicked, this, [this]() {
+    const QString dir = QFileDialog::getExistingDirectory(this, QStringLiteral("Problem folder"));
+    if (!dir.isEmpty()) {
+      dirEdit_->setText(dir);
+      scan();
+    }
+  });
+  connect(refresh, &QPushButton::clicked, this, &TsumegoDialog::scan);
+  connect(list_, &QListWidget::currentRowChanged, this, [this](int) { previewCurrent(); });
+  connect(list_, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem*) { openCurrent(); });
+  connect(randomButton, &QPushButton::clicked, this, &TsumegoDialog::pickRandom);
+  connect(openButton, &QPushButton::clicked, this, &TsumegoDialog::openCurrent);
+
+  scan();
+}
+
+void TsumegoDialog::scan() {
+  directory_ = dirEdit_->text().trimmed();
+  list_->clear();
+  preview_->clear();
+  const QDir dir(directory_);
+  if (!dir.exists()) return;
+  const QStringList files =
+      dir.entryList({"*.sgf", "*.gib", "*.png", "*.jpg"}, QDir::Files, QDir::Name);
+  for (const QString& file : files) list_->addItem(file);
+}
+
+void TsumegoDialog::previewCurrent() {
+  const QListWidgetItem* item = list_->currentItem();
+  if (!item) {
+    preview_->clear();
+    return;
+  }
+  const QString path = QDir(directory_).filePath(item->text());
+  if (path.endsWith(QStringLiteral(".sgf"), Qt::CaseInsensitive) ||
+      path.endsWith(QStringLiteral(".gib"), Qt::CaseInsensitive)) {
+    preview_->setText(QStringLiteral("Record: %1").arg(QFileInfo(path).fileName()));
+    return;
+  }
+  const QPixmap pixmap(path);
+  if (pixmap.isNull()) {
+    preview_->setText(QStringLiteral("cannot load image"));
+  } else {
+    preview_->setPixmap(pixmap.scaled(preview_->size(), Qt::KeepAspectRatio,
+                                      Qt::SmoothTransformation));
+  }
+}
+
+void TsumegoDialog::openCurrent() {
+  const QListWidgetItem* item = list_->currentItem();
+  if (!item) return;
+  const QString path = QDir(directory_).filePath(item->text());
+  if (path.endsWith(QStringLiteral(".sgf"), Qt::CaseInsensitive)) {
+    emit sgfSelected(path);
+    accept();
+  } else {
+    preview_->setText(QStringLiteral("Only SGF records can be loaded on the board."));
+  }
+}
+
+void TsumegoDialog::pickRandom() {
+  if (list_->count() == 0) return;
+  std::random_device device;
+  std::mt19937 generator(device());
+  std::uniform_int_distribution<int> distribution(0, list_->count() - 1);
+  list_->setCurrentRow(distribution(generator));
+}
+
+}  // namespace lizzie::ui
