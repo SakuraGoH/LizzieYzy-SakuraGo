@@ -31,6 +31,11 @@ int main(int argc, char** argv) {
   check(window.board()->at(15, 15) == lizzie::Stone::White, "second stone placed");
   check(window.board()->moveNumber() == 4, "four moves recorded");
 
+  window.undoForTest();
+  check(window.board()->moveNumber() == 3, "undo removes a move");
+  window.forwardForTest();
+  check(window.board()->moveNumber() == 4, "forward restores the move");
+
   QTemporaryDir autosaveDir;
   window.setAutoSaveForTest(true, autosaveDir.path());
   window.passForTest();

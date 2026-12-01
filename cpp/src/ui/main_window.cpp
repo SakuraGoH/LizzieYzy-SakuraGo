@@ -2248,6 +2248,10 @@ void MainWindow::setAutoSaveForTest(bool enabled, const QString& dir) {
 
 QString MainWindow::autoSaveForTest() { return saveAutoSgf(); }
 
+void MainWindow::undoForTest() { onUndo(); }
+
+void MainWindow::forwardForTest() { onForward(); }
+
 QString MainWindow::currentSgfForTest() const { return sgfText(); }
 
 void MainWindow::showMoveRanksForTest() {

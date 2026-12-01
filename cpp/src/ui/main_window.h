@@ -73,6 +73,8 @@ class MainWindow : public QMainWindow {
   QString resultForTest() const;
   void setAutoSaveForTest(bool enabled, const QString& dir);
   QString autoSaveForTest();
+  void undoForTest();
+  void forwardForTest();
   QString currentSgfForTest() const;
   /** Open an SGF file (command line / drag and drop / recent files). */
   void openSgfFile(const QString& path);
