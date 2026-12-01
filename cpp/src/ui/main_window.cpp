@@ -261,6 +261,7 @@ void MainWindow::applyTreeToBoard() {
   }
   renderer_->setBoard(&board_);
   renderer_->setMarkups(tree_.markups(tree_.currentId()));
+  renderer_->setHint(std::nullopt);
   if (showEstimate_) renderer_->setTerritory(territoryMap(board_));
   renderer_->update();
   if (commentView_) {
@@ -486,6 +487,31 @@ void MainWindow::createMenus() {
   gameMenu->addAction(QStringLiteral("Edit comment..."), this,
                       [this]() { onEditNodeComment(tree_.currentId()); });
   gameMenu->addAction(QStringLiteral("Count score..."), this, &MainWindow::onShowScore);
+  gameMenu->addAction(QStringLiteral("Hint (best move)"), this, [this]() {
+    if (!engine_ || !engine_->isLoaded()) {
+      QMessageBox::information(this, QStringLiteral("Hint"),
+                               QStringLiteral("Start an engine first."));
+      return;
+    }
+    renderer_->setHint(std::nullopt);
+    engine_->beginAnalyze(tree_.blacksTurn() ? Stone::Black : Stone::White, analyzeIntervalMs_);
+    statusWinrate_->setText(QStringLiteral("hint: analysing..."));
+    QTimer::singleShot(2000, this, [this]() {
+      engine_->stopAnalyze();
+      if (lastAnalysis_.moves.empty()) {
+        statusWinrate_->setText(QStringLiteral("hint: no analysis"));
+        return;
+      }
+      const MoveInfo& best = lastAnalysis_.moves.front();
+      const auto point = lizzie::gtpToPoint(best.move, tree_.width(), tree_.height());
+      if (point) {
+        renderer_->setHint(point);
+        statusWinrate_->setText(QStringLiteral("hint: %1 (%2%)")
+                                    .arg(best.move)
+                                    .arg(best.winrate * 100.0, 0, 'f', 1));
+      }
+    });
+  });
   auto* estimateAction = gameMenu->addAction(QStringLiteral("Show estimate"));
   estimateAction->setCheckable(true);
   connect(estimateAction, &QAction::triggered, this, [this](bool enabled) {

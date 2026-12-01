@@ -85,6 +85,7 @@ void BoardRenderer::paintEvent(QPaintEvent*) {
   drawTerritory(p);
   drawLastMove(p);
   drawSuggestions(p);
+  drawHint(p);
   drawMarkups(p);
   drawHover(p);
   if (capturing_ && captureStart_ != captureEnd_) {
@@ -281,6 +282,30 @@ void BoardRenderer::setEditMode(bool enabled, Stone color) {
   editColor_ = color;
   setCursor(enabled ? Qt::CrossCursor : Qt::ArrowCursor);
   update();
+}
+
+void BoardRenderer::setHint(const std::optional<QPoint>& point) {
+  hint_ = point;
+  update();
+}
+
+void BoardRenderer::drawHint(QPainter& p) {
+  if (!hint_ || !board_) return;
+  if (!board_->isValid(hint_->x(), hint_->y())) return;
+  const QPointF c = pointFromCoord(hint_->x(), hint_->y());
+  const double radius = cell_ * 0.5;
+  QPen pen(QColor(40, 120, 255, 235));
+  pen.setWidthF(std::max(2.0, cell_ * 0.08));
+  p.setPen(pen);
+  p.setBrush(Qt::NoBrush);
+  p.drawEllipse(c, radius, radius);
+  QFont font = p.font();
+  font.setPointSizeF(std::max(8.0, cell_ * 0.3));
+  font.setBold(true);
+  p.setFont(font);
+  p.setPen(QColor(40, 120, 255));
+  p.drawText(QRectF(c.x() - radius, c.y() - radius, radius * 2, radius * 2), Qt::AlignCenter,
+             QStringLiteral("H"));
 }
 
 void BoardRenderer::setShowOwnershipHeatmap(bool show) {

@@ -40,6 +40,7 @@ class BoardRenderer : public QWidget {
   void cancelCapture();
   bool isCapturing() const { return capturing_; }
   void setShowOwnershipHeatmap(bool show);
+  void setHint(const std::optional<QPoint>& point);
   void setTerritory(const std::vector<Stone>& territory);
   void clearTerritory();
   bool showCoordinates() const { return showCoordinates_; }
@@ -85,6 +86,7 @@ class BoardRenderer : public QWidget {
   void drawMarkups(QPainter& p);
   void drawTerritory(QPainter& p);
   void drawOwnershipHeatmap(QPainter& p);
+  void drawHint(QPainter& p);
 
   Board* board_ = nullptr;
   QRect boardRect_;
@@ -101,6 +103,7 @@ class BoardRenderer : public QWidget {
   int suggestionLimit_ = 5;
   std::vector<Stone> territory_;
   bool showOwnershipHeatmap_ = false;
+  std::optional<QPoint> hint_;
   bool editing_ = false;
   Stone editColor_ = Stone::Empty;
   bool capturing_ = false;
