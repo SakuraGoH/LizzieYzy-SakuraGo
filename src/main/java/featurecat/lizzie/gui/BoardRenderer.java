@@ -15,6 +15,7 @@ import featurecat.lizzie.analysis.MoveData;
 import featurecat.lizzie.rules.Board;
 import featurecat.lizzie.rules.BoardData;
 import featurecat.lizzie.rules.BoardHistoryNode;
+import featurecat.lizzie.rules.FeidaoMode;
 import featurecat.lizzie.rules.GroupInfo;
 import featurecat.lizzie.rules.NodeInfo;
 import featurecat.lizzie.rules.SGFParser;
@@ -172,7 +173,7 @@ public class BoardRenderer {
             && !Lizzie.leelaz.isKatago
             && !EngineManager.isEmpty
             && !Lizzie.leelaz.isZen) drawRawWinrate(g);
-        else if (Lizzie.config.showNameInBoard) drawName(g);
+        else if (Lizzie.config.showNameInBoard || FeidaoMode.isRunning()) drawName(g);
       }
       stoneRadius = oriStoneRadius;
     } else {
@@ -184,7 +185,7 @@ public class BoardRenderer {
             && !Lizzie.leelaz.isKatago
             && !EngineManager.isEmpty
             && !Lizzie.leelaz.isZen) drawRawWinrate(g);
-        else if (Lizzie.config.showNameInBoard) drawName(g);
+        else if (Lizzie.config.showNameInBoard || FeidaoMode.isRunning()) drawName(g);
       }
     }
     if (Lizzie.board.isMouseOnStone && Lizzie.board.mouseOnNode != null) {
@@ -361,6 +362,7 @@ public class BoardRenderer {
     return Optional.of(new int[] {bestIndex % Board.boardWidth, bestIndex / Board.boardWidth});
   }
 
+  /** Draw move numbers and/or mark the last played move */
   private void drawLastMoveMark(Graphics2D g, BoardHistoryNode mouseOnNode) {
     if (mouseOnNode.getData().lastMove.isPresent()) {
       Optional<int[]> checked = ensureLastMoveOnStone(mouseOnNode.getData().lastMove, Lizzie.board);
@@ -702,7 +704,15 @@ public class BoardRenderer {
   private void drawName(Graphics2D g0) {
     String black = Lizzie.board.getHistory().getGameInfo().getPlayerBlack();
     String white = Lizzie.board.getHistory().getGameInfo().getPlayerWhite();
-    if (black.length() == 0 && white.length() == 0) {
+    // 飞刀围棋：在棋盘下方玩家名（对手/自己）旁边显示双方各自剩余的道具数。
+    String blackTag = "";
+    String whiteTag = "";
+    if (FeidaoMode.isRunning()) {
+      String tag = FeidaoMode.typeName();
+      blackTag = tag + "×" + FeidaoMode.remaining(Stone.BLACK);
+      whiteTag = tag + "×" + FeidaoMode.remaining(Stone.WHITE);
+    }
+    if (black.length() == 0 && white.length() == 0 && blackTag.length() == 0) {
       if (!emptyName) {
         emptyName = true;
         changedName = true;
@@ -746,6 +756,9 @@ public class BoardRenderer {
       lengthB = g0.getFontMetrics().stringWidth(black);
       lengthW = g0.getFontMetrics().stringWidth(white);
     }
+    // 道具标记在名字截断之后再拼接，避免长名字把“飞刀×N”截掉。
+    if (blackTag.length() > 0) black = black.length() == 0 ? blackTag : black + "  " + blackTag;
+    if (whiteTag.length() > 0) white = white.length() == 0 ? whiteTag : white + "  " + whiteTag;
     if (EngineManager.isEngineGame && EngineManager.engineGameInfo.isBatchGame) {
       if (EngineManager.engineGameInfo.firstEngineIndex
           == EngineManager.engineGameInfo.blackEngineIndex) {
