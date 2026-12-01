@@ -160,3 +160,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - 标记工具：View → Markup（三角/方块/叉/圆/关闭/清除），选中后点击棋盘即在该点绘制红色标记（烟测截图可见 K16 三角、K4 方块）。
 - 标记持久化：棋盘标记写入 SGF 的 `TR`/`SQ`/`MA`/`CR` 属性，打开时还原到对应节点（`sgf_tree_test` 新增 5 项断言）。
 - 解说面板：右侧 Comment 停靠区显示当前节点解说，`Game → Edit comment...` 可直接编辑；`Game → Count score...` 用数子法给出 B+/W+ 与双方地盘/提子明细。
+- 野狐直连增强：连接状态灯（灰/黄/绿）、"Auto-play AI moves" 开关；关闭时 AI 回合只提示，由 `Engine move` 手动触发（按野狐指定的执子方 genmove）。

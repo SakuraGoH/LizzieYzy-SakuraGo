@@ -2,6 +2,7 @@
 
 #include <QDialog>
 
+class QCheckBox;
 class QLabel;
 class QPlainTextEdit;
 class QPushButton;
@@ -24,6 +25,7 @@ class FoxDialog : public QDialog {
   void refreshState();
 
  signals:
+  void autoPlayChanged(bool enabled);
   void startRequested(quint16 port);
   void stopRequested();
 
@@ -32,6 +34,8 @@ class FoxDialog : public QDialog {
   QSpinBox* port_ = nullptr;
   QPushButton* toggle_ = nullptr;
   QLabel* status_ = nullptr;
+  QLabel* indicator_ = nullptr;
+  QCheckBox* autoPlay_ = nullptr;
   QPlainTextEdit* log_ = nullptr;
 };
 

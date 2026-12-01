@@ -114,6 +114,7 @@ class MainWindow : public QMainWindow {
   std::unique_ptr<EngineMatch> match_;
   FoxBridge* fox_ = nullptr;
   Stone foxTurn_ = Stone::Empty;
+  bool foxAutoPlay_ = true;
   FoxDialog* foxDialog_ = nullptr;
   MoveListWidget* moveList_ = nullptr;
   VariationTreeWidget* variation_ = nullptr;

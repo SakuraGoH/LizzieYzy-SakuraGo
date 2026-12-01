@@ -1,5 +1,6 @@
 #include "ui/fox_dialog.h"
 
+#include <QCheckBox>
 #include <QFormLayout>
 #include <QLabel>
 #include <QPlainTextEdit>
@@ -24,6 +25,16 @@ FoxDialog::FoxDialog(FoxBridge* bridge, QWidget* parent) : QDialog(parent), brid
 
   status_ = new QLabel(this);
   form->addRow(QStringLiteral("Status"), status_);
+
+  indicator_ = new QLabel(QStringLiteral("●"), this);
+  indicator_->setStyleSheet(QStringLiteral("color: #888888;"));
+  form->addRow(QStringLiteral("Link"), indicator_);
+
+  autoPlay_ = new QCheckBox(QStringLiteral("Auto-play AI moves"), this);
+  autoPlay_->setChecked(true);
+  form->addRow(QString(), autoPlay_);
+  connect(autoPlay_, &QCheckBox::toggled, this,
+          [this](bool enabled) { emit autoPlayChanged(enabled); });
 
   toggle_ = new QPushButton(this);
   layout->addWidget(toggle_);
@@ -56,6 +67,11 @@ void FoxDialog::refreshState() {
     status_->setText(running ? (connected ? QStringLiteral("client connected")
                                           : QStringLiteral("listening"))
                              : QStringLiteral("stopped"));
+  }
+  if (indicator_) {
+    indicator_->setStyleSheet(connected ? QStringLiteral("color: #35c759;")
+                                        : (running ? QStringLiteral("color: #f0a020;")
+                                                   : QStringLiteral("color: #888888;")));
   }
   if (toggle_) toggle_->setText(running ? QStringLiteral("Stop") : QStringLiteral("Start"));
   if (port_) port_->setEnabled(!running);

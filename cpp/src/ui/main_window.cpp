@@ -561,6 +561,8 @@ void MainWindow::onFoxDialog() {
       fox_->close();
       if (foxDialog_) foxDialog_->appendLog(QStringLiteral("stopped"));
     });
+    connect(foxDialog_, &FoxDialog::autoPlayChanged, this,
+            [this](bool enabled) { foxAutoPlay_ = enabled; });
     connect(foxDialog_, &QObject::destroyed, this, [this]() { foxDialog_ = nullptr; });
   }
   foxDialog_->show();
@@ -570,6 +572,10 @@ void MainWindow::onFoxDialog() {
 
 void MainWindow::onFoxAiTurn(Stone color) {
   foxTurn_ = color;
+  if (!foxAutoPlay_) {
+    statusWinrate_->setText(QStringLiteral("fox: AI turn (auto-play off) - press Engine move"));
+    return;
+  }
   if (!engine_ || !engine_->isLoaded()) {
     statusWinrate_->setText(QStringLiteral("fox: no engine loaded"));
     foxTurn_ = Stone::Empty;
@@ -1029,6 +1035,10 @@ void MainWindow::onEngineMove() {
   if (!engine_) {
     QMessageBox::information(this, QStringLiteral("Engine"),
                              QStringLiteral("Load an engine first."));
+    return;
+  }
+  if (foxTurn_ != Stone::Empty) {
+    engine_->genmove(foxTurn_);
     return;
   }
   engine_->genmove(board_.blacksTurn() ? Stone::Black : Stone::White);
