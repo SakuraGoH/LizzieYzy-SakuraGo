@@ -240,3 +240,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 剪贴板导入：`File → Paste SGF from clipboard` 直接载入剪贴板里的 SGF（载入逻辑抽成 `applySgfText`，与文件打开共用）；顺带修正打开棋谱后停在**主线最后一手**而不是空盘。
 - 复制棋谱：`File → Copy SGF to clipboard` 把当前完整树写入剪贴板；`ui_smoke_test` 增加「生成 SGF → 重新载入」往返断言（13 项通过）。
 - 变化图：`View → Show principal variation` 把最佳变化的后续 5 手以半透明带序号棋子画在棋盘上（跳过已占/重复点、黑白交替），烟测截图验证。
+- 对弈模式：`Game → Play against engine` 开关，玩家执黑、引擎执白；玩家每落一子后引擎自动应手（200ms 延时，可在任意时刻取消）。

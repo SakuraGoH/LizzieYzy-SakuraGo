@@ -104,6 +104,7 @@ class MainWindow : public QMainWindow {
   void showFirstUse();
   void applyEngineParameters();
   void checkGameEnd();
+  void maybeEngineReply();
   void updateMoveNumbers();
   void onResign();
   void saveAutoSgf();
@@ -177,6 +178,8 @@ class MainWindow : public QMainWindow {
   bool autoPlayMode_ = false;
   bool showEstimate_ = false;
   bool showMoveNumbers_ = false;
+  bool playAgainstEngine_ = false;
+  Stone engineColor_ = Stone::White;
   std::unique_ptr<ReadBoardClient> readBoard_;
   ReadBoardDialog* readBoardDialog_ = nullptr;
   QString autoSaveDir_;

@@ -510,6 +510,19 @@ void MainWindow::createMenus() {
           QStringLiteral("rules: %1").arg(QString::fromStdString(rules.name)));
     });
   }
+  auto* playAction = gameMenu->addAction(QStringLiteral("Play against engine"));
+  playAction->setCheckable(true);
+  connect(playAction, &QAction::triggered, this, [this](bool enabled) {
+    if (enabled && (!engine_ || !engine_->isLoaded())) {
+      QMessageBox::information(this, QStringLiteral("Play against engine"),
+                               QStringLiteral("Start an engine first."));
+      return;
+    }
+    playAgainstEngine_ = enabled;
+    statusWinrate_->setText(enabled ? QStringLiteral("playing against the engine (White)")
+                                    : QStringLiteral("engine play disabled"));
+    maybeEngineReply();
+  });
   gameMenu->addAction(QStringLiteral("Resign"), this, &MainWindow::onResign);
   gameMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass)
       ->setShortcut(QKeySequence(Qt::Key_P));
@@ -903,6 +916,17 @@ void MainWindow::updateMoveNumbers() {
   }
   renderer_->setShowMoveNumbers(showMoveNumbers_);
   renderer_->setMoveNumbers(numbers);
+}
+
+void MainWindow::maybeEngineReply() {
+  if (!playAgainstEngine_ || !engine_ || !engine_->isLoaded()) return;
+  const Stone turn = tree_.blacksTurn() ? Stone::Black : Stone::White;
+  if (turn != engineColor_) return;
+  QTimer::singleShot(200, this, [this]() {
+    if (!playAgainstEngine_ || !engine_ || !engine_->isLoaded()) return;
+    const Stone next = tree_.blacksTurn() ? Stone::Black : Stone::White;
+    if (next == engineColor_) engine_->genmove(engineColor_);
+  });
 }
 
 void MainWindow::checkGameEnd() {
@@ -1853,6 +1877,7 @@ void MainWindow::onMovePlayed(int x, int y, Stone color) {
   applyTreeToBoard();
   playStoneSound(color);
   if (engine_) engine_->play(color, coordinateFromPoint(x, y));
+  maybeEngineReply();
   if (engine_ && engine_->isLoaded() && timeControl_.enabled()) {
     engine_->setTimeLeft(color, color == Stone::Black ? blackSeconds_ : whiteSeconds_,
                          timeControl_.byoCount);
