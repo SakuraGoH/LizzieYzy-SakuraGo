@@ -2111,8 +2111,8 @@ void MainWindow::setFakeAnalysisForTest() {
     MoveInfo m;
     m.move = QString::fromLatin1(moves[i]);
     m.winrate = winrates[i];
+    m.scoreMean = 3.4 - 0.8 * i;
     m.visits = visits[i];
-    m.scoreMean = 3.4;
     m.pv.push_back(m.move);
     info.moves.push_back(m);
   }

@@ -247,3 +247,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 状态栏坐标：悬停棋盘时在状态栏永久区域显示 GTP 坐标（如 Q16），离开棋盘清空。
 - 第 76 轮回归：11 个套件（新增 handicap_test）全部 PASS；重新打包 zip 15.4 MB。
 - 候选列表：新增 `Candidates` 停靠面板（Move / Winrate / Visits / PV 前 5 行），随分析实时刷新；双击一行可直接在当前局面落子。
+- 候选列表增强：新增 Score（scoreMean）列，右键菜单支持 Copy move / Copy PV / Play move；烟测显示 3.4/2.6/1.8/1.0/0.2。
