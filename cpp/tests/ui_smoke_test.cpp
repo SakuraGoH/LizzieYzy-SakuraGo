@@ -109,6 +109,10 @@ int main(int argc, char** argv) {
   check(window.board()->width() == 11, "feidao uses an 11x11 board");
   check(window.feidaoStatusForTest().contains("B 3 / W 3"), "feidao status shows the items");
   window.setFakeAnalysisForTest();
+  window.setBoardSizeForTest(13);
+  check(window.board()->width() == 13 && window.board()->moveNumber() == 0,
+        "quick board size switch clears the board");
+
   const QString summary = window.analysisSummaryForTest();
   check(summary.contains("Q16") && summary.contains("#1"), "analysis summary text");
 

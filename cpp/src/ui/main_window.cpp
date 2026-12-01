@@ -1024,7 +1024,10 @@ void MainWindow::createMenus() {
             });
     board->show();
   });
-  viewMenu->addAction(QStringLiteral("Tile sub-boards"), this, [this]() {
+  QMenu* sizeMenu = viewMenu->addMenu(QStringLiteral("Board size"));
+  for (int size : {9, 11, 13, 19}) {
+    sizeMenu->addAction(QString::number(size), this, [this, size]() { setBoardSize(size); });
+  }  viewMenu->addAction(QStringLiteral("Tile sub-boards"), this, [this]() {
     if (independentBoards_.isEmpty()) {
       statusWinrate_->setText(QStringLiteral("no independent board open"));
       return;
@@ -2497,8 +2500,36 @@ QString MainWindow::analysisSummaryForTest() const { return analysisSummary(); }
 
 QString MainWindow::pureSgfForTest() const { return sgfTextPure(); }
 
+void MainWindow::setBoardSizeForTest(int size) {
+  FeidaoMode::stopGame();
+  updateFeidaoStatus();
+  tree_.setSize(size, size);
+  applyTreeToBoard();
+  syncEnginePosition();
+  updateStatus();
+}
+
 QString MainWindow::pureBranchForTest() const {
   return sgfTextPureForPath(tree_.pathTo(tree_.currentId()));
+}
+
+void MainWindow::setBoardSize(int size) {
+  if (size < 2 || size > 25) return;
+  if (tree_.width() == size && tree_.height() == size) return;
+  if (tree_.moveNumber() > 0) {
+    const auto answer = QMessageBox::question(
+        this, QStringLiteral("Board size"),
+        QStringLiteral("Changing to %1x%1 clears the current game. Continue?").arg(size));
+    if (answer != QMessageBox::Yes) return;
+  }
+  FeidaoMode::stopGame();
+  updateFeidaoStatus();
+  tree_.setSize(size, size);
+  applyTreeToBoard();
+  syncEnginePosition();
+  restartAnalysisIfNeeded();
+  updateStatus();
+  statusWinrate_->setText(QStringLiteral("board size %1x%1").arg(size));
 }
 
 QString MainWindow::sgfTextPure() const { return sgfTextPureForPath(tree_.mainLine()); }

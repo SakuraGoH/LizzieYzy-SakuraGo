@@ -91,6 +91,7 @@ class MainWindow : public QMainWindow {
   QString analysisSummaryForTest() const;
   QString pureSgfForTest() const;
   QString pureBranchForTest() const;
+  void setBoardSizeForTest(int size);
   QString sgfTextPure() const;
   QString sgfTextPureForPath(const std::vector<int>& path) const;
   int candidateRowCountForTest() const;
@@ -141,6 +142,7 @@ class MainWindow : public QMainWindow {
   void onFlatten();
   void startFeidao(int type);
   void updateFeidaoStatus();
+  void setBoardSize(int size);
   QString analysisSummary() const;
   QString saveAutoSgf();
   void onExportReport();

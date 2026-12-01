@@ -46,7 +46,7 @@ not applicable (external service or platform specific), ❌ not ported.
 | Candidate list / analysis panel | ✅ | table with winrate, score, visits, PV |
 | Comment / game info / node info | ✅ | comment edit, game info dialog, current-node information |
 | Tsumego capture + browser + progress | ✅ | capture region, browser, progress JSON |
-| Board editor | ✅ | set up position |
+| Board editor / board size | ✅ | set up position, drag painting, quick 9/11/13/19 size switch |
 | Menus: New/Open/Save/Export/Share helpers | ✅ | SGF (normal, pure main line, pure branch), GIB import, clipboard, HTML report, images, CSV |
 | Theme + config | ✅ | theme.txt assets, config.txt engine list and ui keys |
 | First use / about / shortcuts / update check | ✅ | first-use dialog, About, shortcut list, Check for updates opens the release page |
