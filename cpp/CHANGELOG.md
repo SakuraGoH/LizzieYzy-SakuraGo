@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 — board workspace
+
+- Embedded board workspace: several independent boards as tabs in one window, each
+  with its own engine, add/close support and safe shutdown.
+- Board editor starts from the current position; record browser previews the result
+  and event and no longer lists files twice.
+- Tests: twenty-one suites, including ui_workspace_test and GIB/variation round trips
+  (ui_smoke_test 45 assertions).
+
 ## 0.4.4 — engine robustness
 
 - Batch analysis waits briefly after syncing a position and extends twice when no
