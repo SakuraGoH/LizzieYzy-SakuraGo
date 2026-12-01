@@ -16,7 +16,10 @@
 namespace lizzie::ui {
 
 TsumegoDialog::TsumegoDialog(const QString& directory, QWidget* parent)
-    : QDialog(parent), directory_(directory) {
+    : QDialog(parent),
+      directory_(directory),
+      progress_(QDir(directory).filePath(QStringLiteral("progress.json"))) {
+  progress_.load();
   setWindowTitle(QStringLiteral("Tsumego"));
   resize(680, 560);
 
@@ -40,12 +43,18 @@ TsumegoDialog::TsumegoDialog(const QString& directory, QWidget* parent)
   layout->addLayout(body, 1);
 
   auto* actions = new QHBoxLayout();
+  auto* solvedButton = new QPushButton(QStringLiteral("Mark solved"), this);
+  auto* unsolvedButton = new QPushButton(QStringLiteral("Clear mark"), this);
   auto* randomButton = new QPushButton(QStringLiteral("Random problem"), this);
+  actions->addWidget(solvedButton);
+  actions->addWidget(unsolvedButton);
   auto* openButton = new QPushButton(QStringLiteral("Open in main board"), this);
   actions->addWidget(randomButton);
   actions->addStretch();
   actions->addWidget(openButton);
   layout->addLayout(actions);
+  stats_ = new QLabel(QStringLiteral("scanning..."), this);
+  layout->addWidget(stats_);
 
   connect(browse, &QPushButton::clicked, this, [this]() {
     const QString dir = QFileDialog::getExistingDirectory(this, QStringLiteral("Problem folder"));
@@ -57,6 +66,8 @@ TsumegoDialog::TsumegoDialog(const QString& directory, QWidget* parent)
   connect(refresh, &QPushButton::clicked, this, &TsumegoDialog::scan);
   connect(list_, &QListWidget::currentRowChanged, this, [this](int) { previewCurrent(); });
   connect(list_, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem*) { openCurrent(); });
+  connect(solvedButton, &QPushButton::clicked, this, [this]() { markSolved(true); });
+  connect(unsolvedButton, &QPushButton::clicked, this, [this]() { markSolved(false); });
   connect(randomButton, &QPushButton::clicked, this, &TsumegoDialog::pickRandom);
   connect(openButton, &QPushButton::clicked, this, &TsumegoDialog::openCurrent);
 
@@ -69,9 +80,18 @@ void TsumegoDialog::scan() {
   preview_->clear();
   const QDir dir(directory_);
   if (!dir.exists()) return;
+  if (stats_) stats_->setText(QStringLiteral("empty folder"));
   const QStringList files =
       dir.entryList({"*.sgf", "*.gib", "*.png", "*.jpg"}, QDir::Files, QDir::Name);
-  for (const QString& file : files) list_->addItem(file);
+  int solved = 0;
+  for (const QString& file : files) {
+    const bool isSolved = progress_.isSolved(file);
+    if (isSolved) ++solved;
+    list_->addItem((isSolved ? QStringLiteral("✓ ") : QStringLiteral("   ")) + file);
+  }
+  if (stats_) {
+    stats_->setText(QStringLiteral("%1 problems, %2 solved").arg(files.size()).arg(solved));
+  }
 }
 
 void TsumegoDialog::previewCurrent() {
@@ -80,7 +100,10 @@ void TsumegoDialog::previewCurrent() {
     preview_->clear();
     return;
   }
-  const QString path = QDir(directory_).filePath(item->text());
+  QString name = item->text();
+  if (name.startsWith(QStringLiteral("✓ "))) name = name.mid(2);
+  if (name.startsWith(QStringLiteral("   "))) name = name.mid(3);
+  const QString path = QDir(directory_).filePath(name);
   if (path.endsWith(QStringLiteral(".sgf"), Qt::CaseInsensitive) ||
       path.endsWith(QStringLiteral(".gib"), Qt::CaseInsensitive)) {
     preview_->setText(QStringLiteral("Record: %1").arg(QFileInfo(path).fileName()));
@@ -98,12 +121,34 @@ void TsumegoDialog::previewCurrent() {
 void TsumegoDialog::openCurrent() {
   const QListWidgetItem* item = list_->currentItem();
   if (!item) return;
-  const QString path = QDir(directory_).filePath(item->text());
+  QString name = item->text();
+  if (name.startsWith(QStringLiteral("✓ "))) name = name.mid(2);
+  if (name.startsWith(QStringLiteral("   "))) name = name.mid(3);
+  const QString path = QDir(directory_).filePath(name);
   if (path.endsWith(QStringLiteral(".sgf"), Qt::CaseInsensitive)) {
     emit sgfSelected(path);
     accept();
   } else {
     preview_->setText(QStringLiteral("Only SGF records can be loaded on the board."));
+  }
+}
+
+void TsumegoDialog::markSolved(bool solved) {
+  const QListWidgetItem* item = list_->currentItem();
+  if (!item) return;
+  QString name = item->text();
+  if (name.startsWith(QStringLiteral("✓ "))) name = name.mid(2);
+  const QString plain = name;
+  progress_.setSolved(plain, solved);
+  progress_.save();
+  scan();
+  for (int i = 0; i < list_->count(); ++i) {
+    QString text = list_->item(i)->text();
+    if (text.startsWith(QStringLiteral("   "))) text = text.mid(3);
+    if (text == plain) {
+      list_->setCurrentRow(i);
+      break;
+    }
   }
 }
 

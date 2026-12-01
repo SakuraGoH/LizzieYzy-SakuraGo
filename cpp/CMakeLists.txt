@@ -67,6 +67,7 @@ if(LIZZIE_WITH_QT)
     src/ui/move_list.cpp
     src/ui/variation_tree.cpp
     src/app/app_config.cpp
+    src/app/tsumego_progress.cpp
   )
   target_link_libraries(lizzie_ui PUBLIC lizzie_core lizzie_engine Qt6::Widgets)
   if(WIN32)
@@ -97,6 +98,9 @@ if(LIZZIE_WITH_QT)
 
   add_executable(analysis_test tests/analysis_test.cpp)
   target_link_libraries(analysis_test PRIVATE lizzie_engine)
+
+  add_executable(tsumego_progress_test tests/tsumego_progress_test.cpp)
+  target_link_libraries(tsumego_progress_test PRIVATE lizzie_ui)
 
   add_executable(theme_test tests/theme_test.cpp)
   target_link_libraries(theme_test PRIVATE lizzie_ui)

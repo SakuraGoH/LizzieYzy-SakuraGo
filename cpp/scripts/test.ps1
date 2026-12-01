@@ -25,6 +25,7 @@ $tests = @(
   @{ Name = "coordinate_test"; Args = @() },
   @{ Name = "analysis_test"; Args = @() },
   @{ Name = "theme_test"; Args = @($Theme) },
+  @{ Name = "tsumego_progress_test"; Args = @() },
   @{ Name = "ui_smoke_test"; Args = @() }
 )
 

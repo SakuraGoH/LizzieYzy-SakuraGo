@@ -191,7 +191,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | AutoPlay | ✅ 引擎自战（可设间隔、两次 pass 自动结束）|
 | EnginePkConfig | ⏳ 引擎对战/PK 对话框 |
 | FoxDirectWindow / FoxSgfsLauncher / BrowserFrame | ⏳ 野狐协议与直连窗口；❌ 棋谱浏览/下载界面 |
-| CaptureTsumeGo* / Tsumego | ⏳ 截图/框选保存 + 题集浏览器（预览、随机、载入 SGF）；❌ 做题进度/评分 |
+| CaptureTsumeGo* / Tsumego | ⏳ 截图/框选 + 题集浏览器（预览、随机、载入）+ 做题进度（✓ 标记/JSON 持久化）；❌ 自动判题 |
 | DrawPainting / Input* / IndependentMainBoard | ⏳ 摆子编辑器 + 独立副棋盘；⏳ ReadBoard 协议客户端（识别在外部工具）；❌ 画板与多副盘 |
 | EstimateResults / ZenEstimate | ⏳ 数子 + 地盘标记（`Show estimate`）；❌ ZenEstimate 外部工具集成 |
 | CheckVersion / DeviceInfoDialog / HtmlMessage | ❌ 版本与设备信息 |
@@ -222,3 +222,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - ReadBoard 客户端：新增 `engine/readboard_client`（TCP 行协议：ready/version/start/re=/end/clear）与 `Engine → Read board...` 对话框；`readboard_test` 用假服务器验证 7 项行为；识别结果会作为根局面载入主棋盘并同步引擎。
 - 回归脚本 `scripts/test.ps1`：一键构建 + 运行 8 个测试套件，全部 PASS。
 - 发布走查（第 55 轮）：`package.ps1` 产出 165 个文件 / 30.2 MB（Qt DLL + assets + config + sound + save），打包目录 `lizzie.exe --smoke` 正常读主题并出图。
+- 做题进度：`TsumegoProgress`（JSON）按文件名记录已解/未解，浏览器显示 ✓ 与 "N problems, M solved"，Mark solved / Clear mark 即时保存；`tsumego_progress_test` 7 项断言通过。
