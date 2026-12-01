@@ -33,6 +33,8 @@
 #include <QTableWidget>
 #include <QSpinBox>
 #include <QDateTime>
+#include <QDesktopServices>
+#include <QUrl>
 #include <QStatusBar>
 #include <QTextStream>
 #include <QTimer>
@@ -433,6 +435,12 @@ void MainWindow::createMenus() {
     if (graph_->grab().save(path, "PNG")) {
       statusWinrate_->setText(QStringLiteral("saved %1").arg(QFileInfo(path).fileName()));
     }
+  });
+  fileMenu->addAction(QStringLiteral("Open save folder"), this, [this]() {
+    const QDir base(QCoreApplication::applicationDirPath());
+    const QString dir = autoSaveDir_.isEmpty() ? base.filePath(QStringLiteral("save")) : autoSaveDir_;
+    QDir().mkpath(dir);
+    QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
   });
   fileMenu->addAction(QStringLiteral("Open GIB..."), this, &MainWindow::onOpenGib);
   fileMenu->addAction(QStringLiteral("Open SGF..."), this, &MainWindow::onOpenSgf)
@@ -837,6 +845,10 @@ void MainWindow::createMenus() {
     settings.setValue(QStringLiteral("engine/ponder"), result.pondering);
     applyEngineParameters();
     statusWinrate_->setText(QStringLiteral("engine parameters applied"));
+  });
+  engineMenu->addAction(QStringLiteral("Open engine folder"), this, []() {
+    const QString path = AppConfig::defaultPath();
+    QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
   });
   engineMenu->addAction(QStringLiteral("Restart current engine"), this, [this]() {
     const int index = engineCombo_ ? engineCombo_->currentIndex() : -1;
