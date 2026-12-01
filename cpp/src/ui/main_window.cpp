@@ -467,6 +467,7 @@ void MainWindow::createMenus() {
   gameMenu->addAction(QStringLiteral("Forward"), this, &MainWindow::onForward)
       ->setShortcut(QKeySequence(Qt::Key_Right));
   gameMenu->addSeparator();
+  gameMenu->addAction(QStringLiteral("Resign"), this, &MainWindow::onResign);
   gameMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass)
       ->setShortcut(QKeySequence(Qt::Key_P));
   gameMenu->addAction(QStringLiteral("Undo"), this, &MainWindow::onUndo)
@@ -802,6 +803,25 @@ void MainWindow::onNewGame() {
   updateStatus();
 }
 
+void MainWindow::checkGameEnd() {
+  const GameTree::Node& current = tree_.node(tree_.currentId());
+  if (!current.pass || current.parent <= 0) return;
+  if (!tree_.node(current.parent).pass) return;
+  const ScoreResult score = scoreBoard(board_, config_.komi, ScoringRule::Area);
+  info_.result = score.resultString();
+  statusWinrate_->setText(
+      QStringLiteral("game over: %1").arg(QString::fromStdString(info_.result)));
+  saveAutoSgf();
+}
+
+void MainWindow::onResign() {
+  const bool black = tree_.blacksTurn();
+  info_.result = black ? "W+R" : "B+R";
+  statusWinrate_->setText(
+      QStringLiteral("game over: %1 (resign)").arg(QString::fromStdString(info_.result)));
+  saveAutoSgf();
+}
+
 void MainWindow::onPass() {
   const Stone color = tree_.blacksTurn() ? Stone::Black : Stone::White;
   tree_.pass(color);
@@ -811,6 +831,7 @@ void MainWindow::onPass() {
     engine_->setTimeLeft(color, color == Stone::Black ? blackSeconds_ : whiteSeconds_,
                          timeControl_.byoCount);
   }
+  checkGameEnd();
   restartAnalysisIfNeeded();
   updateStatus();
 }
@@ -1777,6 +1798,7 @@ void MainWindow::onGenmove(const QString& move) {
   } else if (move.compare(QStringLiteral("pass"), Qt::CaseInsensitive) == 0) {
     tree_.pass(color);
     applyTreeToBoard();
+    checkGameEnd();
   } else if (move.compare(QStringLiteral("resign"), Qt::CaseInsensitive) == 0) {
     statusWinrate_->setText(QStringLiteral("engine resigned"));
   }

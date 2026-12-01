@@ -98,6 +98,8 @@ class MainWindow : public QMainWindow {
   void onBatchAnalysis();
   void showFirstUse();
   void applyEngineParameters();
+  void checkGameEnd();
+  void onResign();
   void saveAutoSgf();
   void onExportReport();
   void playStoneSound(Stone color);

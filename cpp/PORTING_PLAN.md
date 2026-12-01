@@ -231,3 +231,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 发布完善：窗口图标取 `assets/logo.png`；About 显示版本（CMake `PROJECT_VERSION`）；`package.ps1 -Zip` 额外产出 `dist/LizzieYzyCpp-YYYYMMDD.zip`（本次 15.4 MB）。
 - 打开体验：`File → Open last game on start`（QSettings 记忆）与 `Reload current game`；启动时自动恢复上次棋谱。
 - 引擎参数：`Engine → Engine parameters...` 设置 maxVisits / maxPlayouts / maxTime / pondering，通过 `kata-set-param` 下发并在引擎启动时自动应用；新增 `engine_command` 工具用于验证任意 GTP 命令（已确认 `kata-list-params`、`kata-get-param`、`kata-set-param` 可用）。
+- 终局处理：连续两次 pass 自动用数子结果写入 `RE` 并提示 `game over: B+3.5`；`Game → Resign` 写入 `W+R`/`B+R`；两者都会触发自动保存。
