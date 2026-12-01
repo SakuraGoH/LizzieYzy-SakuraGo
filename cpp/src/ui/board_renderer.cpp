@@ -309,6 +309,11 @@ void BoardRenderer::addMarkupForTest(int x, int y, MarkupTool tool) {
   update();
 }
 
+void BoardRenderer::setMarkups(const MarkupMap& markups) {
+  markups_ = markups;
+  update();
+}
+
 void BoardRenderer::clearMarkups() {
   markups_.clear();
   update();
@@ -406,6 +411,7 @@ void BoardRenderer::mouseReleaseEvent(QMouseEvent* event) {
   if (!coord) return;
   if (markupTool_ != MarkupTool::None) {
     markups_[{coord->x(), coord->y()}] = markupTool_;
+    emit markupAdded(coord->x(), coord->y(), markupTool_);
     update();
     return;
   }

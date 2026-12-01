@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "core/board.h"
+#include "core/markup.h"
 
 namespace lizzie {
 
@@ -32,6 +33,7 @@ struct SgfTreeNode {
   int y = -1;
   bool pass = false;
   std::string comment;
+  MarkupMap markups;
   std::vector<SgfTreeNode> children;
 };
 

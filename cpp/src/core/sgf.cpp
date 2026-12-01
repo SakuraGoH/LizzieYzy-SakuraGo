@@ -184,6 +184,20 @@ class TreeParser {
         node.x = value[0] - 'a';
         node.y = value[1] - 'a';
       }
+    } else if (ident == "TR" || ident == "SQ" || ident == "MA" || ident == "CR") {
+      if (value.size() >= 2) {
+        const int x = value[0] - 'a';
+        const int y = value[1] - 'a';
+        Markup markup = Markup::Triangle;
+        if (ident == "SQ") {
+          markup = Markup::Square;
+        } else if (ident == "MA") {
+          markup = Markup::Cross;
+        } else if (ident == "CR") {
+          markup = Markup::Circle;
+        }
+        node.markups[{x, y}] = markup;
+      }
     } else if (ident == "C") {
       node.comment = value;
       if (node.color == Stone::Empty && tree.comment.empty()) tree.comment = value;
@@ -265,6 +279,38 @@ void writeNodeInline(std::ostream& os, const SgfTreeNode& node) {
     os << "]";
   }
   if (!node.comment.empty()) os << "C[" << escapeValue(node.comment) << "]";
+  if (!node.markups.empty()) {
+    std::string triangle;
+    std::string square;
+    std::string cross;
+    std::string circle;
+    for (const auto& [point, markup] : node.markups) {
+      std::string value;
+      value += static_cast<char>('a' + point.first);
+      value += static_cast<char>('a' + point.second);
+      const std::string item = "[" + value + "]";
+      switch (markup) {
+        case Markup::Triangle:
+          triangle += item;
+          break;
+        case Markup::Square:
+          square += item;
+          break;
+        case Markup::Cross:
+          cross += item;
+          break;
+        case Markup::Circle:
+          circle += item;
+          break;
+        case Markup::None:
+          break;
+      }
+    }
+    if (!triangle.empty()) os << "TR" << triangle;
+    if (!square.empty()) os << "SQ" << square;
+    if (!cross.empty()) os << "MA" << cross;
+    if (!circle.empty()) os << "CR" << circle;
+  }
   if (node.children.size() == 1) {
     writeNodeInline(os, node.children.front());
   } else {

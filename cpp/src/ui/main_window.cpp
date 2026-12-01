@@ -78,6 +78,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   setAcceptDrops(true);
 
   connect(renderer_, &BoardRenderer::movePlayed, this, &MainWindow::onMovePlayed);
+  connect(renderer_, &BoardRenderer::markupAdded, this, [this](int, int, lizzie::Markup) {
+    tree_.setMarkups(tree_.currentId(), renderer_->markups());
+  });
+
   connect(renderer_, &BoardRenderer::contextMenuRequested, this, [this](int x, int y) {
     QMenu menu(this);
     QAction* play = nullptr;
@@ -209,6 +213,7 @@ void MainWindow::applyTreeToBoard() {
     }
   }
   renderer_->setBoard(&board_);
+  renderer_->setMarkups(tree_.markups(tree_.currentId()));
   renderer_->update();
   if (moveList_) {
     moveList_->setBoard(&board_);
@@ -374,8 +379,10 @@ void MainWindow::createMenus() {
     });
   }
   markupMenu->addSeparator();
-  markupMenu->addAction(QStringLiteral("Clear markups"), this,
-                        [this]() { renderer_->clearMarkups(); });
+  markupMenu->addAction(QStringLiteral("Clear markups"), this, [this]() {
+    renderer_->clearMarkups();
+    tree_.setMarkups(tree_.currentId(), MarkupMap{});
+  });
 
   QMenu* helpMenu = menuBar()->addMenu(QStringLiteral("&Help"));
   helpMenu->addAction(QStringLiteral("About"), this, [this]() {
@@ -776,6 +783,7 @@ void MainWindow::openSgfPath(const QString& path) {
     }
     const int id = tree_.currentId();
     if (!node.comment.empty()) tree_.setComment(id, node.comment);
+    if (!node.markups.empty()) tree_.setMarkups(id, node.markups);
     for (const SgfTreeNode& child : node.children) {
       visit(child);
       tree_.goTo(id);
@@ -817,6 +825,7 @@ QString MainWindow::sgfText() const {
     out.y = node.y;
     out.pass = node.pass;
     out.comment = node.comment;
+    out.markups = node.markups;
     for (const int child : node.children) out.children.push_back(convert(child));
     return out;
   };

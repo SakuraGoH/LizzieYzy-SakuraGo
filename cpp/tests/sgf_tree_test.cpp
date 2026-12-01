@@ -83,6 +83,25 @@ int main() {
     }
   }
 
+  // Markup properties.
+  {
+    const SgfTree marked = parseSgfTree("(;SZ[19];B[pd]TR[dd][pp]SQ[qq])");
+    const SgfTreeNode* cursor =
+        marked.children.empty() ? nullptr : &marked.children.front();
+    if (cursor && cursor->color == Stone::Empty && !cursor->children.empty()) {
+      cursor = &cursor->children.front();
+    }
+    check(cursor && cursor->markups.size() == 3, "markups parsed");
+    if (cursor && cursor->markups.size() == 3) {
+      check(cursor->markups.at({3, 3}) == Markup::Triangle, "triangle markup");
+      check(cursor->markups.at({15, 15}) == Markup::Triangle, "second triangle markup");
+      check(cursor->markups.at({16, 16}) == Markup::Square, "square markup");
+    }
+    const std::string text = writeSgfTree(marked);
+    check(text.find("TR[dd][pp]") != std::string::npos, "triangles written back");
+    check(text.find("SQ[qq]") != std::string::npos, "square written back");
+  }
+
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }

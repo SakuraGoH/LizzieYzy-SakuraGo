@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "core/board.h"
+#include "core/markup.h"
 #include "core/stone.h"
 
 namespace lizzie {
@@ -21,6 +22,7 @@ class GameTree {
     Stone color = Stone::Empty;
     bool pass = false;
     std::string comment;
+    MarkupMap markups;
   };
 
   explicit GameTree(int width = 19, int height = 19);
@@ -54,6 +56,8 @@ class GameTree {
   /** Remove a branch (the node and all its descendants). */
   bool removeSubtree(int id);
   void setComment(int id, const std::string& comment);
+  void setMarkups(int id, const MarkupMap& markups);
+  const MarkupMap& markups(int id) const;
   const std::string& comment(int id) const;
 
   /** Node ids from the root following first children. */
