@@ -2,6 +2,7 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFileInfo>
+#include <QTableWidget>
 #include <QThread>
 
 #include <cstdio>
@@ -48,6 +49,11 @@ int main(int argc, char** argv) {
   check(waitFor([&]() { return window.board()->moveNumber() == 1; }), "engine move applied");
   check(window.board()->at(3, 15) == lizzie::Stone::Black, "D4 stone on the board");
   check(window.board()->blacksTurn() == false, "white to play after the engine move");
+
+  window.beginAnalysisForTest();
+  check(waitFor([&]() { return window.candidateRowCountForTest() > 0; }),
+        "analysis fills the candidate list");
+  check(window.candidateRowCountForTest() >= 1, "candidate rows present");
 
   window.undoForTest();
   check(window.board()->moveNumber() == 0, "undo after engine move");

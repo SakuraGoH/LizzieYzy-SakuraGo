@@ -30,6 +30,7 @@
 #include <QMimeData>
 #include <QMessageBox>
 #include <QSettings>
+#include <QTableWidget>
 #include <QSpinBox>
 #include <QDateTime>
 #include <QStatusBar>
@@ -2257,6 +2258,18 @@ bool MainWindow::startEngineForTest(const QString& command) {
 bool MainWindow::engineLoadedForTest() const { return engine_ && engine_->isLoaded(); }
 
 void MainWindow::engineMoveForTest() { onEngineMove(); }
+
+void MainWindow::beginAnalysisForTest() {
+  if (engine_ && engine_->isLoaded()) {
+    engine_->beginAnalyze(tree_.blacksTurn() ? Stone::Black : Stone::White, 100);
+  }
+}
+
+int MainWindow::candidateRowCountForTest() const {
+  if (!candidates_) return -1;
+  const auto* table = candidates_->findChild<QTableWidget*>();
+  return table ? table->rowCount() : -1;
+}
 
 void MainWindow::forwardForTest() { onForward(); }
 

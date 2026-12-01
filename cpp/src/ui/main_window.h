@@ -77,6 +77,8 @@ class MainWindow : public QMainWindow {
   bool startEngineForTest(const QString& command);
   bool engineLoadedForTest() const;
   void engineMoveForTest();
+  void beginAnalysisForTest();
+  int candidateRowCountForTest() const;
   void forwardForTest();
   QString currentSgfForTest() const;
   /** Open an SGF file (command line / drag and drop / recent files). */
