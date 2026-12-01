@@ -104,6 +104,14 @@ void BoardRenderer::paintEvent(QPaintEvent*) {
     p.setBrush(QColor(0, 180, 255, 40));
     p.drawRect(region);
   }
+  if (passMove_) {
+    QFont font = p.font();
+    font.setPointSizeF(std::max(10.0, cell_ * 0.55 * fontScale_));
+    font.setBold(true);
+    p.setFont(font);
+    p.setPen(QColor(200, 40, 40, 230));
+    p.drawText(rect(), Qt::AlignCenter, QStringLiteral("PASS"));
+  }
   drawStatus(p);
 }
 
@@ -406,6 +414,22 @@ void BoardRenderer::drawPlayerNames(QPainter& p) {
   p.drawText(QRectF(boardRect_.x() + boardRect_.width() / 2, y, boardRect_.width() / 2,
                     margin_ * 0.5),
              Qt::AlignRight | Qt::AlignVCenter, QStringLiteral("W: ") + white);
+}
+
+void BoardRenderer::setPassMove(bool pass) {
+  passMove_ = pass;
+  update();
+}
+
+void BoardRenderer::drawGhostStone(QPainter& p) {
+  if (!board_ || !hover_ || editing_ || drawing_ || capturing_) return;
+  if (board_->at(hover_->x(), hover_->y()) != Stone::Empty) return;
+  const QPointF c = pointFromCoord(hover_->x(), hover_->y());
+  const double radius = cell_ * 0.47;
+  QColor color = board_->blacksTurn() ? QColor(20, 20, 20, 90) : QColor(250, 250, 250, 130);
+  p.setPen(Qt::NoPen);
+  p.setBrush(color);
+  p.drawEllipse(c, radius, radius);
 }
 
 void BoardRenderer::setDrawMode(bool enabled) {

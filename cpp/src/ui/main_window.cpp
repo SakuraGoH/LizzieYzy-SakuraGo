@@ -314,6 +314,7 @@ void MainWindow::applyTreeToBoard() {
   }
   renderer_->setBoard(&board_);
   renderer_->setMarkups(tree_.markups(tree_.currentId()));
+  renderer_->setPassMove(tree_.node(tree_.currentId()).pass);
   renderer_->setPlayerNames(QString::fromStdString(info_.playerBlack),
                              QString::fromStdString(info_.playerWhite));
   renderer_->setHint(std::nullopt);

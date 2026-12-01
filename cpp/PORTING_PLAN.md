@@ -356,3 +356,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 双引擎对局真机验证：`match_engine_demo` 启动两个 KataGo 实例在 9 路上对弈 4 手，输出着法并得到 `result=max moves reached`，PASS。
 - 自由绘图：`View → Draw on board` 打开后可用左键在棋盘上自由画线（红色圆头笔画），`Clear drawing` 清除；对应 Java 的 DrawPainting。
 - 第 170 轮：版本 **0.5.1**（自由绘图、启动自检音效/配置、替换验证脚本、Java 配置兼容测试、双引擎匹配 demo）；22 套件全 PASS，drop-in 验证 PASS（10 引擎/主题/音效/出图）。
+- 棋盘细节：悬停空点时绘制半透明「幽灵棋子」（按当前行棋方着色），停一手时在棋盘中央显示红色 `PASS`。

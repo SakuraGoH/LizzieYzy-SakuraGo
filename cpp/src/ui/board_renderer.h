@@ -37,6 +37,7 @@ class BoardRenderer : public QWidget {
   MarkupMap markups() const { return markups_; }
   void setEditMode(bool enabled, Stone color);
   void setDrawMode(bool enabled);
+  void setPassMove(bool pass);
   void clearDrawings();
   void startCapture();
   void cancelCapture();
@@ -102,6 +103,7 @@ class BoardRenderer : public QWidget {
   void drawPv(QPainter& p);
   void drawPlayerNames(QPainter& p);
   void drawStrokes(QPainter& p);
+  void drawGhostStone(QPainter& p);
 
   Board* board_ = nullptr;
   QRect boardRect_;
@@ -135,6 +137,7 @@ class BoardRenderer : public QWidget {
   bool editing_ = false;
   bool drawing_ = false;
   bool strokeActive_ = false;
+  bool passMove_ = false;
   QPolygonF currentStroke_;
   QVector<QPolygonF> strokes_;
   Stone editColor_ = Stone::Empty;
