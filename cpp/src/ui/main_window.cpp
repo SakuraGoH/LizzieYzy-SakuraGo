@@ -288,7 +288,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   connect(clockTimer_, &QTimer::timeout, this, &MainWindow::onClockTick);
 }
 
-MainWindow::~MainWindow() = default;
+MainWindow::~MainWindow() {
+  if (engine_) {
+    engine_->stop();
+    engine_.reset();
+  }
+  if (fox_) fox_->close();
+}
 
 void MainWindow::applyTreeToBoard() {
   board_.resetSize(tree_.width(), tree_.height());
@@ -2309,6 +2315,8 @@ void MainWindow::engineMoveForTest() { onEngineMove(); }
 bool MainWindow::startFoxForTest() { return fox_ && fox_->listen(0); }
 
 quint16 MainWindow::foxPortForTest() const { return fox_ ? fox_->port() : 0; }
+
+void MainWindow::setFoxAutoPlayForTest(bool enabled) { foxAutoPlay_ = enabled; }
 
 void MainWindow::stopAnalysisForTest() {
   if (engine_) engine_->stopAnalyze();

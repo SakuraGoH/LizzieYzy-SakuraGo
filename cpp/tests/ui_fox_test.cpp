@@ -1,5 +1,7 @@
 #include <QApplication>
 #include <QElapsedTimer>
+#include <QDir>
+#include <QFileInfo>
 #include <QTcpSocket>
 #include <QThread>
 
@@ -31,9 +33,17 @@ bool waitFor(Predicate predicate, int timeoutMs = 4000) {
 }  // namespace
 
 int main(int argc, char** argv) {
+  std::setvbuf(stdout, nullptr, _IONBF, 0);
   QApplication app(argc, argv);
 
+  const QString fake =
+      QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("fake_gtp_engine.exe"));
+  check(QFileInfo::exists(fake), "fake engine available");
+
   lizzie::ui::MainWindow window;
+  check(window.startEngineForTest(fake), "engine start requested");
+  check(waitFor([&]() { return window.engineLoadedForTest(); }, 8000), "engine loaded");
+  window.setFoxAutoPlayForTest(true);
   check(window.startFoxForTest(), "fox server started from the main window");
   const quint16 port = window.foxPortForTest();
   check(port != 0, "fox port available");
@@ -51,6 +61,9 @@ int main(int argc, char** argv) {
   check(waitFor([&]() { return window.board()->moveNumber() == 1; }), "FAMOVE applied");
   check(window.board()->at(3, 3) == lizzie::Stone::Black, "fox move on the board");
   check(window.board()->blacksTurn() == false, "white to play after fox move");
+
+  const QByteArray reply = client.readAll();
+  check(reply.contains("$AFPLAY,"), "AFPLAY sent for the AI move");
 
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;

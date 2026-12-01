@@ -110,6 +110,7 @@ if(LIZZIE_WITH_QT)
 
   add_executable(ui_fox_test tests/ui_fox_test.cpp)
   target_link_libraries(ui_fox_test PRIVATE lizzie_ui)
+  add_dependencies(ui_fox_test fake_gtp_engine)
 
   add_executable(ui_engine_test tests/ui_engine_test.cpp)
   target_link_libraries(ui_engine_test PRIVATE lizzie_ui Qt6::Widgets)
