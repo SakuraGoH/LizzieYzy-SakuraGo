@@ -36,12 +36,16 @@ class IndependentBoardDialog : public QDialog {
   void applyTree();
   void onEngineMove();
   void onAiReply(const QString& move);
+  void restartAnalysis();
+  void syncEngine();
 
   Board board_{19, 19};
   GameTree tree_{19, 19};
   BoardRenderer* renderer_ = nullptr;
   QLabel* status_ = nullptr;
   std::unique_ptr<Leelaz> engine_;
+  class QPushButton* analyzeButton_ = nullptr;
+  bool analyzing_ = false;
 };
 
 }  // namespace lizzie::ui

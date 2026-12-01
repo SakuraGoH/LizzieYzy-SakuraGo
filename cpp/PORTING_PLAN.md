@@ -255,3 +255,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 多副盘：`View → New independent board...` 改为非模态，可同时开多个副盘（各自独立棋谱+引擎），关闭时自动销毁；原 Java 的 IndependentMainBoard 数组式用法可用。
 - 副盘联动：`View → Sync position to sub-boards` 把当前局面推到所有副盘；`Auto-sync sub-boards` 开启后主盘每次变化自动同步（对应 Java 的 syncBoth）。
 - 反向同步：副盘新增 `Send to main` 按钮，把副盘当前局面推回主盘（重建根局面并同步主引擎），形成主↔副双向联动。
+- 副盘分析：副盘新增 `Analyze` 开关（独立引擎实时分析，结果画在副盘并显示最佳手），并补上副盘引擎局面同步（每次局面变化重放着法），避免分析与实际局面不一致。

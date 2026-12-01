@@ -26,10 +26,13 @@ IndependentBoardDialog::IndependentBoardDialog(const EngineEntry& engine, QWidge
   auto* undoButton = new QPushButton(QStringLiteral("Undo"), this);
   auto* moveButton = new QPushButton(QStringLiteral("Engine move"), this);
   auto* sendButton = new QPushButton(QStringLiteral("Send to main"), this);
+  analyzeButton_ = new QPushButton(QStringLiteral("Analyze"), this);
+  analyzeButton_->setCheckable(true);
   row->addWidget(passButton);
   row->addWidget(undoButton);
   row->addWidget(moveButton);
   row->addWidget(sendButton);
+  row->addWidget(analyzeButton_);
   layout->addLayout(row);
   status_ = new QLabel(QStringLiteral("starting engine..."), this);
   layout->addWidget(status_);
@@ -57,6 +60,21 @@ IndependentBoardDialog::IndependentBoardDialog(const EngineEntry& engine, QWidge
     }
   });
   connect(moveButton, &QPushButton::clicked, this, &IndependentBoardDialog::onEngineMove);
+  connect(analyzeButton_, &QPushButton::toggled, this, [this](bool enabled) {
+    if (!engine_ || !engine_->isLoaded()) {
+      status_->setText(QStringLiteral("engine is not running"));
+      analyzeButton_->setChecked(false);
+      return;
+    }
+    analyzing_ = enabled;
+    if (enabled) {
+      syncEngine();
+      engine_->beginAnalyze(tree_.blacksTurn() ? Stone::Black : Stone::White, 100);
+    } else {
+      engine_->stopAnalyze();
+      renderer_->clearAnalysis();
+    }
+  });
   connect(sendButton, &QPushButton::clicked, this, [this]() {
     emit sendToMain(board_.data(), board_.width(), board_.height());
   });
@@ -65,12 +83,20 @@ IndependentBoardDialog::IndependentBoardDialog(const EngineEntry& engine, QWidge
     engine_ = std::make_unique<Leelaz>(this);
     connect(engine_.get(), &Leelaz::ready, this, [this, engine]() {
       status_->setText(QStringLiteral("%1 %2").arg(engine_->engineName(), engine_->engineVersion()));
-      engine_->setBoardSize(tree_.width(), tree_.height());
       engine_->setKomi(engine.komi);
       engine_->applyRules(RuleSet::chinese());
-      engine_->clearBoard();
+      syncEngine();
     });
     connect(engine_.get(), &Leelaz::genmoveReady, this, &IndependentBoardDialog::onAiReply);
+    connect(engine_.get(), &Leelaz::analysis, this, [this](const AnalysisInfo& info) {
+      renderer_->setAnalysis(info);
+      if (!info.moves.empty()) {
+        status_->setText(QStringLiteral("%1 %2% visits %3")
+                             .arg(info.moves.front().move)
+                             .arg(info.moves.front().winrate * 100.0, 0, 'f', 1)
+                             .arg(info.moves.front().visits));
+      }
+    });
     if (!engine_->start(engine.command)) {
       status_->setText(QStringLiteral("failed to start engine"));
     }
@@ -103,6 +129,27 @@ void IndependentBoardDialog::applyTree() {
   }
   renderer_->setBoard(&board_);
   renderer_->update();
+  restartAnalysis();
+}
+
+void IndependentBoardDialog::syncEngine() {
+  if (!engine_ || !engine_->isLoaded()) return;
+  engine_->clearBoard();
+  engine_->setBoardSize(tree_.width(), tree_.height());
+  const std::vector<int> path = tree_.pathTo(tree_.currentId());
+  for (std::size_t i = 1; i < path.size(); ++i) {
+    const GameTree::Node& node = tree_.node(path[i]);
+    if (node.pass) {
+      engine_->playPass(node.color);
+    } else {
+      engine_->play(node.color, lizzie::pointToGtp(node.x, node.y, tree_.height()));
+    }
+  }
+}
+
+void IndependentBoardDialog::restartAnalysis() {
+  if (!analyzing_ || !engine_ || !engine_->isLoaded()) return;
+  engine_->beginAnalyze(tree_.blacksTurn() ? Stone::Black : Stone::White, 100);
 }
 
 void IndependentBoardDialog::onEngineMove() {
