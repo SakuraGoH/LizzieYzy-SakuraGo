@@ -32,6 +32,7 @@ class BoardRenderer : public QWidget {
   MarkupTool markupTool() const { return markupTool_; }
   void clearMarkups();
   void addMarkupForTest(int x, int y, MarkupTool tool);
+  void setHoverForTest(int x, int y);
   void setMarkups(const MarkupMap& markups);
   MarkupMap markups() const { return markups_; }
   void setEditMode(bool enabled, Stone color);

@@ -1751,6 +1751,8 @@ void MainWindow::setFakeAnalysisForTest() {
     m.pv.push_back(m.move);
     info.moves.push_back(m);
   }
+  info.hasOwnership = true;
+  info.ownership.assign(static_cast<std::size_t>(board_.width() * board_.height()), 0.24f);
   renderer_->setAnalysis(info);
   tree_.setComment(tree_.currentId(), "Sample comment: candidate K10 is worth about 58%.");
   if (commentView_) {

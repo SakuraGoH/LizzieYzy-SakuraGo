@@ -407,15 +407,43 @@ void BoardRenderer::drawMarkups(QPainter& p) {
   }
 }
 
+void BoardRenderer::setHoverForTest(int x, int y) {
+  hover_ = QPoint(x, y);
+  update();
+}
+
 void BoardRenderer::drawHover(QPainter& p) {
   if (!board_ || !hover_) return;
-  if (board_->at(hover_->x(), hover_->y()) != Stone::Empty) return;
+  const bool empty = board_->at(hover_->x(), hover_->y()) == Stone::Empty;
   const QPointF c = pointFromCoord(hover_->x(), hover_->y());
-  const double radius = cell_ * 0.48;
-  const bool black = board_->blacksTurn();
-  p.setPen(Qt::NoPen);
-  p.setBrush(black ? QColor(0, 0, 0, 70) : QColor(255, 255, 255, 90));
-  p.drawEllipse(c, radius, radius);
+  if (empty) {
+    const double radius = cell_ * 0.48;
+    const bool black = board_->blacksTurn();
+    p.setPen(Qt::NoPen);
+    p.setBrush(black ? QColor(0, 0, 0, 70) : QColor(255, 255, 255, 90));
+    p.drawEllipse(c, radius, radius);
+  }
+
+  // Predicted ownership of the hovered point (KataGo ownership, black positive).
+  if (!analysis_.ownership.empty()) {
+    const std::size_t index = static_cast<std::size_t>(board_->index(hover_->x(), hover_->y()));
+    if (index < analysis_.ownership.size()) {
+      const double value = analysis_.ownership[index];
+      const double percent = (value + 1.0) * 50.0;
+      const QString text = QStringLiteral("%1 %2%")
+                               .arg(value >= 0.0 ? QStringLiteral("B") : QStringLiteral("W"))
+                               .arg(percent, 0, 'f', 0);
+      QFont font = p.font();
+      font.setPointSizeF(std::max(7.0, cell_ * 0.26));
+      p.setFont(font);
+      const QRectF badge(c.x() - cell_ * 0.9, c.y() - cell_ * 1.7, cell_ * 1.8, cell_ * 0.55);
+      p.setPen(Qt::NoPen);
+      p.setBrush(QColor(0, 0, 0, 160));
+      p.drawRoundedRect(badge, 3, 3);
+      p.setPen(QColor(255, 255, 255));
+      p.drawText(badge, Qt::AlignCenter, text);
+    }
+  }
 }
 
 void BoardRenderer::drawStatus(QPainter& p) {

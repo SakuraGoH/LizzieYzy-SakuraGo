@@ -179,7 +179,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 
 | Java 模块 | C++ 状态 |
 |---|---|
-| BoardRenderer（4380 行） | ✅ 棋盘/棋子/坐标/候选/标记/缩放；⏳ ownership 热区、领地、拖子、下一手失误标记 |
+| BoardRenderer（4380 行） | ✅ 棋盘/棋子/坐标/候选/标记/缩放/领地/悬停归属；⏳ 热区、拖子、下一手失误标记 |
 | FloatBoard / FloatBoardRenderer | ✅ 基本浮动棋盘；⏳ 独立操作与多棋盘 |
 | BottomToolbar（4040 行） | ⏳ 工具栏按钮已图标化；⏳ 完整按钮组与状态控件 |
 | MoveListFrame / VariationTree | ✅ 列表与变化树（胜率、解说、右键菜单） |
@@ -224,3 +224,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 发布走查（第 55 轮）：`package.ps1` 产出 165 个文件 / 30.2 MB（Qt DLL + assets + config + sound + save），打包目录 `lizzie.exe --smoke` 正常读主题并出图。
 - 做题进度：`TsumegoProgress`（JSON）按文件名记录已解/未解，浏览器显示 ✓ 与 "N problems, M solved"，Mark solved / Clear mark 即时保存；`tsumego_progress_test` 7 项断言通过。
 - 模块文档：为核心（board/game_tree/sgf/scoring）、引擎（analysis/leelaz/engine_match/fox_bridge）与主窗口头文件补写文件级说明，交代职责、数据流与对应 Java 类。
+- 悬停归属：分析含 ownership 时，悬停任意交叉点会在上方显示 `B 62%` 气泡（黑方视角），烟测截图验证。
