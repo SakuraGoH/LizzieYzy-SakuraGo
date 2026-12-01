@@ -37,7 +37,7 @@ not applicable (external service or platform specific), ❌ not ported.
 
 | Java area | Status | Notes |
 |---|---|---|
-| BoardRenderer | ⏳ | board/stones/coords/candidates/markups/territory/heatmap/hover/PV/quality marks/flip, editor drag painting; missing decorative effects and moving existing stones |
+| BoardRenderer | ⏳ | board/stones/coords/candidates/markups/territory/heatmap/hover/PV/quality marks/flip, editor drag painting and moving existing stones; missing some decorative effects |
 | LizzieFrame (main window) | ✅ | menus, docks, toolbars, shortcuts, drag&drop, recent files, geometry and dock layout persistence |
 | FloatBoard | ✅ | `ui/float_board` |
 | IndependentMainBoard (array) | ⏳ | multiple modeless boards with own engines and two-way sync; not a tiled array |

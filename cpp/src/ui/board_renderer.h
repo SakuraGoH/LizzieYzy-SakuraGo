@@ -120,6 +120,8 @@ class BoardRenderer : public QWidget {
   bool showMoveNumbers_ = false;
   std::map<std::pair<int, int>, int> moveNumbers_;
   bool showMoveRanks_ = false;
+  std::optional<QPoint> dragSource_;
+  Stone dragColor_ = Stone::Empty;
   std::map<std::pair<int, int>, std::pair<QString, QColor>> moveRanks_;
   bool editing_ = false;
   Stone editColor_ = Stone::Empty;

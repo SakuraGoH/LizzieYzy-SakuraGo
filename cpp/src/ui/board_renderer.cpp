@@ -311,6 +311,14 @@ void BoardRenderer::cancelCapture() {
 
 void BoardRenderer::mousePressEvent(QMouseEvent* event) {
   if (capturing_ && event->button() == Qt::LeftButton) {
+  if (editing_ && event->button() == Qt::LeftButton && board_) {
+    const auto coord = coordFromPoint(event->position());
+    if (coord && board_->at(coord->x(), coord->y()) != Stone::Empty) {
+      dragSource_ = coord;
+      dragColor_ = board_->at(coord->x(), coord->y());
+      return;
+    }
+  }
     captureStart_ = event->pos();
     captureEnd_ = captureStart_;
     update();
@@ -635,7 +643,8 @@ void BoardRenderer::mouseMoveEvent(QMouseEvent* event) {
   }
   const auto coord = coordFromPoint(event->position());
   // In edit mode dragging paints stones (left) or erases them (right).
-  if (editing_ && board_ && coord && (event->buttons() & (Qt::LeftButton | Qt::RightButton))) {
+  if (editing_ && board_ && coord && !dragSource_ &&
+      (event->buttons() & (Qt::LeftButton | Qt::RightButton))) {
     const Stone stone = (event->buttons() & Qt::RightButton) ? Stone::Empty : editColor_;
     board_->setStone(coord->x(), coord->y(), stone);
     update();
@@ -665,6 +674,17 @@ void BoardRenderer::mouseReleaseEvent(QMouseEvent* event) {
   const auto coord = coordFromPoint(event->position());
   if (!coord) return;
   if (editing_) {
+    if (dragSource_) {
+      const QPoint source = *dragSource_;
+      dragSource_.reset();
+      if (!(coord->x() == source.x() && coord->y() == source.y()) &&
+          board_->at(coord->x(), coord->y()) == Stone::Empty) {
+        board_->setStone(source.x(), source.y(), Stone::Empty);
+        board_->setStone(coord->x(), coord->y(), dragColor_);
+        update();
+        return;
+      }
+    }
     board_->setStone(coord->x(), coord->y(), editColor_);
     update();
     return;
