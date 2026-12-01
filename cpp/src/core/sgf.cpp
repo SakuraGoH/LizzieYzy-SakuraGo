@@ -205,6 +205,12 @@ class TreeParser {
       const std::size_t colon = value.find(':');
       tree.size = std::atoi(value.substr(0, colon).c_str());
       if (tree.size < 2) tree.size = 19;
+    } else if (ident == "AB") {
+      if (value.size() >= 2) {
+        const int x = value[0] - 'a';
+        const int y = value[1] - 'a';
+        if (x >= 0 && y >= 0) tree.setupBlack.push_back({x, y});
+      }
     } else if (ident == "KM") {
       tree.komi = std::atof(value.c_str());
     } else if (ident == "PB") {
@@ -340,6 +346,13 @@ std::string writeSgfTree(const SgfTree& tree) {
   if (!tree.date.empty()) os << "DT[" << escapeValue(tree.date) << "]";
   if (!tree.event.empty()) os << "EV[" << escapeValue(tree.event) << "]";
   if (!tree.result.empty()) os << "RE[" << escapeValue(tree.result) << "]";
+  if (!tree.setupBlack.empty()) {
+    os << "HA[" << tree.setupBlack.size() << "]AB";
+    for (const auto& point : tree.setupBlack) {
+      os << "[" << static_cast<char>('a' + point.first) << static_cast<char>('a' + point.second)
+         << "]";
+    }
+  }
   if (tree.children.size() == 1) {
     writeNodeInline(os, tree.children.front());
   } else {

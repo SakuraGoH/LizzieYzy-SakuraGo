@@ -243,3 +243,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 对弈模式：`Game → Play against engine` 开关，玩家执黑、引擎执白；玩家每落一子后引擎自动应手（200ms 延时，可在任意时刻取消）。
 - 对弈模式细化：`Game → Engine colour` 可选引擎执黑/执白（QSettings 记忆）；引擎执黑时开启对弈会立即应手。
 - 让子对局：New Game 的 Handicap 生效（按星位/天元摆放黑子、轮白先），引擎同步时用 `set_free_handicap` 下发；`handicap_test` 覆盖 0/2/5/7/9 与 9 路（10 项通过）。
+- 让子持久化：SGF 支持 `HA[n]AB[..]` 读写（让子局面保存/载入不丢子），新开局选让子时贴目自动切到 0.5、取消后回到 7.5；`sgf_tree_test` 增加 AB/HA 断言。

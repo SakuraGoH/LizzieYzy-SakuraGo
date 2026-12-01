@@ -115,6 +115,13 @@ int main() {
     check(text.find("RE[W+R]") != std::string::npos, "result written");
   }
 
+  const lizzie::SgfTree handicap = lizzie::parseSgfTree("(;GM[1]SZ[19]HA[2]AB[dd][pp];W[pd])");
+  check(handicap.setupBlack.size() == 2, "AB parsed");
+  check(handicap.setupBlack[0] == std::make_pair(3, 3), "AB first point");
+  const std::string again = lizzie::writeSgfTree(handicap);
+  check(again.find("HA[2]") != std::string::npos, "HA written");
+  check(again.find("AB[dd][pp]") != std::string::npos, "AB written");
+
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }

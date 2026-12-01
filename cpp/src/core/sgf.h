@@ -7,6 +7,7 @@
 #pragma once
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "core/board.h"
@@ -52,6 +53,7 @@ struct SgfTree {
   std::string event;
   std::string result;
   std::string comment;
+  std::vector<std::pair<int, int>> setupBlack;  // AB[] stones (handicap) at the root
   std::vector<SgfTreeNode> children;  // first moves (the main line comes first)
 };
 

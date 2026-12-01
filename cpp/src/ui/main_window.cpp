@@ -1644,6 +1644,19 @@ bool MainWindow::applySgfText(const QString& text) {
     engine_.reset();
   }
   tree_.setSize(sgf.size, sgf.size);
+  if (!sgf.setupBlack.empty()) {
+    Board scratch(sgf.size, sgf.size);
+    for (const auto& point : sgf.setupBlack) {
+      scratch.setStone(point.first, point.second, Stone::Black);
+    }
+    BoardData data = scratch.data();
+    data.blackToPlay = false;
+    data.lastX = -1;
+    data.lastY = -1;
+    data.lastColor = Stone::Empty;
+    data.moveNumber = 0;
+    tree_.setRootData(data);
+  }
   // Walk the SGF tree: replay each node, attach comments, then visit children.
   std::function<void(const SgfTreeNode&)> visit = [&](const SgfTreeNode& node) {
     if (node.color != Stone::Empty) {
@@ -1717,6 +1730,17 @@ QString MainWindow::sgfText() const {
   sgfOut.date = info_.date;
   sgfOut.event = info_.event;
   sgfOut.result = info_.result;
+  const BoardData& rootData = tree_.node(0).data;
+  if (!rootData.blackToPlay) {
+    for (int y = 0; y < tree_.height(); ++y) {
+      for (int x = 0; x < tree_.width(); ++x) {
+        const std::size_t index = static_cast<std::size_t>(y * tree_.width() + x);
+        if (index < rootData.stones.size() && rootData.stones[index] == Stone::Black) {
+          sgfOut.setupBlack.push_back({x, y});
+        }
+      }
+    }
+  }
   std::function<SgfTreeNode(int)> convert = [&](int id) {
     const GameTree::Node& node = tree_.node(id);
     SgfTreeNode out;
@@ -1845,6 +1869,8 @@ void MainWindow::onNewGameDialog() {
   form->addRow(QStringLiteral("Height"), customHeight);
   form->addRow(QStringLiteral("Komi"), komiBox);
   form->addRow(QStringLiteral("Handicap"), handicapBox);
+  connect(handicapBox, QOverload<int>::of(&QSpinBox::valueChanged), komiBox,
+          [komiBox](int value) { komiBox->setValue(value > 0 ? 0.5 : 7.5); });
   form->addRow(QStringLiteral("Human colour"), colorBox);
 
   connect(sizeBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
