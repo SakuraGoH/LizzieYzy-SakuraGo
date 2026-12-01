@@ -242,6 +242,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     restoreState(settings.value(QStringLiteral("window/state")).toByteArray());
   }
   renderer_->setZoom(settings.value(QStringLiteral("view/zoom"), 1.0).toDouble());
+  if (settings.value(QStringLiteral("view/onTop"), false).toBool()) {
+    setWindowFlag(Qt::WindowStaysOnTopHint, true);
+  }
   marginPercent_ = settings.value(QStringLiteral("view/marginPercent"), 6).toInt();
   fontScalePercent_ = settings.value(QStringLiteral("view/fontScalePercent"), 100).toInt();
   suggestionLimit_ = settings.value(QStringLiteral("view/suggestionLimit"), 5).toInt();
@@ -723,6 +726,26 @@ void MainWindow::createMenus() {
     }
     IndependentBoardDialog dialog(config_.engines.at(index), this);
     dialog.exec();
+  });
+  auto* fullScreenAction = viewMenu->addAction(QStringLiteral("Full screen"));
+  fullScreenAction->setCheckable(true);
+  fullScreenAction->setShortcut(QKeySequence(Qt::Key_F11));
+  connect(fullScreenAction, &QAction::toggled, this, [this](bool enabled) {
+    if (enabled) {
+      showFullScreen();
+    } else {
+      showNormal();
+    }
+  });
+  auto* onTopAction = viewMenu->addAction(QStringLiteral("Always on top"));
+  onTopAction->setCheckable(true);
+  onTopAction->setChecked(QSettings().value(QStringLiteral("view/onTop"), false).toBool());
+  connect(onTopAction, &QAction::toggled, this, [this](bool enabled) {
+    QSettings().setValue(QStringLiteral("view/onTop"), enabled);
+    const QRect geometry = this->geometry();
+    setWindowFlag(Qt::WindowStaysOnTopHint, enabled);
+    show();
+    setGeometry(geometry);
   });
   auto* numbersAction = viewMenu->addAction(QStringLiteral("Move numbers"));
   numbersAction->setCheckable(true);
