@@ -9,6 +9,7 @@
 #include <cstdio>
 
 #include "ui/board_renderer.h"
+#include "app/app_config.h"
 #include "ui/main_window.h"
 #include "ui/theme.h"
 
@@ -73,6 +74,12 @@ int main(int argc, char** argv) {
   lizzie::ui::Theme::instance().load(resolveThemeDir(themeDir));
   {
     const lizzie::ui::Theme& theme = lizzie::ui::Theme::instance();
+    bool configOk = false;
+    const lizzie::AppConfig startupConfig =
+        lizzie::AppConfig::load(lizzie::AppConfig::defaultPath(), &configOk);
+    std::printf("config: ok=%d engines=%d path=%s\n", configOk ? 1 : 0,
+                startupConfig.engines.size(),
+                qPrintable(lizzie::AppConfig::defaultPath()));
     std::printf("theme: font='%s' uiFont='%s' shadow=%d pureStone=%d pureBoard=%d\n",
                 qPrintable(theme.fontName), qPrintable(theme.uiFontName), theme.shadowSize,
                 theme.usePureStone ? 1 : 0, theme.usePureBoard ? 1 : 0);

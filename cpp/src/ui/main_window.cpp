@@ -1284,6 +1284,7 @@ void MainWindow::createMenus() {
 
 void MainWindow::createToolBar() {
   QToolBar* toolbar = addToolBar(QStringLiteral("Main"));
+  toolbar->setObjectName(QStringLiteral("mainToolBar"));
   toolbar->setMovable(false);
   const QString assets = Theme::instance().assetsDirectory();
   const auto icon = [&assets](const QString& name) {
