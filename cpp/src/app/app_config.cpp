@@ -102,6 +102,8 @@ bool AppConfig::saveTo(const QString& filePath) const {
   QJsonObject ui = root.value(QStringLiteral("ui")).toObject();
   ui.insert(QStringLiteral("board-width"), boardWidth);
   ui.insert(QStringLiteral("board-height"), boardHeight);
+  if (!theme.isEmpty()) ui.insert(QStringLiteral("theme"), theme);
+  ui.insert(QStringLiteral("board-height"), boardHeight);
   root.insert(QStringLiteral("ui"), ui);
 
   QFile output(filePath);

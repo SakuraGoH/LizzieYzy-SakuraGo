@@ -455,6 +455,11 @@ void MainWindow::createToolBar() {
   engineCombo_ = new QComboBox(toolbar);
   engineCombo_->setMinimumWidth(160);
   toolbar->addWidget(engineCombo_);
+  toolbar->addAction(icon(QStringLiteral("open.png")), QStringLiteral("Open SGF"), this,
+                     &MainWindow::onOpenSgf);
+  toolbar->addAction(icon(QStringLiteral("save.png")), QStringLiteral("Save SGF"), this,
+                     &MainWindow::onSaveSgf);
+  toolbar->addSeparator();
   toolbar->addAction(icon(QStringLiteral("run.png")), QStringLiteral("Start"), this,
                      &MainWindow::onStartSelectedEngine);
   toolbar->addAction(analyzeAction_);
@@ -900,6 +905,8 @@ void MainWindow::onChooseTheme() {
   if (!ok || choice.isEmpty() || choice == current) return;
 
   Theme::instance().load(QDir(assets).filePath(choice));
+  config_.theme = choice;
+  config_.saveTo(AppConfig::defaultPath());
   const QString uiFont = Theme::instance().uiFontName;
   if (!uiFont.isEmpty() && uiFont != QStringLiteral("Lizzie Default")) {
     qApp->setFont(QFont(uiFont, qApp->font().pointSize()));
