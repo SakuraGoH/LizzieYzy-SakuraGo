@@ -9,8 +9,9 @@
   positions appeared empty; added `Board::replaceData` and now root positions are
   applied before replaying moves.
 - Added: Game -> Flatten moves (no undo); 11x11 New Game preset.
-- Tests: eighteen suites, including `feidao_test` and root-position coverage in
-  `ui_smoke_test`.
+- Tests: nineteen suites, including `feidao_test`, the feidao UI demo and
+  root-position coverage in `ui_smoke_test`; the engine-facing path was verified
+  against real KataGo (18 forced-aware moves, genmove still working).
 
 ## 0.3.1 — stability pass
 
