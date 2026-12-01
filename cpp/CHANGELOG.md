@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.1 — stability pass
+
+- Fixed: KataGo analysis now requests `ownership` so the heatmap and hover
+  ownership receive data from the real engine (verified with KataGo 1.18.2).
+- Fixed: board-editor positions are replayed to the engine instead of leaving it
+  on an empty board.
+- Fixed: Fox moves resynchronise the engine and restart analysis; Fox board size
+  changes clear the engine board; both "promote" entry points resynchronise.
+- Fixed: closing the main window (or a sub-board/batch dialog) while an engine is
+  running no longer crashes; teardown stops engines first.
+- Tests: 17 suites, including Fox UI, teardown, engine round trip and real-engine
+  verification tools (`engine_analyze`, `engine_options`, `ui_real_engine_demo`).
+
 ## 0.3.0 — milestone 100
 
 The C++ port now covers the daily-use feature set of the Java build and ships a
