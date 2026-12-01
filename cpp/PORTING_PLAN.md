@@ -260,3 +260,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 第 88 轮：版本号提升到 0.2.0；11 个测试套件全 PASS；打包 zip 15.4 MB、发布目录 smoke 正常。
 - 图像导出：`File → Save winrate graph...` 把胜率图保存为 PNG（`Save board image...` 与 `Copy board image` 此前已有）。
 - GTP 传输测试：新增 `fake_gtp_engine`（最小 GTP 进程）与 `gtp_engine_test`，验证握手、连续命令 FIFO 应答与进程存活（6 项断言）；回归套件达 12 个。
+- Leelaz 封装测试：`leelaz_test` 用假引擎验证握手、genmove 解析（D4 / pass）、分析信号与胜率解析（11 项断言）；套件总数 13。

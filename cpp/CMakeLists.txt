@@ -135,6 +135,10 @@ if(LIZZIE_WITH_QT)
   target_link_libraries(gtp_engine_test PRIVATE lizzie_engine)
   add_dependencies(gtp_engine_test fake_gtp_engine)
 
+  add_executable(leelaz_test tests/leelaz_test.cpp)
+  target_link_libraries(leelaz_test PRIVATE lizzie_engine)
+  add_dependencies(leelaz_test fake_gtp_engine)
+
   add_executable(engine_command tests/engine_command.cpp)
   target_link_libraries(engine_command PRIVATE lizzie_engine)
 
