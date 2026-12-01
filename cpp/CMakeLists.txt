@@ -36,6 +36,7 @@ if(LIZZIE_WITH_QT)
     src/ui/board_renderer.cpp
     src/ui/main_window.cpp
     src/ui/winrate_graph.cpp
+    src/app/app_config.cpp
   )
   target_link_libraries(lizzie_ui PUBLIC lizzie_core lizzie_engine Qt6::Widgets)
 
@@ -54,6 +55,9 @@ if(LIZZIE_WITH_QT)
 
   add_executable(analysis_test tests/analysis_test.cpp)
   target_link_libraries(analysis_test PRIVATE lizzie_engine)
+
+  add_executable(config_test tests/config_test.cpp)
+  target_link_libraries(config_test PRIVATE lizzie_ui)
 
   add_executable(fox_test tests/fox_test.cpp)
   target_link_libraries(fox_test PRIVATE lizzie_engine)

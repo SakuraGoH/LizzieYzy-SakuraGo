@@ -2,13 +2,20 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QDoubleSpinBox>
+#include <QDockWidget>
+#include <QFormLayout>
 #include <QInputDialog>
 #include <QLabel>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QSettings>
-#include <QDockWidget>
+#include <QSpinBox>
 #include <QStatusBar>
+#include <QVBoxLayout>
 #include <QToolBar>
 
 #include "engine/leelaz.h"
@@ -53,6 +60,23 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   createMenus();
   createToolBar();
 
+  bool configOk = false;
+  config_ = AppConfig::load(AppConfig::defaultPath(), &configOk);
+  if (configOk && !config_.engines.isEmpty()) {
+    for (const EngineEntry& entry : config_.engines) {
+      engineCombo_->addItem(entry.name.isEmpty() ? entry.command : entry.name);
+    }
+    engineCombo_->setCurrentIndex(config_.defaultEngineIndex());
+    if (config_.boardWidth >= 2 && config_.boardHeight >= 2) {
+      board_ = Board(config_.boardWidth, config_.boardHeight);
+      renderer_->setBoard(&board_);
+    }
+    statusEngine_->setText(QStringLiteral("config: %1 engines").arg(config_.engines.size()));
+  } else {
+    engineCombo_->addItem(QStringLiteral("(no config.txt)"));
+    engineCombo_->setEnabled(false);
+  }
+
   auto* dock = new QDockWidget(QStringLiteral("Winrate"), this);
   dock->setObjectName(QStringLiteral("winrateDock"));
   dock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
@@ -78,16 +102,18 @@ void MainWindow::createActions() {
 
 void MainWindow::createMenus() {
   QMenu* fileMenu = menuBar()->addMenu(QStringLiteral("&File"));
-  fileMenu->addAction(QStringLiteral("New game"), this, &MainWindow::onNewGame);
+  fileMenu->addAction(QStringLiteral("New game..."), this, &MainWindow::onNewGameDialog);
+  fileMenu->addAction(QStringLiteral("Clear board"), this, &MainWindow::onNewGame);
   fileMenu->addSeparator();
   fileMenu->addAction(QStringLiteral("Quit"), qApp, &QApplication::quit);
 
   QMenu* gameMenu = menuBar()->addMenu(QStringLiteral("&Game"));
   gameMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass);
   gameMenu->addAction(QStringLiteral("Undo"), this, &MainWindow::onUndo);
-  gameMenu->addAction(QStringLiteral("Clear board"), this, &MainWindow::onClearBoard);
 
   QMenu* engineMenu = menuBar()->addMenu(QStringLiteral("&Engine"));
+  engineMenu->addAction(QStringLiteral("Start selected engine"), this,
+                        &MainWindow::onStartSelectedEngine);
   engineMenu->addAction(QStringLiteral("Load engine..."), this, &MainWindow::onLoadEngine);
   engineMenu->addAction(analyzeAction_);
   engineMenu->addAction(QStringLiteral("Play move for side to move"), this,
@@ -96,18 +122,22 @@ void MainWindow::createMenus() {
   QMenu* helpMenu = menuBar()->addMenu(QStringLiteral("&Help"));
   helpMenu->addAction(QStringLiteral("About"), this, [this]() {
     QMessageBox::about(this, QStringLiteral("About"),
-                       QStringLiteral("LizzieYzy C++ port\nPhase 1: rules, renderer, GTP engine."));
+                       QStringLiteral("LizzieYzy C++ port\nPhase 2: rules, renderer, GTP engine, "
+                                      "engine match, Fox protocol."));
   });
 }
 
 void MainWindow::createToolBar() {
   QToolBar* toolbar = addToolBar(QStringLiteral("Main"));
   toolbar->setMovable(false);
-  toolbar->addAction(QStringLiteral("New"), this, &MainWindow::onNewGame);
+  toolbar->addAction(QStringLiteral("New"), this, &MainWindow::onNewGameDialog);
   toolbar->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass);
   toolbar->addAction(QStringLiteral("Undo"), this, &MainWindow::onUndo);
   toolbar->addSeparator();
-  toolbar->addAction(QStringLiteral("Load engine"), this, &MainWindow::onLoadEngine);
+  engineCombo_ = new QComboBox(toolbar);
+  engineCombo_->setMinimumWidth(160);
+  toolbar->addWidget(engineCombo_);
+  toolbar->addAction(QStringLiteral("Start"), this, &MainWindow::onStartSelectedEngine);
   toolbar->addAction(analyzeAction_);
   toolbar->addAction(QStringLiteral("Engine move"), this, &MainWindow::onEngineMove);
 }
@@ -170,24 +200,126 @@ void MainWindow::onLoadEngine() {
       QStringLiteral("Engine command line:"), QLineEdit::Normal, saved, &ok);
   if (!ok || command.trimmed().isEmpty()) return;
 
+  if (!startEngine(command.trimmed(), board_.width(), board_.height(), 7.5)) {
+    QMessageBox::warning(this, QStringLiteral("Engine"), QStringLiteral("Failed to start engine."));
+    return;
+  }
+  settings.setValue(QStringLiteral("engine/command"), command.trimmed());
+}
+
+void MainWindow::onStartSelectedEngine() {
+  const int index = engineCombo_ ? engineCombo_->currentIndex() : -1;
+  if (index < 0 || index >= config_.engines.size()) {
+    onLoadEngine();
+    return;
+  }
+  const EngineEntry& entry = config_.engines.at(index);
+  if (!startEngine(entry.command, entry.width, entry.height, entry.komi)) {
+    QMessageBox::warning(this, QStringLiteral("Engine"), QStringLiteral("Failed to start engine."));
+    return;
+  }
+  statusEngine_->setText(QStringLiteral("starting %1...").arg(entry.name));
+}
+
+bool MainWindow::startEngine(const QString& command, int width, int height, double komi) {
+  if (command.trimmed().isEmpty()) return false;
   engine_ = std::make_unique<Leelaz>(this);
   connect(engine_.get(), &Leelaz::analysis, this, &MainWindow::onAnalysis);
   connect(engine_.get(), &Leelaz::genmoveReady, this, &MainWindow::onGenmove);
-  connect(engine_.get(), &Leelaz::ready, this, [this]() {
-    statusEngine_->setText(QStringLiteral("%1 %2").arg(engine_->engineName(), engine_->engineVersion()));
+  connect(engine_.get(), &Leelaz::ready, this, [this, width, height, komi]() {
+    statusEngine_->setText(
+        QStringLiteral("%1 %2").arg(engine_->engineName(), engine_->engineVersion()));
+    if (width >= 2 && height >= 2 && (width != board_.width() || height != board_.height())) {
+      board_ = Board(width, height);
+      renderer_->setBoard(&board_);
+    }
     engine_->setBoardSize(board_.width(), board_.height());
-    engine_->setKomi(7.5);
+    engine_->setKomi(komi);
     engine_->applyRules(RuleSet::chinese());
     restartAnalysisIfNeeded();
   });
 
   if (!engine_->start(command.trimmed())) {
-    QMessageBox::warning(this, QStringLiteral("Engine"), QStringLiteral("Failed to start engine."));
     engine_.reset();
-    return;
+    return false;
   }
-  settings.setValue(QStringLiteral("engine/command"), command.trimmed());
   statusEngine_->setText(QStringLiteral("starting engine..."));
+  return true;
+}
+
+void MainWindow::onNewGameDialog() {
+  QDialog dialog(this);
+  dialog.setWindowTitle(QStringLiteral("New game"));
+  auto* layout = new QVBoxLayout(&dialog);
+  auto* form = new QFormLayout();
+  layout->addLayout(form);
+
+  auto* sizeBox = new QComboBox(&dialog);
+  for (int size : {9, 13, 19}) sizeBox->addItem(QString::number(size), size);
+  sizeBox->addItem(QStringLiteral("Custom"), 0);
+  auto* customWidth = new QSpinBox(&dialog);
+  customWidth->setRange(2, 25);
+  customWidth->setValue(board_.width());
+  customWidth->setEnabled(false);
+  auto* customHeight = new QSpinBox(&dialog);
+  customHeight->setRange(2, 25);
+  customHeight->setValue(board_.height());
+  customHeight->setEnabled(false);
+
+  sizeBox->setCurrentIndex(sizeBox->findData(board_.width() == board_.height() ? board_.width() : 0));
+  if (sizeBox->currentIndex() < 0) sizeBox->setCurrentIndex(2);
+
+  auto* komiBox = new QDoubleSpinBox(&dialog);
+  komiBox->setRange(0.0, 400.0);
+  komiBox->setSingleStep(0.5);
+  komiBox->setDecimals(1);
+  komiBox->setValue(config_.komi);
+
+  auto* handicapBox = new QSpinBox(&dialog);
+  handicapBox->setRange(0, 9);
+
+  auto* colorBox = new QComboBox(&dialog);
+  colorBox->addItem(QStringLiteral("Black"));
+  colorBox->addItem(QStringLiteral("White"));
+
+  form->addRow(QStringLiteral("Board size"), sizeBox);
+  form->addRow(QStringLiteral("Width"), customWidth);
+  form->addRow(QStringLiteral("Height"), customHeight);
+  form->addRow(QStringLiteral("Komi"), komiBox);
+  form->addRow(QStringLiteral("Handicap"), handicapBox);
+  form->addRow(QStringLiteral("Human colour"), colorBox);
+
+  connect(sizeBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+          [sizeBox, customWidth, customHeight](int) {
+            const bool custom = sizeBox->currentData().toInt() == 0;
+            customWidth->setEnabled(custom);
+            customHeight->setEnabled(custom);
+          });
+
+  auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+  layout->addWidget(buttons);
+  connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+  connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+
+  if (dialog.exec() != QDialog::Accepted) return;
+
+  const int preset = sizeBox->currentData().toInt();
+  const int width = preset == 0 ? customWidth->value() : preset;
+  const int height = preset == 0 ? customHeight->value() : preset;
+  const double komi = komiBox->value();
+
+  board_ = Board(width, height);
+  renderer_->setBoard(&board_);
+  renderer_->clearAnalysis();
+  if (graph_) graph_->clear();
+  if (engine_) {
+    engine_->stop();
+    engine_.reset();
+  }
+  if (komiBox->value() != config_.komi) config_.komi = komi;
+  renderer_->update();
+  statusWinrate_->clear();
+  updateStatus();
 }
 
 void MainWindow::onToggleAnalyze() {

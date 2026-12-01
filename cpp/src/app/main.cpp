@@ -1,5 +1,8 @@
 #include <QApplication>
+#include <QDir>
+#include <QPixmap>
 #include <QTimer>
+#include <cstdio>
 
 #include "ui/board_renderer.h"
 #include "ui/main_window.h"
@@ -32,7 +35,15 @@ int main(int argc, char** argv) {
     window.boardRenderer()->update();
     window.setFakeAnalysisForTest();
     QTimer::singleShot(700, [&window]() {
-      window.grab().save(QStringLiteral("smoke.png"));
+      QString target = QDir::current().filePath(QStringLiteral("smoke.png"));
+      const QPixmap shot = window.grab();
+      bool saved = shot.save(target, "PNG");
+      if (!saved) {
+        target = QDir::temp().filePath(QStringLiteral("smoke.png"));
+        saved = shot.save(target, "PNG");
+      }
+      std::printf("smoke saved=%d -> %s\n", saved ? 1 : 0, qPrintable(target));
+      std::fflush(stdout);
       QCoreApplication::quit();
     });
   }

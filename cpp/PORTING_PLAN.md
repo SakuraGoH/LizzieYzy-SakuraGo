@@ -123,7 +123,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | 4 主界面 | 🚧 | 主窗口 + 菜单（File/Game/Engine/Help）+ 工具栏 + 加载引擎 + 实时分析 |
 | 5 对话框 | ⬜ | 未开始 |
 | 6 外部工具 | ⬜ | 未开始 |
-| 7 打包 | ⬜ | 未开始 |
+| 7 打包 | 🚧 | 已能直接读取现有 `config.txt`（10 个引擎、棋盘尺寸、飞刀设置） |
 
 已验证：
 - `lizzie_rules_test`：22 项断言全部通过。
@@ -135,3 +135,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
   最佳着法 `G7 visits=2681 winrate=0.601 pv=G7 C3 E7 E3 F4`。
 - `engine_match_demo`：两个真实 KataGo 在 9 路上下了 20 手，逐手输出、终局棋盘一致，`max moves reached` 正常结束。
 - `fox_test`：21 项断言通过（包校验和、坐标换算、FARULE/FASTATUS/FAMOVE/FASKIP/FARESULT 分发、重复落子去重、AFPLAY 回包、TCP 收发）。
+- `config_test`：解析真实 `C:\Users\10632\Desktop\LizzieYzy-FoxDist\config.txt` 成功——10 个引擎（Knife test / Knife / PhoenixGo / b40c256 / KataGo / …）、19 路、飞刀开启。

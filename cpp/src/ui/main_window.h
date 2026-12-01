@@ -4,9 +4,11 @@
 
 #include <memory>
 
+#include "app/app_config.h"
 #include "core/board.h"
 #include "engine/analysis.h"
 
+class QComboBox;
 class QLabel;
 class QAction;
 
@@ -39,6 +41,8 @@ class MainWindow : public QMainWindow {
   void onUndo();
   void onClearBoard();
   void onLoadEngine();
+  void onStartSelectedEngine();
+  void onNewGameDialog();
   void onToggleAnalyze();
   void onEngineMove();
   void onMovePlayed(int x, int y, Stone color);
@@ -49,6 +53,7 @@ class MainWindow : public QMainWindow {
   void createActions();
   void createMenus();
   void createToolBar();
+  bool startEngine(const QString& command, int width, int height, double komi);
   void restartAnalysisIfNeeded();
   void updateStatus();
   QString coordinateFromPoint(int x, int y) const;
@@ -60,6 +65,8 @@ class MainWindow : public QMainWindow {
   QLabel* statusWinrate_ = nullptr;
   QAction* analyzeAction_ = nullptr;
   WinrateGraph* graph_ = nullptr;
+  QComboBox* engineCombo_ = nullptr;
+  AppConfig config_;
   bool analyzing_ = false;
 };
 
