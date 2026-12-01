@@ -173,3 +173,5 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - GIB 棋谱：`core/gib` 解析 Tygem 格式（GONGJE 贴目、棋手名、INI 让子按 Java 表放子、STO 落子、SKI 停一手），`File → Open GIB...` 载入；`gib_test` 11 项断言通过。
 - 音效：落子时通过 Windows `PlaySoundW` 播放 `sound/1.wav`（黑）/`2.wav`（白），`File → Sound effects` 可开关（QSettings 记忆）；打包脚本会携带 `sound/` 目录。
 - 启动画面：exe 同级 `assets/splash.png` 存在时显示 `QSplashScreen`，窗口就绪后关闭。
+- 批量分析支持范围选择：主线 或 当前分支（含所有变化，深度优先）。
+- 新增 `cpp/README.md`：目录结构、构建、运行、测试矩阵、打包方式与功能状态清单。

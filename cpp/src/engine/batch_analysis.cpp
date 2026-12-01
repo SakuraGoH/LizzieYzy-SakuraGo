@@ -13,13 +13,27 @@ BatchAnalysis::BatchAnalysis(Leelaz* engine, GameTree* tree, QObject* parent)
 
 BatchAnalysis::~BatchAnalysis() { stop(); }
 
-void BatchAnalysis::start(int timePerMoveMs) {
+namespace {
+
+void collectSubtree(const GameTree& tree, int id, std::vector<int>& out) {
+  out.push_back(id);
+  for (const int child : tree.children(id)) collectSubtree(tree, child, out);
+}
+
+}  // namespace
+
+void BatchAnalysis::start(int timePerMoveMs, bool wholeTree) {
   if (!engine_ || !tree_ || running_) return;
   stop();
   running_ = true;
   analyzed_ = 0;
   index_ = 0;
-  line_ = tree_->mainLine();
+  line_.clear();
+  if (wholeTree) {
+    line_ = tree_->mainLine();
+  } else {
+    collectSubtree(*tree_, tree_->currentId(), line_);
+  }
   timer_.setInterval(timePerMoveMs);
   analysisConnection_ = connect(engine_, &Leelaz::analysis, this, &BatchAnalysis::onAnalysis);
   beginPosition();

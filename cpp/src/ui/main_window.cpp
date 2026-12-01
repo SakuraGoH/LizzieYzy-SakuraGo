@@ -749,6 +749,11 @@ void MainWindow::onBatchAnalysis() {
     return;
   }
   bool ok = false;
+  const QStringList modes{QStringLiteral("Main line"),
+                          QStringLiteral("Current branch (all variations)")};
+  const QString mode = QInputDialog::getItem(this, QStringLiteral("Batch analysis"),
+                                             QStringLiteral("Scope:"), modes, 0, false, &ok);
+  if (!ok) return;
   const int seconds = QInputDialog::getInt(this, QStringLiteral("Batch analysis"),
                                            QStringLiteral("Seconds per move:"), 2, 1, 60, 1, &ok);
   if (!ok) return;
@@ -769,7 +774,7 @@ void MainWindow::onBatchAnalysis() {
       }
     }
   });
-  batch_->start(seconds * 1000);
+  batch_->start(seconds * 1000, mode == modes.first());
   statusWinrate_->setText(QStringLiteral("batch analysis starting..."));
 }
 

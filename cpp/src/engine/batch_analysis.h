@@ -21,7 +21,7 @@ class BatchAnalysis : public QObject {
   BatchAnalysis(Leelaz* engine, GameTree* tree, QObject* parent = nullptr);
   ~BatchAnalysis() override;
 
-  void start(int timePerMoveMs);
+  void start(int timePerMoveMs, bool wholeTree = false);
   void stop();
   bool isRunning() const { return running_; }
 
