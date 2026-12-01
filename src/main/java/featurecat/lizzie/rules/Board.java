@@ -1640,6 +1640,9 @@ public class Board {
   public void place(
       int x, int y, Stone color, boolean newBranch, boolean forSync, boolean forManual) {
     boolean noCheckSuiKo = false;
+    // 飞刀围棋：连下时这一手固定由同一方落子，棋盘记录里就是同色连下，不插入假的 pass。
+    final boolean feidaoForced = !forSync && FeidaoMode.isRunning() && FeidaoMode.hasForcedColor();
+    if (feidaoForced) color = FeidaoMode.getForcedColor();
     LizzieFrame.boardRenderer.removedrawmovestone();
     Lizzie.frame.suggestionclick = LizzieFrame.outOfBoundCoordinate;
     if (Lizzie.frame.isCounting) {
@@ -1819,7 +1822,14 @@ public class Board {
         }
       }
       boolean needGenmove = false;
-      if (forManual && !Lizzie.frame.isPlayingAgainstLeelaz && !Lizzie.leelaz.isInputCommand) {
+      if (feidaoForced) {
+        // 连下的额外一手：只把这一手告诉引擎，是否继续连下或交给对手由下面的道具逻辑决定。
+        if (!EngineManager.isEngineGame && !Lizzie.leelaz.isInputCommand) {
+          Lizzie.leelaz.playMove(color, convertCoordinatesToName(x, y), true, false);
+        }
+      } else if (forManual
+          && !Lizzie.frame.isPlayingAgainstLeelaz
+          && !Lizzie.leelaz.isInputCommand) {
         LizzieFrame.toolbar.isPkStop = true;
         String move = convertCoordinatesToName(x, y);
         if (getHistory().isBlacksTurn()) {
@@ -1899,16 +1909,22 @@ public class Board {
         }
       }
       updateIsBest();
-      // 飞刀围棋：本手触发道具时，让对手跳过一手，实现同一方连下（飞刀 2 手 / 镰刀 3 手）。
-      if (feidaoOnMainLine) {
-        FeidaoMode.takePendingChain(); // 只认本手产生的连下标记
+      // 飞刀围棋：连下期间同一方继续落子，连下结束后再看是否轮到对手。
+      if (feidaoOnMainLine && FeidaoMode.isRunning()) {
         FeidaoMode.onStonePlaced(color);
-        if (FeidaoMode.consumeExtra(color)) {
+        if (FeidaoMode.hasForcedColor()) {
           needGenmove = false;
-          FeidaoMode.markPendingChain(color);
-          history.pass(color.opposite(), false, true);
-          if (!EngineManager.isEngineGame && Lizzie.leelaz != null) {
-            Lizzie.leelaz.playMove(color.opposite(), "pass");
+          // 让引擎那边“对手跳过一手”，它的局面才和棋盘一致。
+          if (!EngineManager.isEngineGame && !Lizzie.leelaz.isInputCommand) {
+            Lizzie.leelaz.playPass(color.opposite());
+          }
+        } else if (feidaoForced) {
+          // 连下结束，轮到对手；对手是引擎时让它继续走。
+          Stone next = color.opposite();
+          if (!EngineManager.isEngineGame
+              && Lizzie.frame.isPlayingAgainstLeelaz
+              && Lizzie.frame.playerIsBlack != next.isBlack()) {
+            needGenmove = true;
           }
         }
       }
@@ -3070,6 +3086,8 @@ public class Board {
   /** Goes to the previous coordinate, thread safe */
   public boolean previousMove(boolean needRefresh) {
     synchronized (this) {
+      // 悔棋/回退时打断飞刀围棋的连下状态，避免下一手仍被强制由同一方落子。
+      if (FeidaoMode.isRunning()) FeidaoMode.cancelChain();
       boolean inGame =
           EngineManager.isEngineGame
               || FoxDirectController.getInstance().isInputLocked()

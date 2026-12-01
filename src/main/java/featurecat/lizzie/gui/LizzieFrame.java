@@ -6250,7 +6250,9 @@ public class LizzieFrame extends JFrame {
         setDragStartInfo(coords, false);
       }
       //  if (Lizzie.board.inAnalysisMode()) Lizzie.board.toggleAnalysis();
-      if (!isPlayingAgainstLeelaz || (playerIsBlack == Lizzie.board.getData().blackToPlay)) {
+      if (!isPlayingAgainstLeelaz
+          || (playerIsBlack == Lizzie.board.getData().blackToPlay)
+          || FeidaoMode.isForcedTurnFor(playerIsBlack)) {
         if (!isAnaPlayingAgainstLeelaz
             || !LizzieFrame.toolbar.chkAutoPlayBlack.isSelected()
                 == Lizzie.board.getData().blackToPlay) {

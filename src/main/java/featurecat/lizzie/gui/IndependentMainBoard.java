@@ -9,6 +9,7 @@ import featurecat.lizzie.analysis.EngineManager;
 import featurecat.lizzie.analysis.MoveData;
 import featurecat.lizzie.rules.Board;
 import featurecat.lizzie.rules.BoardData;
+import featurecat.lizzie.rules.FeidaoMode;
 import featurecat.lizzie.rules.SGFParser;
 import featurecat.lizzie.rules.Stone;
 import featurecat.lizzie.util.Utils;
@@ -787,7 +788,8 @@ public class IndependentMainBoard extends JFrame {
       }
       //  if (Lizzie.board.inAnalysisMode()) Lizzie.board.toggleAnalysis();
       if (!Lizzie.frame.isPlayingAgainstLeelaz
-          || (Lizzie.frame.playerIsBlack == Lizzie.board.getData().blackToPlay)) {
+          || (Lizzie.frame.playerIsBlack == Lizzie.board.getData().blackToPlay)
+          || FeidaoMode.isForcedTurnFor(Lizzie.frame.playerIsBlack)) {
         if (!Lizzie.frame.isAnaPlayingAgainstLeelaz
             || !LizzieFrame.toolbar.chkAutoPlayBlack.isSelected()
                 == Lizzie.board.getData().blackToPlay) {

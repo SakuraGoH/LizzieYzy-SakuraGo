@@ -1,17 +1,17 @@
 package featurecat.lizzie.rules;
 
 import featurecat.lizzie.Lizzie;
-import featurecat.lizzie.util.Utils;
+import featurecat.lizzie.gui.BoardToast;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
 /**
- * 飞刀围棋：使用 11 路棋盘，黑白双方每局各有 3 把飞刀或 3 把镰刀，双方道具类型相同。
+ * 飞刀围棋：11 路棋盘，黑白双方每局各有 3 把飞刀或 3 把镰刀，双方道具类型相同。
  *
- * <p>道具在第 11~48 手之间随机发动：飞刀连下 2 手，镰刀连下 3 手。连下通过让对手跳过一手来 实现（在棋谱里插入一个 dummy
- * pass），这样棋盘历史仍然黑白交替，引擎也能收到对应的 pass 命令。
+ * <p>道具在第 11~48 手之间随机发动：飞刀让该方连下 2 手，镰刀连下 3 手。发动前会在对手落子 结束、轮到该方时先提示一次，然后该方连续落子（棋盘记录里就是同一方连着几个子，不插入假
+ * pass）； 引擎那边则用 {@code play <对手> pass} 让出这一手，保证 GTP 局面与棋盘一致。
  */
 public final class FeidaoMode {
   /** 飞刀：连下 2 手。 */
@@ -21,7 +21,7 @@ public final class FeidaoMode {
 
   public static final int USES_PER_SIDE = 3;
   public static final int BOARD_SIZE = 11;
-  /** 发动窗口：第 11~48 手（只数落子，不数 pass）。 */
+  /** 发动窗口：第 11~48 手（按落子手数，不数 pass）。 */
   public static final int MIN_STONE = 11;
 
   public static final int MAX_STONE = 48;
@@ -31,10 +31,16 @@ public final class FeidaoMode {
   private static boolean running = false;
   private static int type = TYPE_DAGGER;
   private static int[] remaining = new int[] {USES_PER_SIDE, USES_PER_SIDE};
+  /** 某一方还要额外连下的手数（0 表示没有）。 */
   private static int[] extra = new int[] {0, 0};
+  /** 某一方已经落下的棋子数。 */
   private static int[] plays = new int[] {0, 0};
+
   private static int stoneCount = 0;
   private static List<List<Integer>> triggers = new ArrayList<>();
+  /** 连下进行中：下一手必须由这一方落子。 */
+  private static Stone forcedColor = null;
+  /** 刚落子的一方还需要再下一手（供引擎对战/人机对弈继续调用 genmove）。 */
   private static Stone pendingChain = null;
 
   private FeidaoMode() {}
@@ -62,9 +68,18 @@ public final class FeidaoMode {
     return remaining[color.isBlack() ? 0 : 1];
   }
 
-  /** 某一方是否还有没下完的连下手数。 */
-  public static boolean hasExtra(Stone color) {
-    return extra[color.isBlack() ? 0 : 1] > 0;
+  /** 是否处于连下状态（下一手必须由 {@link #getForcedColor()} 落子）。 */
+  public static boolean hasForcedColor() {
+    return running && forcedColor != null;
+  }
+
+  public static Stone getForcedColor() {
+    return forcedColor;
+  }
+
+  /** 该方是不是当前被要求连下的一方。 */
+  public static boolean isForcedTurnFor(boolean isBlack) {
+    return hasForcedColor() && forcedColor.isBlack() == isBlack;
   }
 
   /** 取走“同一方还要继续下”的标记；返回非 null 表示刚落子的一方需要再下一手。 */
@@ -81,17 +96,7 @@ public final class FeidaoMode {
     type = Lizzie.config.feidaoType >= 0 ? Lizzie.config.feidaoType : RANDOM.nextInt(2);
     generateTriggers();
     running = true;
-    toast(
-        "飞刀围棋：本局道具【"
-            + typeName()
-            + "】，双方各 "
-            + USES_PER_SIDE
-            + " 把，将在第 "
-            + MIN_STONE
-            + "~"
-            + MAX_STONE
-            + " 手随机发动",
-        8);
+    BoardToast.show("飞刀围棋：本局道具【" + typeName() + "】，双方各 " + USES_PER_SIDE + " 把", 2500);
   }
 
   /** 结束本局（清盘、退出对局时调用）。 */
@@ -99,35 +104,67 @@ public final class FeidaoMode {
     resetState();
   }
 
+  /** 悔棋/回退时打断连下状态，避免下一手仍被强制由同一方落子。 */
+  public static void cancelChain() {
+    forcedColor = null;
+    pendingChain = null;
+    extra = new int[] {0, 0};
+  }
+
+  /** 当前是否应该提示“下一手轮到谁用道具”等状态。 */
+  public static boolean isArmed(Stone color) {
+    return running && extra[color.isBlack() ? 0 : 1] > 0;
+  }
+
   private static void resetState() {
     running = false;
-    pendingChain = null;
     type = TYPE_DAGGER;
     remaining = new int[] {USES_PER_SIDE, USES_PER_SIDE};
     extra = new int[] {0, 0};
     plays = new int[] {0, 0};
     stoneCount = 0;
+    forcedColor = null;
+    pendingChain = null;
     triggers = new ArrayList<>();
     triggers.add(new ArrayList<Integer>());
     triggers.add(new ArrayList<Integer>());
   }
 
   /**
-   * 记录一颗刚落下的棋子，判断是否触发道具。
+   * 记录一颗刚落下的棋子。
    *
-   * <p>触发时把本方的“额外手数”设为 {@link #chainLength()} 减 1，由调用方在落子后插入对手 pass。
+   * <p>如果本方还有连下手数，就消耗一次并把本方设为“必须继续落子的一方”；否则结束连下，并检查 下一手是否轮到对手发动道具（在对手落下这一手之后提示，也就是本手之后）。
    */
   public static void onStonePlaced(Stone color) {
     if (!running) return;
+    pendingChain = null;
     stoneCount++;
     int idx = color.isBlack() ? 0 : 1;
     plays[idx]++;
-    if (stoneCount < MIN_STONE || stoneCount > MAX_STONE) return;
+    if (extra[idx] > 0) {
+      extra[idx]--;
+      forcedColor = color;
+      pendingChain = color;
+      return;
+    }
+    forcedColor = null;
+    armForNext(color.opposite());
+  }
+
+  /**
+   * 检查某一方的下一手是否应该发动道具，并在此时提示。
+   *
+   * <p>提示时机就是“轮到该方之前的一瞬间”，也就是对手刚落完最后一子的时候。
+   */
+  private static void armForNext(Stone color) {
+    int idx = color.isBlack() ? 0 : 1;
+    int nextStoneNumber = stoneCount + 1;
+    if (nextStoneNumber < MIN_STONE || nextStoneNumber > MAX_STONE) return;
     if (remaining[idx] <= 0) return;
-    if (!triggers.get(idx).contains(plays[idx])) return;
+    if (!triggers.get(idx).contains(plays[idx] + 1)) return;
     remaining[idx]--;
     extra[idx] = chainLength() - 1;
-    toast(
+    BoardToast.show(
         (color.isBlack() ? "黑方" : "白方")
             + typeName()
             + "！接下来连下 "
@@ -135,30 +172,7 @@ public final class FeidaoMode {
             + " 手（剩余 "
             + remaining[idx]
             + " 把）",
-        6);
-  }
-
-  /** 落子可能发生在引擎读线程上，提示统一丢回 EDT。 */
-  private static void toast(String message, int seconds) {
-    javax.swing.SwingUtilities.invokeLater(
-        new Runnable() {
-          public void run() {
-            Utils.showMsgNoModalForTime(message, seconds);
-          }
-        });
-  }
-
-  /** 消耗一次“额外手”，返回 true 表示同一方还要再下一手。 */
-  public static boolean consumeExtra(Stone color) {
-    int idx = color.isBlack() ? 0 : 1;
-    if (extra[idx] <= 0) return false;
-    extra[idx]--;
-    return true;
-  }
-
-  /** 标记同一方还要继续下一手，供引擎对战/人机对弈的调用方取用。 */
-  public static void markPendingChain(Stone color) {
-    pendingChain = color;
+        3000);
   }
 
   /**

@@ -3192,6 +3192,16 @@ public class Leelaz {
     return true;
   }
 
+  /**
+   * 直接给引擎补发一手 pass。
+   *
+   * <p>飞刀围棋连下时，棋盘上同一方连着落子，但 GTP 局面必须保持黑白交替，所以要替对手补一手 pass。 这里绕开 {@link #playMove} 的抑制开关，避免在 genmove
+   * 应答处理期间漏发。
+   */
+  public void playPass(Stone color) {
+    sendCommand("play " + (color.isBlack() ? "B" : "W") + " pass");
+  }
+
   public String addKataTag() {
     return (Lizzie.config.showKataGoEstimate ? " ownership true" : "")
         + (Lizzie.config.showPvVisits ? " pvVisits true" : "")

@@ -41,7 +41,8 @@ The project remains a desktop Swing application and keeps the original LizzieYzy
 - Enable it in **Game → 飞刀围棋(11路)**; the item type is picked at game start, or fixed in **Game → 飞刀道具**.
 - Both sides carry three items of the same type: 飞刀 (flying dagger) plays 2 stones in a row, 镰刀 (sickle) plays 3 in a row.
 - Items fire at random between stone 11 and 48; each side gets exactly three uses.
-- A chain is implemented as the opponent skipping one turn (a dummy pass), so the record stays alternating and both engines receive the matching `play ... pass` command.
+- The prompt appears right after the opponent's last stone, i.e. just before the item takes effect, as a non-blocking toast that disappears by itself.
+- A chain is recorded as the same side placing consecutive stones; the engines stay in sync through a compensating `play <opponent> pass`, so no fake move appears in the game record.
 - Analysis-mode games are not supported yet; feidao is skipped there and a notice is shown.
 
 ### Engine matches
