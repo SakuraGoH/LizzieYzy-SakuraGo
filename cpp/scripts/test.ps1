@@ -23,6 +23,7 @@ $tests = @(
   @{ Name = "sgf_tree_test"; Args = @() },
   @{ Name = "gib_test"; Args = @() },
   @{ Name = "coordinate_test"; Args = @() },
+  @{ Name = "feidao_test"; Args = @() },
   @{ Name = "handicap_test"; Args = @() },
   @{ Name = "analysis_test"; Args = @() },
   @{ Name = "theme_test"; Args = @($Theme) },
