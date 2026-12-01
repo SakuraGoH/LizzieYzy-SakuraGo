@@ -117,7 +117,7 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | 阶段 | 状态 | 说明 |
 |---|---|---|
 | 0 工具链/骨架 | ✅ | CMake 4.2 + MSVC 14.52；`cpp/` 工程可编译 |
-| 1 规则核心 | ✅ | 棋盘/提子/劫/自杀/pass/undo/Zobrist/SGF、规则集（中国/日本/韩国/AGA）、数子与形势判断、终局结果字符串 |
+| 1 规则核心 | ✅ | 棋盘/提子/劫/自杀/pass/undo/Zobrist/SGF、规则集、数子、博弈树 GameTree（分支/主线/提拔/跳转） |
 | 2 引擎层 | 🚧 | `GtpEngine` FIFO 队列、`Leelaz` 封装、`AnalysisInfo` 解析、`EngineMatch` 双引擎整局对战、野狐 AI 协议服务端（FARULE/FASTATUS/FAMOVE/FASKIP/FARESULT/AFPLAY/AFSKIP/AFGIVEUP）已通；与真实野狐客户端联调待做 |
 | 3 渲染 | 🚧 | 木纹/棋子/网格/星位/坐标/最后一手/落子交互 + 候选点圆圈 + 胜率图 + `theme.txt`（字体/纯色/阴影）|
 | 4 主界面 | 🚧 | 主窗口 + 菜单 + 图标工具栏 + 引擎下拉/新局/对战/野狐对话框 + 棋谱列表 + SGF 打开保存 + 主题切换 + 实时分析 |
@@ -141,3 +141,4 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - `theme_test`：14 项断言通过（真实 `newtheme/theme.txt` 的字体/阴影/纯色开关 + 合成主题的自定义文件名与标志）。
 - 打包实测：`dist\LizzieYzyCpp\lizzie.exe --smoke` 独立启动（Qt DLL 齐全），自动找到 `assets/newtheme`，读取捆绑的 `config.txt`（引擎下拉显示 Knife test）。
 - 工具栏图标化（newFile/pass/backmain/run/analyze/toplay/settings 等现有 PNG），File → Theme... 扫描 assets 下带 theme.txt 的主题并即时切换（含界面字体）。
+- `game_tree_test`：19 项断言通过（创建节点、重复着法复用、分支、主线、promote 切换主线、提子计数、自杀拒绝、pass 节点、路径查询）。

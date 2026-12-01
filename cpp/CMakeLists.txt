@@ -17,12 +17,16 @@ add_library(lizzie_core STATIC
   src/core/board.cpp
   src/core/rules.cpp
   src/core/scoring.cpp
+  src/core/game_tree.cpp
   src/core/sgf.cpp
 )
 target_include_directories(lizzie_core PUBLIC src)
 target_compile_features(lizzie_core PUBLIC cxx_std_20)
 
 # ---- console test harness for the core ----
+add_executable(game_tree_test tests/game_tree_test.cpp)
+target_link_libraries(game_tree_test PRIVATE lizzie_core)
+
 add_executable(lizzie_rules_test tests/rules_test.cpp)
 target_link_libraries(lizzie_rules_test PRIVATE lizzie_core)
 
