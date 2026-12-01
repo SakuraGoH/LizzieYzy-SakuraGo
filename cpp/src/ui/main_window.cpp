@@ -1548,17 +1548,18 @@ bool MainWindow::exportReportTo(const QString& path) const {
   return true;
 }
 
-void MainWindow::saveAutoSgf() {
-  if (!autoSave_ || tree_.moveNumber() == 0) return;
+QString MainWindow::saveAutoSgf() {
+  if (!autoSave_ || tree_.moveNumber() == 0) return QString();
   const QDir base(QCoreApplication::applicationDirPath());
   QDir dir(autoSaveDir_.isEmpty() ? base.filePath(QStringLiteral("save")) : autoSaveDir_);
-  if (!dir.exists() && !base.mkdir(QStringLiteral("save"))) return;
+  if (!dir.exists() && !QDir().mkpath(dir.absolutePath())) return QString();
   const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_hhmmss"));
   const QString path = dir.filePath(QStringLiteral("game_%1.sgf").arg(stamp));
   QFile file(path);
-  if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
+  if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return QString();
   file.write(sgfText().toUtf8());
   statusWinrate_->setText(QStringLiteral("auto-saved %1").arg(QFileInfo(path).fileName()));
+  return path;
 }
 
 void MainWindow::onGameInfo() {
@@ -2235,6 +2236,17 @@ void MainWindow::updateStatus() {
 }
 
 bool MainWindow::pasteForTest(const QString& text) { return applySgfText(text); }
+
+void MainWindow::passForTest() { onPass(); }
+
+QString MainWindow::resultForTest() const { return QString::fromStdString(info_.result); }
+
+void MainWindow::setAutoSaveForTest(bool enabled, const QString& dir) {
+  autoSave_ = enabled;
+  autoSaveDir_ = dir;
+}
+
+QString MainWindow::autoSaveForTest() { return saveAutoSgf(); }
 
 QString MainWindow::currentSgfForTest() const { return sgfText(); }
 

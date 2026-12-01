@@ -69,6 +69,10 @@ class MainWindow : public QMainWindow {
   void showMoveNumbersForTest();
   void showMoveRanksForTest();
   bool pasteForTest(const QString& text);
+  void passForTest();
+  QString resultForTest() const;
+  void setAutoSaveForTest(bool enabled, const QString& dir);
+  QString autoSaveForTest();
   QString currentSgfForTest() const;
   /** Open an SGF file (command line / drag and drop / recent files). */
   void openSgfFile(const QString& path);
@@ -112,7 +116,7 @@ class MainWindow : public QMainWindow {
   void updateMoveNumbers();
   void updateMoveRanks();
   void onResign();
-  void saveAutoSgf();
+  QString saveAutoSgf();
   void onExportReport();
   void playStoneSound(Stone color);
   void onToggleClock();

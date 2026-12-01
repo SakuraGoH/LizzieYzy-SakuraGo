@@ -1,5 +1,6 @@
 #include <QApplication>
 #include <QDir>
+#include <QTemporaryDir>
 #include <QFile>
 #include <QFileInfo>
 
@@ -29,6 +30,22 @@ int main(int argc, char** argv) {
   check(window.board()->at(3, 3) == lizzie::Stone::Black, "first stone placed");
   check(window.board()->at(15, 15) == lizzie::Stone::White, "second stone placed");
   check(window.board()->moveNumber() == 4, "four moves recorded");
+
+  QTemporaryDir autosaveDir;
+  window.setAutoSaveForTest(true, autosaveDir.path());
+  window.passForTest();
+  window.passForTest();
+  const QString result = window.resultForTest();
+  check(result.startsWith(QStringLiteral("B+")) || result.startsWith(QStringLiteral("W+")),
+        "game end result computed");
+  const QString autosavePath = window.autoSaveForTest();
+  check(!autosavePath.isEmpty() && QFileInfo::exists(autosavePath), "auto-save file written");
+  QFile autosaveFile(autosavePath);
+  if (autosaveFile.open(QIODevice::ReadOnly)) {
+    check(autosaveFile.readAll().contains("RE["), "auto-save contains the result");
+  } else {
+    check(false, "auto-save readable");
+  }
 
   check(window.pasteForTest(QStringLiteral("(;GM[1]SZ[9];B[ee];W[cc])")), "pasted SGF applied");
   check(window.board()->at(4, 4) == lizzie::Stone::Black, "pasted move on the board");

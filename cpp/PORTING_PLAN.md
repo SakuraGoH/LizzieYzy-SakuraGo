@@ -263,3 +263,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - Leelaz 封装测试：`leelaz_test` 用假引擎验证握手、genmove 解析（D4 / pass）、分析信号与胜率解析（11 项断言）；套件总数 13。
 - 面板测试：`ui_panels_test` 覆盖棋谱列表、变化树、候选列表、胜率图与两个设置对话框（15 项断言）；套件总数 14。
 - 博弈树测试扩充：新增注释/胜率/标记存取、forward/nextSibling 导航、removeSubtree 计数与分支删除断言。
+- 终局/自动保存测试：`ui_smoke_test` 增加「两手 pass → 结果串」「自动保存文件生成且含 RE[]」断言（16 项）；同时修正自定义自动保存目录不存在时未 mkpath 的问题。
