@@ -423,7 +423,14 @@ void BoardRenderer::setPassMove(bool pass) {
 
 void BoardRenderer::drawGhostStone(QPainter& p) {
   if (!board_ || !hover_ || editing_ || drawing_ || capturing_) return;
-  if (board_->at(hover_->x(), hover_->y()) != Stone::Empty) return;
+  if (board_->at(hover_->x(), hover_->y()) != Stone::Empty) {
+    // Focus ring around the stone under the pointer.
+    const QPointF c = pointFromCoord(hover_->x(), hover_->y());
+    p.setBrush(Qt::NoBrush);
+    p.setPen(QPen(QColor(255, 210, 60, 220), std::max(2.0, cell_ * 0.06)));
+    p.drawEllipse(c, cell_ * 0.47, cell_ * 0.47);
+    return;
+  }
   const QPointF c = pointFromCoord(hover_->x(), hover_->y());
   const double radius = cell_ * 0.47;
   QColor color = board_->blacksTurn() ? QColor(20, 20, 20, 90) : QColor(250, 250, 250, 130);

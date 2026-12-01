@@ -37,7 +37,7 @@ not applicable (external service or platform specific), ❌ not ported.
 
 | Java area | Status | Notes |
 |---|---|---|
-| BoardRenderer | ⏳ | freehand drawing, board/stones/coords/candidates/markups/territory/heatmap/hover with ghost stone/PV/quality marks/flip, pass marker, player names, editor drag painting, moving stones and a gradient fallback for pure stones; remaining decorations are cosmetic |
+| BoardRenderer | ⏳ | freehand drawing, board/stones/coords/candidates/markups/territory/heatmap/hover with ghost stone and focus ring/PV/quality marks/flip, pass marker, player names, editor drag painting, moving stones and a gradient fallback for pure stones; remaining decorations are cosmetic |
 | LizzieFrame (main window) | ✅ | menus, docks, toolbars, shortcuts, drag&drop, recent files, geometry and dock layout persistence |
 | FloatBoard | ✅ | `ui/float_board` |
 | IndependentMainBoard (array) | ✅ | embedded tabbed workspace plus modeless boards, own engines, two-way sync and tile/cascade arrangement |
