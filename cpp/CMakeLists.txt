@@ -129,6 +129,12 @@ if(LIZZIE_WITH_QT)
   add_executable(engine_analyze tests/engine_analyze.cpp)
   target_link_libraries(engine_analyze PRIVATE lizzie_engine)
 
+  add_executable(fake_gtp_engine tests/fake_gtp_engine.cpp)
+
+  add_executable(gtp_engine_test tests/gtp_engine_test.cpp)
+  target_link_libraries(gtp_engine_test PRIVATE lizzie_engine)
+  add_dependencies(gtp_engine_test fake_gtp_engine)
+
   add_executable(engine_command tests/engine_command.cpp)
   target_link_libraries(engine_command PRIVATE lizzie_engine)
 

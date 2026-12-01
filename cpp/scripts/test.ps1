@@ -28,6 +28,7 @@ $tests = @(
   @{ Name = "theme_test"; Args = @($Theme) },
   @{ Name = "tsumego_progress_test"; Args = @() },
   @{ Name = "readboard_test"; Args = @() },
+  @{ Name = "gtp_engine_test"; Args = @() },
   @{ Name = "ui_smoke_test"; Args = @() }
 )
 
