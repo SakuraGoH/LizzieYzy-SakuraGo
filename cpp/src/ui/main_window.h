@@ -15,6 +15,7 @@ class QComboBox;
 class QLabel;
 class QMenu;
 class QPlainTextEdit;
+class QTimer;
 class QAction;
 
 namespace lizzie {
@@ -80,6 +81,9 @@ class MainWindow : public QMainWindow {
   void onTimeSettings();
   void onShowScore();
   void onGameInfo();
+  void onToggleClock();
+  void onClockTick();
+  void updateClockLabel();
   void onOpenSgf();
   void onSaveSgf();
   void openSgfPath(const QString& path);
@@ -137,6 +141,10 @@ class MainWindow : public QMainWindow {
   AppConfig config_;
   TimeControl timeControl_;
   lizzie::GameInfo info_;
+  QTimer* clockTimer_ = nullptr;
+  int blackSeconds_ = 0;
+  int whiteSeconds_ = 0;
+  bool clockRunning_ = false;
   bool analyzing_ = false;
 };
 

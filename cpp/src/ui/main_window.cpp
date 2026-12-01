@@ -31,6 +31,7 @@
 #include <QSettings>
 #include <QSpinBox>
 #include <QStatusBar>
+#include <QTimer>
 #include <QUrl>
 #include <QVBoxLayout>
 #include <QToolBar>
@@ -215,6 +216,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     restoreState(settings.value(QStringLiteral("window/state")).toByteArray());
   }
   renderer_->setZoom(settings.value(QStringLiteral("view/zoom"), 1.0).toDouble());
+
+  clockTimer_ = new QTimer(this);
+  clockTimer_->setInterval(1000);
+  connect(clockTimer_, &QTimer::timeout, this, &MainWindow::onClockTick);
 }
 
 MainWindow::~MainWindow() = default;
@@ -363,6 +368,14 @@ void MainWindow::createMenus() {
                       [this]() { onEditNodeComment(tree_.currentId()); });
   gameMenu->addAction(QStringLiteral("Count score..."), this, &MainWindow::onShowScore);
   gameMenu->addAction(QStringLiteral("Game info..."), this, &MainWindow::onGameInfo);
+  auto* clockAction = gameMenu->addAction(QStringLiteral("Start clock"));
+  clockAction->setCheckable(true);
+  connect(clockAction, &QAction::triggered, this, [this](bool checked) {
+    if (checked && !timeControl_.enabled()) {
+      statusWinrate_->setText(QStringLiteral("set a time control first"));
+    }
+    onToggleClock();
+  });
 
   QMenu* engineMenu = menuBar()->addMenu(QStringLiteral("&Engine"));
   engineMenu->addAction(QStringLiteral("Start selected engine"), this,
@@ -471,6 +484,10 @@ void MainWindow::onPass() {
   tree_.pass(color);
   applyTreeToBoard();
   if (engine_) engine_->playPass(color);
+  if (engine_ && engine_->isLoaded() && timeControl_.enabled()) {
+    engine_->setTimeLeft(color, color == Stone::Black ? blackSeconds_ : whiteSeconds_,
+                         timeControl_.byoCount);
+  }
   restartAnalysisIfNeeded();
   updateStatus();
 }
@@ -675,10 +692,9 @@ void MainWindow::onTimeSettings() {
   timeControl_.byoTimeSec = byoSeconds->value();
   timeControl_.byoCount = byoCount->value();
   if (engine_ && engine_->isLoaded()) engine_->setTimeSettings(timeControl_);
-  if (statusTime_) {
-    statusTime_->setText(QStringLiteral("time: %1")
-                             .arg(QString::fromStdString(timeControl_.describe())));
-  }
+  blackSeconds_ = timeControl_.mainTimeSec;
+  whiteSeconds_ = timeControl_.mainTimeSec;
+  updateClockLabel();
 }
 
 void MainWindow::onShowScore() {
@@ -740,6 +756,59 @@ void MainWindow::onGameInfo() {
   updateStatus();
 }
 
+void MainWindow::onToggleClock() {
+  if (!clockRunning_ && !timeControl_.enabled()) {
+    statusWinrate_->setText(QStringLiteral("set a time control first"));
+    return;
+  }
+  clockRunning_ = !clockRunning_;
+  if (clockRunning_ && blackSeconds_ == 0 && whiteSeconds_ == 0) {
+    blackSeconds_ = timeControl_.mainTimeSec;
+    whiteSeconds_ = timeControl_.mainTimeSec;
+  }
+  if (clockRunning_) {
+    clockTimer_->start();
+  } else {
+    clockTimer_->stop();
+  }
+  updateClockLabel();
+}
+
+void MainWindow::onClockTick() {
+  if (!clockRunning_) return;
+  int& seconds = tree_.blacksTurn() ? blackSeconds_ : whiteSeconds_;
+  --seconds;
+  if (seconds < 0) {
+    if (timeControl_.byoCount > 0 && timeControl_.byoTimeSec > 0) {
+      seconds = timeControl_.byoTimeSec;
+    } else {
+      seconds = 0;
+      clockRunning_ = false;
+      clockTimer_->stop();
+      statusWinrate_->setText(QStringLiteral("time out"));
+    }
+  }
+  updateClockLabel();
+  if (engine_ && engine_->isLoaded() && seconds % 5 == 0) {
+    engine_->setTimeLeft(tree_.blacksTurn() ? Stone::Black : Stone::White, seconds,
+                         timeControl_.byoCount);
+  }
+}
+
+void MainWindow::updateClockLabel() {
+  if (!statusTime_) return;
+  if (!timeControl_.enabled() && !clockRunning_) {
+    statusTime_->setText(QStringLiteral("time: none"));
+    return;
+  }
+  const auto format = [](int total) {
+    return QStringLiteral("%1:%2")
+        .arg(total / 60, 2, 10, QLatin1Char('0'))
+        .arg(total % 60, 2, 10, QLatin1Char('0'));
+  };
+  statusTime_->setText(
+      QStringLiteral("B %1 / W %2").arg(format(blackSeconds_), format(whiteSeconds_)));
+}
 void MainWindow::onForward() {
   if (!tree_.forward()) return;
   applyTreeToBoard();
@@ -1126,6 +1195,10 @@ void MainWindow::onMovePlayed(int x, int y, Stone color) {
   tree_.play(x, y, color);
   applyTreeToBoard();
   if (engine_) engine_->play(color, coordinateFromPoint(x, y));
+  if (engine_ && engine_->isLoaded() && timeControl_.enabled()) {
+    engine_->setTimeLeft(color, color == Stone::Black ? blackSeconds_ : whiteSeconds_,
+                         timeControl_.byoCount);
+  }
   restartAnalysisIfNeeded();
   updateStatus();
 }
