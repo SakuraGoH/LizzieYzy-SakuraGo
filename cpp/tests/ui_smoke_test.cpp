@@ -131,6 +131,23 @@ int main(int argc, char** argv) {
             roundTrip.contains(QStringLiteral("C[alt]")),
         "variations and comments survive a round trip");
 
+  QTemporaryDir gibDir;
+  const QString gibPath = QDir(gibDir.path()).filePath(QStringLiteral("record.gib"));
+  QFile gibFile(gibPath);
+  if (gibFile.open(QIODevice::WriteOnly)) {
+    gibFile.write("\\[GAMEINFOMAIN=GONGJE:65,0,0]\r\n"
+                  "\\[GAMEBLACKNAME=Lee Sedol]\r\n"
+                  "\\[GAMEWHITENAME=AlphaGo]\r\n"
+                  "INI 19 0 2\r\n"
+                  "STO 0 0 1 3 3\r\n"
+                  "STO 0 0 2 15 15\r\n"
+                  "SKI\r\n");
+    gibFile.close();
+  }
+  check(window.openGibForTest(gibPath), "GIB record opens");
+  check(window.board()->moveNumber() == 5, "GIB moves applied");
+  check(window.board()->at(3, 3) == lizzie::Stone::Black, "GIB stones on the board");
+
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }

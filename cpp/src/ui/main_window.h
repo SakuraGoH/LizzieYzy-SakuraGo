@@ -91,6 +91,7 @@ class MainWindow : public QMainWindow {
   void startFeidaoForTest(int type);
   bool feidaoRunningForTest() const;
   QString feidaoStatusForTest() const;
+  bool openGibForTest(const QString& path);
   QString analysisSummaryForTest() const;
   QString pureSgfForTest() const;
   QString pureBranchForTest() const;

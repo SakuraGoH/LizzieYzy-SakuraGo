@@ -2065,6 +2065,11 @@ void MainWindow::onOpenGib() {
   openGibPath(path);
 }
 
+bool MainWindow::openGibForTest(const QString& path) {
+  openGibPath(path);
+  return tree_.moveNumber() > 0;
+}
+
 void MainWindow::openGibPath(const QString& path) {
   QFile file(path);
   if (!file.open(QIODevice::ReadOnly)) {
