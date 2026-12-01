@@ -117,8 +117,8 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 | 阶段 | 状态 | 说明 |
 |---|---|---|
 | 0 工具链/骨架 | ✅ | CMake 4.2 + MSVC 14.52；`cpp/` 工程可编译 |
-| 1 规则核心 | 🚧 | 棋盘/提子/劫/自杀/pass/undo/Zobrist/SGF 已通；规则集、数子待做 |
-| 2 引擎层 | 🚧 | `GtpEngine`（QProcess）已能启动 KataGo 1.18.2 并 genmove 成功；分析流/对战管理待做 |
+| 1 规则核心 | ✅ | 棋盘/提子/劫/自杀/pass/undo/Zobrist/SGF、规则集（中国/日本/韩国/AGA）、数子与形势判断、终局结果字符串 |
+| 2 引擎层 | 🚧 | `GtpEngine` FIFO 应答队列、`Leelaz` 封装（握手/落子/genmove/连续分析）、`AnalysisInfo` 解析已通；引擎对战、野狐直连待做 |
 | 3 渲染 | 🚧 | `BoardRenderer` 已还原木纹/棋子/网格/星位/坐标/最后一手/落子交互 |
 | 4 主界面 | ⬜ | 未开始 |
 | 5 对话框 | ⬜ | 未开始 |
@@ -129,3 +129,6 @@ VisitsTemp, WaitForAnalysis, WinrateGraph`
 - `lizzie_rules_test`：22 项断言全部通过。
 - `lizzie_qt --smoke`：用 `assets/newtheme` 的 board.png/black.png/white.png 渲染出 19 路棋盘与棋子。
 - `engine_smoke`：真实 KataGo，`name`/`version`/`genmove B` 全部返回正常（R15）。
+- `analysis_test`：10 项断言通过（候选着法、pv、ownership、GTP 应答解析）。
+- `engine_analyze`：真实 KataGo 9 路对局两回合 + 3 秒连续分析，拿到 80 个候选，
+  最佳着法 `G7 visits=2681 winrate=0.601 pv=G7 C3 E7 E3 F4`。

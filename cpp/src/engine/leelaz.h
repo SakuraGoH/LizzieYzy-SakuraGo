@@ -1,0 +1,67 @@
+#pragma once
+
+#include <QObject>
+#include <QString>
+#include <QStringList>
+
+#include <memory>
+
+#include "core/rules.h"
+#include "core/stone.h"
+#include "engine/analysis.h"
+
+namespace lizzie {
+
+class GtpEngine;
+
+/**
+ * High level engine wrapper (counterpart of the Java `Leelaz`).
+ *
+ * Handles the GTP handshake, board setup, move playback, genmove and the
+ * continuous analysis stream used by the GUI.
+ */
+class Leelaz : public QObject {
+  Q_OBJECT
+
+ public:
+  explicit Leelaz(QObject* parent = nullptr);
+  ~Leelaz() override;
+
+  bool start(const QString& commandLine, const QString& workingDirectory = QString());
+  void stop();
+  bool isLoaded() const { return loaded_; }
+  QString engineName() const { return name_; }
+  QString engineVersion() const { return version_; }
+  bool isKataGo() const { return isKatago_; }
+
+  void setBoardSize(int width, int height);
+  void setKomi(double komi);
+  void applyRules(const RuleSet& rules);
+  void clearBoard();
+
+  void play(Stone color, const QString& coordinate);
+  void playPass(Stone color);
+  void genmove(Stone color);
+
+  void beginAnalyze(Stone color, int intervalMs = 100);
+  void stopAnalyze();
+
+ signals:
+  void ready();
+  void analysis(const lizzie::AnalysisInfo& info);
+  void genmoveReady(const QString& move);
+  void logLine(const QString& line);
+
+ private:
+  void onLine(const QString& line);
+  static QString colorLetter(Stone color);
+
+  std::unique_ptr<GtpEngine> gtp_;
+  QString name_;
+  QString version_;
+  bool isKatago_ = false;
+  bool loaded_ = false;
+  bool analyzing_ = false;
+};
+
+}  // namespace lizzie

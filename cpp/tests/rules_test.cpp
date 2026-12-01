@@ -4,6 +4,7 @@
 #include <string>
 
 #include "core/board.h"
+#include "core/scoring.h"
 #include "core/sgf.h"
 
 using namespace lizzie;
@@ -98,6 +99,37 @@ int main() {
     check(out.find(";B[pd]") != std::string::npos, "board serialised to sgf");
   }
 
+  // ---- scoring ----
+  {
+    Board b(9, 9);
+    const ScoreResult empty = scoreBoard(b, 7.5, ScoringRule::Area);
+    check(empty.neutralPoints == 81 && empty.blackTerritory == 0 && empty.whiteTerritory == 0,
+          "empty board is all neutral");
+  }
+  {
+    Board b(9, 9);
+    for (int y = 0; y < 9; ++y) b.place(2, y, Stone::Black);
+    for (int y = 0; y < 9; ++y) b.place(6, y, Stone::White);
+    const ScoreResult area = scoreBoard(b, 7.5, ScoringRule::Area);
+    check(area.blackAlive == 9 && area.whiteAlive == 9, "alive stones counted");
+    check(area.blackTerritory == 18, "black territory left of the black wall");
+    check(area.whiteTerritory == 18, "white territory right of the white wall");
+    check(area.neutralPoints == 27, "middle region is neutral");
+    check(area.resultString() == "W+7.5", "area score result W+7.5");
+    const ScoreResult terr = scoreBoard(b, 7.5, ScoringRule::Territory);
+    check(terr.resultString() == "W+7.5", "territory score result W+7.5");
+  }
+
+  // ---- rules json ----
+  {
+    const RuleSet chinese = RuleSet::chinese();
+    const std::string json = chinese.toKataRulesJson();
+    check(json.find("\"scoring\":\"AREA\"") != std::string::npos, "chinese rules use AREA scoring");
+    check(json.find("\"ko\":\"SIMPLE\"") != std::string::npos, "chinese rules use SIMPLE ko");
+    const RuleSet japanese = RuleSet::japanese();
+    check(japanese.toKataRulesJson().find("\"scoring\":\"TERRITORY\"") != std::string::npos,
+          "japanese rules use TERRITORY scoring");
+  }
   std::cout << (failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }

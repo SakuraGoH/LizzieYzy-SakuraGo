@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <deque>
 #include <functional>
 
 class QProcess;
@@ -46,8 +47,8 @@ class GtpEngine : public QObject {
 
   QProcess* process_ = nullptr;
   QString buffer_;
-  QString pendingCommand_;
-  std::function<void(const QString&)> pendingReply_;
+  // One slot per command, consumed in order (GTP answers one command at a time).
+  std::deque<std::function<void(const QString&)>> pending_;
 };
 
 }  // namespace lizzie

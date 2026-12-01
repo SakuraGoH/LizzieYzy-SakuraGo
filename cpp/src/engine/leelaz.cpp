@@ -1,0 +1,109 @@
+#include "engine/leelaz.h"
+
+#include <QStringList>
+
+#include "engine/gtp_engine.h"
+
+namespace lizzie {
+
+Leelaz::Leelaz(QObject* parent) : QObject(parent) {}
+
+Leelaz::~Leelaz() = default;
+
+QString Leelaz::colorLetter(Stone color) { return color == Stone::Black ? "B" : "W"; }
+
+bool Leelaz::start(const QString& commandLine, const QString& workingDirectory) {
+  gtp_ = std::make_unique<GtpEngine>(this);
+  connect(gtp_.get(), &GtpEngine::output, this, &Leelaz::onLine);
+  connect(gtp_.get(), &GtpEngine::errorOutput, this, &Leelaz::logLine);
+
+  if (!gtp_->start(commandLine, workingDirectory)) return false;
+
+  loaded_ = false;
+  gtp_->command("name", [this](const QString& reply) {
+    name_ = parseGtpResponseMove(reply);
+    isKatago_ = name_.contains(QLatin1String("KataGo"), Qt::CaseInsensitive);
+    gtp_->command("version", [this](const QString& v) {
+      version_ = parseGtpResponseMove(v);
+      loaded_ = true;
+      emit ready();
+    });
+  });
+  return true;
+}
+
+void Leelaz::stop() {
+  if (gtp_) {
+    gtp_->stop();
+    gtp_.reset();
+  }
+  loaded_ = false;
+}
+
+void Leelaz::setBoardSize(int width, int height) {
+  if (!gtp_) return;
+  if (width != height) {
+    gtp_->send(QStringLiteral("rectangular_boardsize %1 %2").arg(width).arg(height));
+  } else {
+    gtp_->send(QStringLiteral("boardsize %1").arg(width));
+  }
+}
+
+void Leelaz::setKomi(double komi) {
+  if (!gtp_) return;
+  gtp_->send(QStringLiteral("komi %1").arg(komi));
+}
+
+void Leelaz::applyRules(const RuleSet& rules) {
+  if (!gtp_ || !isKatago_) return;
+  gtp_->send(QStringLiteral("kata-set-rules ") + QString::fromStdString(rules.toKataRulesJson()));
+}
+
+void Leelaz::clearBoard() {
+  if (!gtp_) return;
+  gtp_->send(QStringLiteral("clear_board"));
+}
+
+void Leelaz::play(Stone color, const QString& coordinate) {
+  if (!gtp_) return;
+  gtp_->send(QStringLiteral("play %1 %2").arg(colorLetter(color), coordinate));
+}
+
+void Leelaz::playPass(Stone color) {
+  if (!gtp_) return;
+  gtp_->send(QStringLiteral("play %1 pass").arg(colorLetter(color)));
+}
+
+void Leelaz::genmove(Stone color) {
+  if (!gtp_) return;
+  analyzing_ = false;
+  gtp_->command(QStringLiteral("genmove %1").arg(colorLetter(color)), [this](const QString& reply) {
+    emit genmoveReady(parseGtpResponseMove(reply));
+  });
+}
+
+void Leelaz::beginAnalyze(Stone color, int intervalMs) {
+  if (!gtp_) return;
+  const QString command =
+      isKatago_ ? QStringLiteral("kata-analyze %1 %2").arg(colorLetter(color)).arg(intervalMs)
+                : QStringLiteral("lz-analyze %1 %2").arg(colorLetter(color)).arg(intervalMs / 10);
+  analyzing_ = true;
+  gtp_->send(command);
+}
+
+void Leelaz::stopAnalyze() {
+  if (!gtp_ || !analyzing_) return;
+  analyzing_ = false;
+  gtp_->send(QStringLiteral("stop"));
+}
+
+void Leelaz::onLine(const QString& line) {
+  emit logLine(line);
+  if (!line.startsWith(QLatin1String("info"))) return;
+  if (line.contains(QLatin1String(" ownership "))) {
+    // Ownership lines are only needed for the heat map; parse the candidates too.
+  }
+  emit analysis(parseAnalysisLine(line));
+}
+
+}  // namespace lizzie

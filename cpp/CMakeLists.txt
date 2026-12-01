@@ -15,6 +15,8 @@ endif()
 add_library(lizzie_core STATIC
   src/core/zobrist.cpp
   src/core/board.cpp
+  src/core/rules.cpp
+  src/core/scoring.cpp
   src/core/sgf.cpp
 )
 target_include_directories(lizzie_core PUBLIC src)
@@ -37,11 +39,19 @@ if(LIZZIE_WITH_QT)
 
   add_library(lizzie_engine STATIC
     src/engine/gtp_engine.cpp
+    src/engine/analysis.cpp
+    src/engine/leelaz.cpp
   )
   target_link_libraries(lizzie_engine PUBLIC lizzie_core Qt6::Core)
 
   add_executable(lizzie_qt src/app/main.cpp)
   target_link_libraries(lizzie_qt PRIVATE lizzie_ui lizzie_engine)
+
+  add_executable(analysis_test tests/analysis_test.cpp)
+  target_link_libraries(analysis_test PRIVATE lizzie_engine)
+
+  add_executable(engine_analyze tests/engine_analyze.cpp)
+  target_link_libraries(engine_analyze PRIVATE lizzie_engine)
 
   add_executable(engine_smoke tests/engine_smoke.cpp)
   target_link_libraries(engine_smoke PRIVATE lizzie_engine)

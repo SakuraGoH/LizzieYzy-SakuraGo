@@ -67,8 +67,7 @@ void GtpEngine::stop() {
   process_->deleteLater();
   process_ = nullptr;
   buffer_.clear();
-  pendingReply_ = nullptr;
-  pendingCommand_.clear();
+  pending_.clear();
 }
 
 bool GtpEngine::isRunning() const {
@@ -77,15 +76,18 @@ bool GtpEngine::isRunning() const {
 
 void GtpEngine::send(const QString& command) {
   if (!isRunning()) return;
+  pending_.push_back(nullptr);  // setup commands still answer, keep the FIFO aligned
   process_->write(command.toUtf8());
   process_->write("\n");
   process_->waitForBytesWritten(50);
 }
 
 void GtpEngine::command(const QString& cmd, std::function<void(const QString&)> onReply) {
-  pendingCommand_ = cmd;
-  pendingReply_ = std::move(onReply);
-  send(cmd);
+  if (!isRunning()) return;
+  pending_.push_back(std::move(onReply));
+  process_->write(cmd.toUtf8());
+  process_->write("\n");
+  process_->waitForBytesWritten(50);
 }
 
 void GtpEngine::handleStdout() {
@@ -112,11 +114,10 @@ void GtpEngine::handleStderr() {
 void GtpEngine::dispatchLine(const QString& line) {
   emit output(line);
   if (line.startsWith(QLatin1Char('=')) || line.startsWith(QLatin1Char('?'))) {
-    if (pendingReply_) {
-      auto reply = std::move(pendingReply_);
-      pendingReply_ = nullptr;
-      pendingCommand_.clear();
-      reply(line);
+    if (!pending_.empty()) {
+      auto reply = std::move(pending_.front());
+      pending_.pop_front();
+      if (reply) reply(line);
     }
   }
 }
