@@ -160,6 +160,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
   bool configOk = false;
   config_ = AppConfig::load(AppConfig::defaultPath(), &configOk);
+  config_.playPonder =
+      QSettings().value(QStringLiteral("engine/ponder"), config_.playPonder).toBool();
   if (configOk && !config_.engines.isEmpty()) {
     for (const EngineEntry& entry : config_.engines) {
       engineCombo_->addItem(entry.name.isEmpty() ? entry.command : entry.name);
@@ -905,7 +907,20 @@ void MainWindow::createMenus() {
     const QString path = AppConfig::defaultPath();
     QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
   });
-  engineMenu->addAction(QStringLiteral("Restart current engine"), this, [this]() {
+  auto* ponderAction = engineMenu->addAction(QStringLiteral("Ponder (analyse after moves)"));
+  ponderAction->setCheckable(true);
+  ponderAction->setChecked(QSettings().value(QStringLiteral("engine/ponder"), config_.playPonder).toBool());
+  connect(ponderAction, &QAction::toggled, this, [this](bool enabled) {
+    config_.playPonder = enabled;
+    QSettings().setValue(QStringLiteral("engine/ponder"), enabled);
+    if (engine_ && engine_->isLoaded()) {
+      analyzing_ = enabled;
+      if (analyzeAction_) analyzeAction_->setChecked(enabled);
+      restartAnalysisIfNeeded();
+    }
+    statusWinrate_->setText(enabled ? QStringLiteral("ponder on")
+                                    : QStringLiteral("ponder off"));
+  });  engineMenu->addAction(QStringLiteral("Restart current engine"), this, [this]() {
     const int index = engineCombo_ ? engineCombo_->currentIndex() : -1;
     if (index < 0 || index >= config_.engines.size()) {
       QMessageBox::information(this, QStringLiteral("Restart engine"),

@@ -29,7 +29,7 @@ not applicable (external service or platform specific), ❌ not ported.
 | Engine parameters | ✅ | `kata-set-param` dialog |
 | Batch analysis (single/multi, CSV) | ✅ | `engine/batch_analysis` + dialog |
 | GTP console | ✅ | `ui/gtp_console_dialog` |
-| Ponder / auto-analysis | ⏳ | auto analysis on move; Java's separate ponder modes are simplified |
+| Ponder / auto-analysis | ✅ | Engine → Ponder toggle (persisted) starts analysis after moves; Java's extra ponder sub-modes are folded into this toggle |
 | Readboard (external tool client) | ✅ | `engine/readboard_client` (protocol subset) |
 | Fox Weiqi AI protocol | ✅ | `engine/fox_bridge` (FARULE/FASTATUS/FAMOVE/AFPLAY/...) |
 
