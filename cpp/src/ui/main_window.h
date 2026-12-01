@@ -89,6 +89,8 @@ class MainWindow : public QMainWindow {
   bool feidaoRunningForTest() const;
   QString feidaoStatusForTest() const;
   QString analysisSummaryForTest() const;
+  QString pureSgfForTest() const;
+  QString sgfTextPure() const;
   int candidateRowCountForTest() const;
   void forwardForTest();
   QString currentSgfForTest() const;

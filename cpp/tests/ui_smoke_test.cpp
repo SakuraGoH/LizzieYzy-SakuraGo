@@ -67,6 +67,8 @@ int main(int argc, char** argv) {
         "sgf text generated");
   check(window.pasteForTest(sgf), "round trip paste");
   check(window.board()->moveNumber() == 2, "round trip moves");
+  const QString pure = window.pureSgfForTest();
+  check(pure.contains("B[ee]") && !pure.contains("C["), "pure SGF keeps moves without comments");
 
   const QString report = QDir::current().filePath(QStringLiteral("ui_smoke_report.html"));
   const bool exported = window.exportReportTo(report);

@@ -512,6 +512,16 @@ void MainWindow::createMenus() {
     setWindowTitle(QStringLiteral("LizzieYzy C++ - pasted record"));
     statusWinrate_->setText(QStringLiteral("loaded record from clipboard"));
   });
+  fileMenu->addAction(QStringLiteral("Save pure SGF (no comments)..."), this, [this]() {
+    const QString path = QFileDialog::getSaveFileName(
+        this, QStringLiteral("Save pure SGF"), QStringLiteral("pure.sgf"),
+        QStringLiteral("SGF files (*.sgf)"));
+    if (path.isEmpty()) return;
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
+    file.write(sgfTextPure().toUtf8());
+    statusWinrate_->setText(QStringLiteral("saved %1 (pure)").arg(QFileInfo(path).fileName()));
+  })->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+S")));
   fileMenu->addAction(QStringLiteral("Save SGF..."), this, &MainWindow::onSaveSgf)
       ->setShortcut(QKeySequence::Save);
   auto* openLastAction = fileMenu->addAction(QStringLiteral("Open last game on start"));
@@ -2474,6 +2484,48 @@ void MainWindow::startFeidaoForTest(int type) { startFeidao(type); }
 bool MainWindow::feidaoRunningForTest() const { return FeidaoMode::isRunning(); }
 
 QString MainWindow::analysisSummaryForTest() const { return analysisSummary(); }
+
+QString MainWindow::pureSgfForTest() const { return sgfTextPure(); }
+
+QString MainWindow::sgfTextPure() const {
+  SgfTree out;
+  out.size = tree_.width();
+  out.komi = config_.komi;
+  out.playerBlack = info_.playerBlack;
+  out.playerWhite = info_.playerWhite;
+  out.date = info_.date;
+  out.event = info_.event;
+  out.result = info_.result;
+  const std::vector<int> path = tree_.mainLine();
+  for (std::size_t i = 1; i < path.size(); ++i) {
+    const GameTree::Node& node = tree_.node(path[i]);
+    SgfTreeNode move;
+    move.color = node.color;
+    move.x = node.x;
+    move.y = node.y;
+    move.pass = node.pass;
+    out.children.push_back(move);
+  }
+  // The linear writer expects nested nodes; use the tree writer on a flat chain.
+  SgfTree chain;
+  chain.size = out.size;
+  chain.komi = out.komi;
+  chain.playerBlack = out.playerBlack;
+  chain.playerWhite = out.playerWhite;
+  chain.date = out.date;
+  chain.event = out.event;
+  chain.result = out.result;
+  if (!out.children.empty()) {
+    SgfTreeNode root = out.children.front();
+    SgfTreeNode* tail = &root;
+    for (std::size_t i = 1; i < out.children.size(); ++i) {
+      tail->children.push_back(out.children[i]);
+      tail = &tail->children.back();
+    }
+    chain.children.push_back(root);
+  }
+  return QString::fromStdString(writeSgfTree(chain));
+}
 
 QString MainWindow::analysisSummary() const {
   QString summary = QStringLiteral("LizzieYzy C++ analysis\n");
