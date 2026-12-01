@@ -634,6 +634,12 @@ void BoardRenderer::mouseMoveEvent(QMouseEvent* event) {
     return;
   }
   const auto coord = coordFromPoint(event->position());
+  // In edit mode dragging paints stones (left) or erases them (right).
+  if (editing_ && board_ && coord && (event->buttons() & (Qt::LeftButton | Qt::RightButton))) {
+    const Stone stone = (event->buttons() & Qt::RightButton) ? Stone::Empty : editColor_;
+    board_->setStone(coord->x(), coord->y(), stone);
+    update();
+  }
   if (coord != hover_) {
     hover_ = coord;
     emit hoverChanged(coord.value_or(QPoint(-1, -1)));
