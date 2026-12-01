@@ -65,6 +65,7 @@ class MainWindow : public QMainWindow {
   void playForTest(int x, int y, Stone color);
   void showEstimateForTest();
   void showMoveNumbersForTest();
+  void showMoveRanksForTest();
   bool pasteForTest(const QString& text);
   QString currentSgfForTest() const;
   /** Open an SGF file (command line / drag and drop / recent files). */
@@ -107,6 +108,7 @@ class MainWindow : public QMainWindow {
   void checkGameEnd();
   void maybeEngineReply();
   void updateMoveNumbers();
+  void updateMoveRanks();
   void onResign();
   void saveAutoSgf();
   void onExportReport();
@@ -181,6 +183,7 @@ class MainWindow : public QMainWindow {
   bool autoPlayMode_ = false;
   bool showEstimate_ = false;
   bool showMoveNumbers_ = false;
+  bool showMoveRanks_ = false;
   bool playAgainstEngine_ = false;
   Stone engineColor_ = Stone::White;
   std::unique_ptr<ReadBoardClient> readBoard_;

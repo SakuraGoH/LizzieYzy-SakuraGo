@@ -880,6 +880,15 @@ void MainWindow::createMenus() {
     show();
     setGeometry(geometry);
   });
+  auto* ranksAction = viewMenu->addAction(QStringLiteral("Move quality marks"));
+  ranksAction->setCheckable(true);
+  ranksAction->setChecked(QSettings().value(QStringLiteral("view/moveRanks"), false).toBool());
+  showMoveRanks_ = ranksAction->isChecked();
+  connect(ranksAction, &QAction::toggled, this, [this](bool enabled) {
+    showMoveRanks_ = enabled;
+    QSettings().setValue(QStringLiteral("view/moveRanks"), enabled);
+    updateMoveRanks();
+  });
   auto* pvAction = viewMenu->addAction(QStringLiteral("Show principal variation"));
   pvAction->setCheckable(true);
   pvAction->setChecked(QSettings().value(QStringLiteral("view/pv"), false).toBool());
@@ -996,6 +1005,43 @@ void MainWindow::onNewGame() {
   }
   restartAnalysisIfNeeded();
   updateStatus();
+}
+
+void MainWindow::updateMoveRanks() {
+  std::map<std::pair<int, int>, std::pair<QString, QColor>> ranks;
+  if (showMoveRanks_) {
+    const std::vector<int> path = tree_.pathTo(tree_.currentId());
+    for (std::size_t i = 1; i < path.size(); ++i) {
+      const GameTree::Node& node = tree_.node(path[i]);
+      if (node.pass || node.parent < 0) continue;
+      const double previous = tree_.winrate(path[i - 1]);
+      const double current = tree_.winrate(path[i]);
+      if (previous < 0.0 || current < 0.0) continue;
+      const double drop =
+          node.color == Stone::Black ? previous - current : current - previous;
+      QString label;
+      QColor colour;
+      if (drop < 2.0) {
+        label = QStringLiteral("A");
+        colour = QColor(59, 130, 246);
+      } else if (drop < 5.0) {
+        label = QStringLiteral("B");
+        colour = QColor(34, 197, 94);
+      } else if (drop < 10.0) {
+        label = QStringLiteral("C");
+        colour = QColor(234, 179, 8);
+      } else if (drop < 20.0) {
+        label = QStringLiteral("D");
+        colour = QColor(249, 115, 22);
+      } else {
+        label = QStringLiteral("E");
+        colour = QColor(220, 38, 38);
+      }
+      ranks[{node.x, node.y}] = {label, colour};
+    }
+  }
+  renderer_->setShowMoveRanks(showMoveRanks_);
+  renderer_->setMoveRanks(ranks);
 }
 
 void MainWindow::updateMoveNumbers() {
@@ -2117,6 +2163,11 @@ void MainWindow::updateStatus() {
 bool MainWindow::pasteForTest(const QString& text) { return applySgfText(text); }
 
 QString MainWindow::currentSgfForTest() const { return sgfText(); }
+
+void MainWindow::showMoveRanksForTest() {
+  showMoveRanks_ = true;
+  updateMoveRanks();
+}
 
 void MainWindow::showMoveNumbersForTest() {
   showMoveNumbers_ = true;

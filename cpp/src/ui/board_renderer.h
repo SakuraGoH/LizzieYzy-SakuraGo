@@ -43,6 +43,8 @@ class BoardRenderer : public QWidget {
   void setShowPv(bool show);
   void setFlipped(bool flipped);
   bool isFlipped() const { return flipped_; }
+  void setShowMoveRanks(bool show);
+  void setMoveRanks(const std::map<std::pair<int, int>, std::pair<QString, QColor>>& ranks);
   void setShowMoveNumbers(bool show);
   void setMoveNumbers(const std::map<std::pair<int, int>, int>& numbers);
   void setHint(const std::optional<QPoint>& point);
@@ -117,6 +119,8 @@ class BoardRenderer : public QWidget {
   int rows_ = 19;
   bool showMoveNumbers_ = false;
   std::map<std::pair<int, int>, int> moveNumbers_;
+  bool showMoveRanks_ = false;
+  std::map<std::pair<int, int>, std::pair<QString, QColor>> moveRanks_;
   bool editing_ = false;
   Stone editColor_ = Stone::Empty;
   bool capturing_ = false;

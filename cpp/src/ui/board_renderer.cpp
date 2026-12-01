@@ -250,6 +250,23 @@ void BoardRenderer::drawStones(QPainter& p) {
         p.drawEllipse(c, radius, radius);
       }
 
+      if (showMoveRanks_) {
+        const auto rank = moveRanks_.find({x, y});
+        if (rank != moveRanks_.end()) {
+          QFont font = p.font();
+          font.setPointSizeF(std::max(6.0, cell_ * 0.24));
+          font.setBold(true);
+          p.setFont(font);
+          const QRectF badge(c.x() + radius * 0.15, c.y() - radius * 1.55, cell_ * 0.55,
+                             cell_ * 0.55);
+          p.setPen(Qt::NoPen);
+          p.setBrush(rank->second.second);
+          p.drawRoundedRect(badge, 3, 3);
+          p.setPen(Qt::white);
+          p.drawText(badge, Qt::AlignCenter, rank->second.first);
+        }
+      }
+
       if (showMoveNumbers_) {
         const auto it = moveNumbers_.find({x, y});
         if (it != moveNumbers_.end()) {
@@ -347,6 +364,17 @@ void BoardRenderer::drawPv(QPainter& p) {
 
 void BoardRenderer::setFlipped(bool flipped) {
   flipped_ = flipped;
+  update();
+}
+
+void BoardRenderer::setShowMoveRanks(bool show) {
+  showMoveRanks_ = show;
+  update();
+}
+
+void BoardRenderer::setMoveRanks(
+    const std::map<std::pair<int, int>, std::pair<QString, QColor>>& ranks) {
+  moveRanks_ = ranks;
   update();
 }
 

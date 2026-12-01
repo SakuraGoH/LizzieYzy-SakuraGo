@@ -99,6 +99,7 @@ int main(int argc, char** argv) {
     const QString report = QDir::current().filePath(QStringLiteral("lizzie_report.html"));
     std::printf("report=%d\n", window.exportReportTo(report) ? 1 : 0);
     window.setFakeAnalysisForTest();
+    window.showMoveRanksForTest();
     QTimer::singleShot(700, [&window]() {
       QString target = QDir::current().filePath(QStringLiteral("smoke.png"));
       const QPixmap shot = window.grab();
