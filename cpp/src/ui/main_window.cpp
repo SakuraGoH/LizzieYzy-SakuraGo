@@ -2250,6 +2250,14 @@ QString MainWindow::autoSaveForTest() { return saveAutoSgf(); }
 
 void MainWindow::undoForTest() { onUndo(); }
 
+bool MainWindow::startEngineForTest(const QString& command) {
+  return startEngine(command, tree_.width(), tree_.height(), config_.komi);
+}
+
+bool MainWindow::engineLoadedForTest() const { return engine_ && engine_->isLoaded(); }
+
+void MainWindow::engineMoveForTest() { onEngineMove(); }
+
 void MainWindow::forwardForTest() { onForward(); }
 
 QString MainWindow::currentSgfForTest() const { return sgfText(); }
