@@ -286,6 +286,8 @@ Lang::Lang() {
       {QStringLiteral("Ctrl+C / Ctrl+V   copy / paste SGF"),
        QString::fromUtf8("Ctrl+C / Ctrl+V  复制/粘贴棋谱")},
       {QStringLiteral("Alt+S   save board image"), QString::fromUtf8("Alt+S  保存棋盘截图")},
+      {QStringLiteral("Shift+S   save sub-board image"), QString::fromUtf8("Shift+S  保存小棋盘截图")},
+      {QStringLiteral("Alt+C   copy sub-board image"), QString::fromUtf8("Alt+C  复制小棋盘到剪贴板")},
       {QStringLiteral("Shift+C   copy board image"), QString::fromUtf8("Shift+C  复制棋盘到剪贴板")},
       {QStringLiteral("/   estimate the position"), QString::fromUtf8("/  形势判断")},
       {QStringLiteral("Alt+M   show all move numbers in the branch"),

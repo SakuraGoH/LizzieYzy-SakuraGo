@@ -445,6 +445,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
                   [triggerEnglish]() { triggerEnglish(QStringLiteral("Save board image...")); });
   installShortcut(QKeySequence(Qt::SHIFT | Qt::ALT | Qt::Key_S),
                   [triggerEnglish]() { triggerEnglish(QStringLiteral("Save winrate graph...")); });
+  installShortcut(QKeySequence(Qt::SHIFT | Qt::Key_S),
+                  [triggerEnglish]() { triggerEnglish(QStringLiteral("Save sub-board image...")); });
+  installShortcut(QKeySequence(Qt::ALT | Qt::Key_C),
+                  [triggerEnglish]() { triggerEnglish(QStringLiteral("Copy sub-board image")); });
   installShortcut(QKeySequence(Qt::SHIFT | Qt::Key_C),
                   [triggerEnglish]() { triggerEnglish(QStringLiteral("Copy board image")); });
   installShortcut(QKeySequence(Qt::CTRL | Qt::Key_C),
@@ -790,7 +794,30 @@ void MainWindow::createMenus() {
       statusWinrate_->setText(Lang::instance().t(QStringLiteral("saved %1")).arg(QFileInfo(path).fileName()));
     }
   });
-  fileMenu->addAction(QStringLiteral("Copy board image"), this,
+  fileMenu->addAction(QStringLiteral("Save sub-board image..."), this, [this]() {
+    const QPixmap pix =
+        (floatBoard_ && floatBoard_->isVisible()) ? floatBoard_->grab() : QPixmap();
+    if (pix.isNull()) {
+      setStatus(QStringLiteral("no floating board to capture"));
+      return;
+    }
+    const QString path = QFileDialog::getSaveFileName(
+        this, QStringLiteral("Save sub-board image"), QStringLiteral("subboard.png"),
+        QStringLiteral("PNG image (*.png)"));
+    if (path.isEmpty()) return;
+    pix.save(path);
+    setStatus(QStringLiteral("sub-board image saved"));
+  });
+  fileMenu->addAction(QStringLiteral("Copy sub-board image"), this, [this]() {
+    const QPixmap pix =
+        (floatBoard_ && floatBoard_->isVisible()) ? floatBoard_->grab() : QPixmap();
+    if (pix.isNull()) {
+      setStatus(QStringLiteral("no floating board to capture"));
+      return;
+    }
+    QApplication::clipboard()->setPixmap(pix);
+    setStatus(QStringLiteral("sub-board copied to clipboard"));
+  });  fileMenu->addAction(QStringLiteral("Copy board image"), this,
                       [this]() { QApplication::clipboard()->setPixmap(renderer_->grab()); });
   fileMenu->addAction(QStringLiteral("Save winrate graph..."), this, [this]() {
     if (!graph_) return;
