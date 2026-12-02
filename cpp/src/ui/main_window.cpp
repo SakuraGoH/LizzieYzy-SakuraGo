@@ -430,7 +430,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     }
   });
   installShortcut(QKeySequence(Qt::Key_F), [this]() {
-    renderer_->setShowSuggestions(!renderer_->showSuggestions());
+    const bool show = !renderer_->showSuggestions();
+    renderer_->setShowSuggestions(show);
+    QSettings().setValue(QStringLiteral("view/suggestions"), show);
   });
   installShortcut(QKeySequence(Qt::Key_U), [this]() {
     if (auto* dock = findChild<QDockWidget*>(QStringLiteral("candidateDock"))) {
@@ -438,8 +440,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     }
   });
   installShortcut(QKeySequence(Qt::Key_M), [this]() {
-    showMoveNumbers_ = !showMoveNumbers_;
-    updateMoveNumbers();
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == QStringLiteral("Move numbers")) {
+        action->trigger();
+        return;
+      }
+    }
   });
   installShortcut(QKeySequence(Qt::Key_I), [this]() { onGameInfo(); });
   installShortcut(QKeySequence(Qt::Key_Delete), [this]() { onDeleteNode(tree_.currentId()); });
