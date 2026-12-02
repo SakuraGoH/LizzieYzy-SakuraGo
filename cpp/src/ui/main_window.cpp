@@ -91,6 +91,25 @@
 
 namespace lizzie::ui {
 
+namespace {
+/** Themes ship dark-on-transparent icons; tint them for the dark UI. */
+QIcon tintedIcon(const QString& assets, const QString& name) {
+  if (assets.isEmpty()) return QIcon();
+  QPixmap pix(QDir(assets).filePath(name));
+  if (pix.isNull()) return QIcon();
+  QImage image = pix.toImage().convertToFormat(QImage::Format_ARGB32);
+  for (int y = 0; y < image.height(); ++y) {
+    QRgb* line = reinterpret_cast<QRgb*>(image.scanLine(y));
+    for (int x = 0; x < image.width(); ++x) {
+      const int alpha = qAlpha(line[x]);
+      if (alpha == 0) continue;
+      line[x] = qRgba(232, 232, 232, alpha);
+    }
+  }
+  return QIcon(QPixmap::fromImage(image));
+}
+}  // namespace
+
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   renderer_ = new BoardRenderer(this);
   renderer_->setBoard(&board_);
@@ -122,25 +141,102 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     tree_.setMarkups(tree_.currentId(), renderer_->markups());
   });
 
+  connect(renderer_, &BoardRenderer::wheelMoved, this, [this](int direction) {
+    if (direction > 0) {
+      if (!tree_.forward()) return;
+    } else {
+      if (!tree_.back()) return;
+    }
+    FeidaoMode::cancelChain();
+    applyTreeToBoard();
+    syncEnginePosition();
+    refreshTreeViews();
+    restartAnalysisIfNeeded();
+    updateStatus();
+  });
+
   connect(renderer_, &BoardRenderer::contextMenuRequested, this, [this](int x, int y) {
     QMenu menu(this);
     QAction* play = nullptr;
     if (board_.at(x, y) == Stone::Empty) play = menu.addAction(QStringLiteral("Play here"));
+    QAction* insertBlack = menu.addAction(QStringLiteral("Insert black"));
+    QAction* insertWhite = menu.addAction(QStringLiteral("Insert white"));
+    QAction* addBranch = menu.addAction(QStringLiteral("Add variation as branch"));
+    addBranch->setEnabled(!lastAnalysis_.moves.empty());
     QAction* pass = menu.addAction(QStringLiteral("Pass"));
-    QAction* back = menu.addAction(QStringLiteral("Back"));
+    menu.addSeparator();
+    QAction* undo = menu.addAction(QStringLiteral("Undo"));
+    QAction* backOne = menu.addAction(QStringLiteral("Back one move"));
+    QAction* forwardOne = menu.addAction(QStringLiteral("Forward one move"));
+    QAction* findMove = menu.addAction(QStringLiteral("Find move..."));
+    menu.addSeparator();
+    QAction* editComment = menu.addAction(QStringLiteral("Edit comment..."));
+    QAction* deleteMove = menu.addAction(QStringLiteral("Delete this move"));
     menu.addSeparator();
     QAction* copy = menu.addAction(QStringLiteral("Copy SGF"));
+    QAction* paste = menu.addAction(QStringLiteral("Paste SGF"));
     QAction* chosen = menu.exec(QCursor::pos());
     if (!chosen) return;
     if (play && chosen == play) {
       onMovePlayed(x, y, tree_.blacksTurn() ? Stone::Black : Stone::White);
+    } else if (chosen == insertBlack) {
+      tree_.play(x, y, Stone::Black);
+      applyTreeToBoard();
+      syncEnginePosition();
+      restartAnalysisIfNeeded();
+      updateStatus();
+    } else if (chosen == insertWhite) {
+      tree_.play(x, y, Stone::White);
+      applyTreeToBoard();
+      syncEnginePosition();
+      restartAnalysisIfNeeded();
+      updateStatus();
+    } else if (chosen == addBranch) {
+      const QString vertex = coordinateFromPoint(x, y);
+      for (const MoveInfo& move : lastAnalysis_.moves) {
+        if (move.move.compare(vertex, Qt::CaseInsensitive) != 0) continue;
+        for (const QString& token : move.pv) {
+          const auto point = lizzie::gtpToPoint(token, board_.width(), board_.height());
+          if (!point) break;
+          tree_.play(point->x(), point->y(),
+                     tree_.blacksTurn() ? Stone::Black : Stone::White);
+        }
+        applyTreeToBoard();
+        syncEnginePosition();
+        restartAnalysisIfNeeded();
+        updateStatus();
+        break;
+      }
     } else if (chosen == pass) {
       onPass();
-    } else if (chosen == back) {
+    } else if (chosen == undo) {
       onUndo();
+    } else if (chosen == backOne) {
+      if (!tree_.back()) return;
+      applyTreeToBoard();
+      syncEnginePosition();
+      restartAnalysisIfNeeded();
+      updateStatus();
+    } else if (chosen == forwardOne) {
+      onForward();
+    } else if (chosen == findMove) {
+      bool ok = false;
+      const int target = QInputDialog::getInt(this, QStringLiteral("Find move"),
+                                              QStringLiteral("Move number:"), tree_.moveNumber(),
+                                              0, static_cast<int>(tree_.mainLine().size()), 1, &ok);
+      if (!ok) return;
+      const std::vector<int> line = tree_.mainLine();
+      if (target >= 0 && target < static_cast<int>(line.size())) onNodeSelected(line[target]);
+    } else if (chosen == editComment) {
+      onEditNodeComment(tree_.currentId());
+    } else if (chosen == deleteMove) {
+      onDeleteNode(tree_.currentId());
     } else if (chosen == copy) {
       QApplication::clipboard()->setText(sgfText());
       setStatus(QStringLiteral("SGF copied to clipboard"));
+    } else if (chosen == paste) {
+      applySgfText(QApplication::clipboard()->text());
+      setStatus(QStringLiteral("loaded record from clipboard"));
     }
   });
 
@@ -169,6 +265,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   createActions();
   createMenus();
   createToolBar();
+  createBottomBar();
 
   bool configOk = false;
   config_ = AppConfig::load(AppConfig::defaultPath(), &configOk);
@@ -371,7 +468,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
       }
     }
   });
-  // Keep the menu order of the original: File, Game, View, Engine, Help.
+  // Keep the menu order of the original: File, View, Game, Help.
   {
     const QStringList order = {QStringLiteral("&File"), QStringLiteral("&Game"),
                                QStringLiteral("&View"), QStringLiteral("&Engine"),
@@ -785,14 +882,17 @@ QString MainWindow::coordinateFromPoint(int x, int y) const {
 void MainWindow::createActions() {
   const QString assets = Theme::instance().assetsDirectory();
   const QIcon analyzeIcon =
-      assets.isEmpty() ? QIcon() : QIcon(QDir(assets).filePath(QStringLiteral("analyze.png")));
+      tintedIcon(assets, QStringLiteral("analyze.png"));
   analyzeAction_ = new QAction(analyzeIcon, QStringLiteral("Analyze"), this);
   analyzeAction_->setCheckable(true);
   connect(analyzeAction_, &QAction::triggered, this, &MainWindow::onToggleAnalyze);
 }
 
 void MainWindow::createMenus() {
-  QMenu* fileMenu = menuBar()->addMenu(QStringLiteral("&File"));
+  QMenu* fileMenu = new QMenu(QStringLiteral("&File"), this);
+  QMenu* viewMenu = new QMenu(QStringLiteral("&View"), this);
+  QMenu* gameMenu = new QMenu(QStringLiteral("&Game"), this);
+  QMenu* helpMenu = new QMenu(QStringLiteral("&Help"), this);
   fileMenu->addAction(QStringLiteral("New game..."), this, &MainWindow::onNewGameDialog)
       ->setShortcut(QKeySequence::New);
   fileMenu->addAction(QStringLiteral("Clear board"), this, &MainWindow::onNewGame);
@@ -1067,7 +1167,6 @@ void MainWindow::createMenus() {
   fileMenu->addAction(QStringLiteral("Quit"), qApp, &QApplication::quit)
       ->setShortcut(QKeySequence::Quit);
 
-  QMenu* gameMenu = menuBar()->addMenu(QStringLiteral("&Game"));
   gameMenu->addAction(QStringLiteral("Back"), this, &MainWindow::onUndo)
       ->setShortcut(QKeySequence(Qt::Key_Left));
   gameMenu->addAction(QStringLiteral("Forward"), this, &MainWindow::onForward)
@@ -1232,7 +1331,7 @@ void MainWindow::createMenus() {
         renderer_->setHint(point);
         statusWinrate_->setText(Lang::instance().t(QStringLiteral("hint: %1 (%2%)"))
                                     .arg(best.move)
-                                    .arg(best.winrate * 100.0, 0, 'f', 1));
+                                    .arg(best.winrate * 100.0, 0, 'f', 2));
       }
     });
   });
@@ -1300,7 +1399,7 @@ void MainWindow::createMenus() {
     onToggleClock();
   });
 
-  QMenu* engineMenu = menuBar()->addMenu(QStringLiteral("&Engine"));
+  QMenu* engineMenu = gameMenu->addMenu(QStringLiteral("Engine"));
   engineMenu->addAction(QStringLiteral("Start selected engine"), this,
                         &MainWindow::onStartSelectedEngine);
   engineMenu->addAction(QStringLiteral("Manage engines..."), this, &MainWindow::onManageEngines);
@@ -1441,7 +1540,6 @@ void MainWindow::createMenus() {
   engineMenu->addAction(QStringLiteral("Play move for side to move"), this,
                         &MainWindow::onEngineMove);
 
-  QMenu* viewMenu = menuBar()->addMenu(QStringLiteral("&View"));
   auto* floatAction = viewMenu->addAction(QStringLiteral("Floating board"));
   floatAction->setCheckable(true);
   connect(floatAction, &QAction::triggered, this, &MainWindow::onToggleFloatBoard);
@@ -1691,7 +1789,6 @@ void MainWindow::createMenus() {
     tree_.setMarkups(tree_.currentId(), MarkupMap{});
   });
 
-  QMenu* helpMenu = menuBar()->addMenu(QStringLiteral("&Help"));
   helpMenu->addAction(QStringLiteral("KataGo website"), this, []() {
     QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/lightvector/KataGo")));
   });  helpMenu->addAction(QStringLiteral("Manual"), this, []() {
@@ -1763,8 +1860,119 @@ void MainWindow::createMenus() {
         QStringLiteral("https://github.com/SakuraGoH/LizzieYzy-SakuraGo");
     QMessageBox::about(this, QStringLiteral("About"), text);
   });
+
+  auto* orderedBar = new QMenuBar(this);
+  orderedBar->setNativeMenuBar(false);
+  orderedBar->addMenu(fileMenu);
+  orderedBar->addMenu(viewMenu);
+  orderedBar->addMenu(gameMenu);
+  orderedBar->addMenu(helpMenu);
+  setMenuBar(orderedBar);
 }
 
+void MainWindow::createBottomBar() {
+  QToolBar* bar = addToolBar(QStringLiteral("Bottom"));
+  bar->setObjectName(QStringLiteral("bottomToolBar"));
+  bar->setMovable(false);
+  bar->setToolButtonStyle(Qt::ToolButtonTextOnly);
+  addToolBar(Qt::BottomToolBarArea, bar);
+
+  const auto click = [this](const QString& english) {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == english) {
+        action->trigger();
+        return;
+      }
+    }
+  };
+  const auto add = [bar](const QString& text, auto handler) {
+    bar->addAction(text, handler);
+  };
+
+  add(QStringLiteral("《"), [this]() {
+    if (!tree_.back()) return;
+    applyTreeToBoard();
+    syncEnginePosition();
+    refreshTreeViews();
+    restartAnalysisIfNeeded();
+    updateStatus();
+  });
+  add(QStringLiteral("》"), [this]() {
+    if (!tree_.forward()) return;
+    applyTreeToBoard();
+    syncEnginePosition();
+    refreshTreeViews();
+    restartAnalysisIfNeeded();
+    updateStatus();
+  });
+  add(QStringLiteral("Open"), [this]() { onOpenSgf(); });
+  add(QStringLiteral("Save"), [this]() { onSaveSgf(); });
+  add(QStringLiteral("Clear board"), [this]() { onNewGame(); });
+  add(QStringLiteral("Final score"), [this]() { onShowScore(); });
+  add(QStringLiteral("Go to move"), [this]() {
+    bool ok = false;
+    const int target = QInputDialog::getInt(this, QStringLiteral("Go to move"),
+                                            QStringLiteral("Move number:"), tree_.moveNumber(), 0,
+                                            tree_.mainLine().size(), 1, &ok);
+    if (!ok) return;
+    const std::vector<int> line = tree_.mainLine();
+    if (target >= 0 && target < static_cast<int>(line.size())) onNodeSelected(line[target]);
+  });
+  add(QStringLiteral("Back 10"), [this]() {
+    for (int i = 0; i < 10; ++i) {
+      if (!tree_.back()) break;
+    }
+    applyTreeToBoard();
+    syncEnginePosition();
+    refreshTreeViews();
+    restartAnalysisIfNeeded();
+    updateStatus();
+  });
+  add(QStringLiteral("Forward 10"), [this]() {
+    for (int i = 0; i < 10; ++i) {
+      if (!tree_.forward()) break;
+    }
+    applyTreeToBoard();
+    syncEnginePosition();
+    refreshTreeViews();
+    restartAnalysisIfNeeded();
+    updateStatus();
+  });
+  add(QStringLiteral("Back 1"), [this]() {
+    if (!tree_.back()) return;
+    applyTreeToBoard();
+    syncEnginePosition();
+    refreshTreeViews();
+    restartAnalysisIfNeeded();
+    updateStatus();
+  });
+  add(QStringLiteral("Forward 1"), [this]() { onForward(); });
+  add(QStringLiteral("Analyze"), [this]() {
+    if (analyzeAction_) analyzeAction_->trigger();
+  });
+  add(QStringLiteral("Estimate"), [&click]() { click(QStringLiteral("Show estimate")); });
+  add(QStringLiteral("Own net"), [&click]() { click(QStringLiteral("Ownership heatmap")); });
+  add(QStringLiteral("Back to main"), [this]() {
+    const std::vector<int> line = tree_.mainLine();
+    const int depth = static_cast<int>(tree_.pathTo(tree_.currentId()).size()) - 1;
+    if (depth >= 0 && depth < static_cast<int>(line.size())) onNodeSelected(line[depth]);
+  });
+  add(QStringLiteral("Set main"), [this]() { onPromoteNode(tree_.currentId()); });
+  add(QStringLiteral("Batch analysis"), [this]() { onBatchAnalysis(); });
+  add(QStringLiteral("Refresh"), [this]() { renderer_->update(); });
+  add(QStringLiteral("Try play"), [this]() {
+    tryPlayMode_ = !tryPlayMode_;
+    setStatus(tryPlayMode_ ? QStringLiteral("try play on") : QStringLiteral("try play off"));
+  });
+  add(QStringLiteral("Candidates"), [this]() {
+    if (auto* dock = findChild<QDockWidget*>(QStringLiteral("candidateDock"))) {
+      dock->setVisible(!dock->isVisible());
+    }
+  });
+  add(QStringLiteral("Move numbers"), [&click]() { click(QStringLiteral("Move numbers")); });
+  add(QStringLiteral("Coordinates"), [&click]() { click(QStringLiteral("Show coordinates")); });
+  add(QStringLiteral("Auto play"), [&click]() { click(QStringLiteral("Auto play")); });
+}
 void MainWindow::createToolBar() {
   QToolBar* toolbar = addToolBar(QStringLiteral("Main"));
   toolbar->setObjectName(QStringLiteral("mainToolBar"));
@@ -3226,7 +3434,7 @@ void MainWindow::onAnalysis(const AnalysisInfo& info) {
     }
     statusWinrate_->setText(Lang::instance().t(QStringLiteral("%1 %2%  visits %3"))
                                 .arg(best.move)
-                                .arg(best.winrate * 100.0, 0, 'f', 1)
+                                .arg(best.winrate * 100.0, 0, 'f', 2)
                                 .arg(best.visits));
   }
 }
@@ -3461,8 +3669,8 @@ QString MainWindow::analysisSummary() const {
     summary += QStringLiteral("#%1 %2  %3%  score %4  visits %5  pv %6\n")
                    .arg(i + 1)
                    .arg(move.move)
-                   .arg(move.winrate * 100.0, 0, 'f', 1)
-                   .arg(move.scoreMean, 0, 'f', 1)
+                   .arg(move.winrate * 100.0, 0, 'f', 2)
+                   .arg(move.scoreMean, 0, 'f', 2)
                    .arg(move.visits)
                    .arg(pv);
   }

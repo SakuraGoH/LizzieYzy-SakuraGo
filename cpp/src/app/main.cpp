@@ -1,10 +1,14 @@
 #include <QApplication>
+#include <QMenuBar>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #include <QDir>
 #include <QFileInfo>
 #include <QFont>
 #include <QPixmap>
 #include <QSettings>
-#include <QSplashScreen>
 #include <QStringList>
 #include <QTimer>
 #include <cstdio>
@@ -109,19 +113,8 @@ int main(int argc, char** argv) {
     app.setFont(QFont(uiFont, app.font().pointSize()));
   }
 
-  QPixmap splashPix;
-  const QString splashPath =
-      QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("assets/splash.png"));
-  if (QFileInfo::exists(splashPath)) splashPix.load(splashPath);
-  QSplashScreen splash(splashPix);
-  if (!splashPix.isNull()) {
-    splash.show();
-    app.processEvents();
-  }
-
   lizzie::ui::MainWindow window;
   window.show();
-  if (!splashPix.isNull()) splash.finish(&window);
   if (!sgfPath.isEmpty()) window.openSgfFile(sgfPath);
 
   if (smoke) {

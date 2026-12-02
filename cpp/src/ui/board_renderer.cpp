@@ -879,7 +879,7 @@ void BoardRenderer::drawStatus(QPainter& p) {
                .arg(side)
                .arg(best.move)
                .arg(board_->blacksTurn() ? QStringLiteral("B") : QStringLiteral("W"))
-               .arg(best.winrate * 100.0, 0, 'f', 1)
+               .arg(best.winrate * 100.0, 0, 'f', 2)
                .arg(best.visits);
   }
 

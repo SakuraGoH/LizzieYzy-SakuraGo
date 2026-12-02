@@ -180,6 +180,7 @@ class MainWindow : public QMainWindow {
  private:
   void createActions();
   void createMenus();
+  void createBottomBar();
   void createToolBar();
   bool startEngine(const QString& command, int width, int height, double komi);
   void restartAnalysisIfNeeded();

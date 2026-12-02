@@ -96,8 +96,8 @@ void CandidateList::setAnalysis(const AnalysisInfo& info) {
     const MoveInfo& move = info.moves[static_cast<std::size_t>(row)];
     QStringList cells;
     cells << move.move
-          << QStringLiteral("%1%").arg(move.winrate * 100.0, 0, 'f', 1)
-          << QStringLiteral("%1").arg(move.scoreMean, 0, 'f', 1)
+          << QStringLiteral("%1%").arg(move.winrate * 100.0, 0, 'f', 2)
+          << QStringLiteral("%1").arg(move.scoreMean, 0, 'f', 2)
           << QString::number(move.visits);
     QString pvText;
     for (const QString& token : move.pv) {

@@ -106,6 +106,7 @@ class BoardRenderer : public QWidget {
   std::optional<QPoint> coordFromPoint(const QPointF& p) const;
 
  signals:
+  void wheelMoved(int direction);
   void hoverChanged(const QPoint& point);
   void movePlayed(int x, int y, Stone color);
   void contextMenuRequested(int x, int y);
