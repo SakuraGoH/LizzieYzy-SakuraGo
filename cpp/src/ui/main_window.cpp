@@ -400,7 +400,22 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
       }
     }
   });
-  installShortcut(QKeySequence(Qt::Key_J), [this]() {
+  installShortcut(QKeySequence(Qt::ALT | Qt::Key_Z), [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == QStringLiteral("Floating board")) {
+        action->trigger();
+        return;
+      }
+    }
+  });
+  installShortcut(QKeySequence(Qt::Key_Return), [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == QStringLiteral("Play against engine")) {
+        action->trigger();
+        return;
+      }
+    }
+  });  installShortcut(QKeySequence(Qt::Key_J), [this]() {
     hintModeIndex_ = (hintModeIndex_ + 1) % 3;
     renderer_->setHintMode(static_cast<BoardRenderer::HintMode>(hintModeIndex_));
     setStatus(hintModeIndex_ == 0   ? QStringLiteral("next move hint: hidden")

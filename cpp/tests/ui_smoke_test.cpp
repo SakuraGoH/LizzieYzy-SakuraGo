@@ -161,6 +161,8 @@ int main(int argc, char** argv) {
   bool hasAltW = false;
   bool hasJ = false;
   bool hasG = false;
+  bool hasAltZ = false;
+  bool hasEnter = false;
   for (QShortcut* shortcut : window.findChildren<QShortcut*>()) {
     if (shortcut->key() == QKeySequence(Qt::Key_End)) hasEnd = true;
     if (shortcut->key() == QKeySequence(Qt::Key_Space)) hasSpace = true;
@@ -168,8 +170,10 @@ int main(int argc, char** argv) {
     if (shortcut->key() == QKeySequence(Qt::ALT | Qt::Key_W)) hasAltW = true;
     if (shortcut->key() == QKeySequence(Qt::Key_J)) hasJ = true;
     if (shortcut->key() == QKeySequence(Qt::Key_G)) hasG = true;
+    if (shortcut->key() == QKeySequence(Qt::ALT | Qt::Key_Z)) hasAltZ = true;
+    if (shortcut->key() == QKeySequence(Qt::Key_Return)) hasEnter = true;
   }
-  check(hasEnd && hasSpace && hasOne && hasAltW && hasJ && hasG,
+  check(hasEnd && hasSpace && hasOne && hasAltW && hasJ && hasG && hasAltZ && hasEnter,
         "original keyboard shortcuts installed");
   check(lizzie::ui::Lang::instance().t(QStringLiteral("Settings")) == QString::fromUtf8("设置"),
         "dialog strings are translated");
