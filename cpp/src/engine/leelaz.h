@@ -54,6 +54,8 @@ class Leelaz : public QObject {
   void genmove(Stone color);
 
   void beginAnalyze(Stone color, int intervalMs = 100);
+  /** Only request ownership when the heat map needs it (much smaller output). */
+  void setAnalyzeOwnership(bool enabled) { analyzeOwnership_ = enabled; }
   void sendRaw(const QString& command);
   void stopAnalyze();
 
@@ -74,6 +76,9 @@ class Leelaz : public QObject {
   bool isKatago_ = false;
   bool loaded_ = false;
   bool analyzing_ = false;
+  bool analyzeOwnership_ = false;
+  bool analysisParsePending_ = false;
+  QString pendingAnalysisLine_;
 };
 
 }  // namespace lizzie

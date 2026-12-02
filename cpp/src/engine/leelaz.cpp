@@ -1,6 +1,7 @@
 #include "engine/leelaz.h"
 
 #include <QStringList>
+#include <QTimer>
 
 #include "engine/gtp_engine.h"
 
@@ -132,10 +133,19 @@ void Leelaz::stopAnalyze() {
 void Leelaz::onLine(const QString& line) {
   emit logLine(line);
   if (!line.startsWith(QLatin1String("info"))) return;
-  if (line.contains(QLatin1String(" ownership "))) {
-    // Ownership lines are only needed for the heat map; parse the candidates too.
-  }
-  emit analysis(parseAnalysisLine(line));
+  // kata-analyze can output far faster than the UI needs. Parse only the newest
+  // line and at most every 50 ms; older lines are dropped (the Java reader keeps
+  // the latest line in the same way).
+  pendingAnalysisLine_ = line;
+  if (analysisParsePending_) return;
+  analysisParsePending_ = true;
+  QTimer::singleShot(50, this, [this]() {
+    analysisParsePending_ = false;
+    if (pendingAnalysisLine_.isEmpty()) return;
+    const QString line = pendingAnalysisLine_;
+    pendingAnalysisLine_.clear();
+    emit analysis(parseAnalysisLine(line));
+  });
 }
 
 }  // namespace lizzie

@@ -259,6 +259,7 @@ class MainWindow : public QMainWindow {
   bool pvHoverFreeze_ = false;
   int backgroundBlur_ = 0;
   bool gomoku_ = false;
+  bool heatmapEnabled_ = false;
   QString flashCommand_;
   int flashMaxVisits_ = 0;
   int flashRule_ = 0;

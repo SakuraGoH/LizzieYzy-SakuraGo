@@ -1753,7 +1753,8 @@ void MainWindow::createMenus() {
   auto* heatmapAction = viewMenu->addAction(QStringLiteral("Ownership heatmap"));
   heatmapAction->setCheckable(true);
   heatmapAction->setChecked(QSettings().value(QStringLiteral("view/heatmap"), false).toBool());
-  renderer_->setShowOwnershipHeatmap(heatmapAction->isChecked());
+  heatmapEnabled_ = heatmapAction->isChecked();
+  renderer_->setShowOwnershipHeatmap(heatmapEnabled_);
   connect(heatmapAction, &QAction::toggled, this, [this](bool enabled) {
     renderer_->setShowOwnershipHeatmap(enabled);
     QSettings().setValue(QStringLiteral("view/heatmap"), enabled);
@@ -3209,6 +3210,7 @@ void MainWindow::onMatchFinished(const QString& result) {
 bool MainWindow::startEngine(const QString& command, int width, int height, double komi) {
   if (command.trimmed().isEmpty()) return false;
   engine_ = std::make_unique<Leelaz>(this);
+  engine_->setAnalyzeOwnership(heatmapEnabled_);
   connect(engine_.get(), &Leelaz::analysis, this, &MainWindow::onAnalysis);
   connect(engine_.get(), &Leelaz::genmoveReady, this, &MainWindow::onGenmove);
   connect(engine_.get(), &Leelaz::stopped, this, [this]() {
@@ -3229,10 +3231,16 @@ bool MainWindow::startEngine(const QString& command, int width, int height, doub
     if (timeControl_.enabled()) engine_->setTimeSettings(timeControl_);
     applyEngineParameters();
     if (config_.playPonder) {
-      analyzing_ = true;
-      analyzeAction_->setChecked(true);
+      // Let the window breathe right after the model loads before starting analysis.
+      QTimer::singleShot(350, this, [this]() {
+        if (!engine_ || !engine_->isLoaded() || !config_.playPonder) return;
+        analyzing_ = true;
+        if (analyzeAction_) analyzeAction_->setChecked(true);
+        restartAnalysisIfNeeded();
+      });
+    } else {
+      restartAnalysisIfNeeded();
     }
-    restartAnalysisIfNeeded();
   });
 
   if (!engine_->start(command.trimmed())) {
