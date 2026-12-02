@@ -51,6 +51,10 @@ class BoardRenderer : public QWidget {
     backgroundBlur_ = std::max(0, blur);
     update();
   }
+  void setShowLastMove(bool show) {
+    showLastMove_ = show;
+    update();
+  }
   void setShowPlayerNames(bool show);
   void setPlayerNames(const QString& black, const QString& white);
   void setShowPv(bool show);
@@ -169,6 +173,7 @@ class BoardRenderer : public QWidget {
   int pvReplayTotal_ = 0;
   QTimer* pvReplayTimer_ = nullptr;
   bool showPlayerNames_ = false;
+  bool showLastMove_ = true;
   int backgroundBlur_ = 0;
   QString playerBlack_;
   QString playerWhite_;

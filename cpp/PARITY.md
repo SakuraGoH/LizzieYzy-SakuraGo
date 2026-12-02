@@ -68,7 +68,7 @@ not applicable (external service or platform specific), ❌ not ported.
 Twenty suites (`cpp/scripts/test.ps1`): rules, game tree, SGF tree, GIB,
 coordinates, feidao items, handicap, analysis parsing, theme, tsumego progress,
 readboard protocol, GTP transport, Leelaz wrapper, UI panels, UI engine round
-trip, Fox UI, teardown, smoke (53 assertions), plus a feidao end-to-end demo.
+trip, Fox UI, teardown, smoke (54 assertions), plus a feidao end-to-end demo.
 Real-engine runs (`engine_analyze`, `engine_options`, `ui_real_engine_demo`,
 `feidao_engine_demo`) are executed manually against KataGo.
 

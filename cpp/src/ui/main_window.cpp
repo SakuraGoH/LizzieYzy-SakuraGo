@@ -337,6 +337,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   renderer_->setCoordinateStyle(static_cast<BoardRenderer::CoordinateStyle>(coordinateStyle_));
   renderer_->setMirrorX(settings.value(QStringLiteral("view/mirrorX"), false).toBool());
   renderer_->setMirrorY(settings.value(QStringLiteral("view/mirrorY"), false).toBool());
+  renderer_->setShowLastMove(settings.value(QStringLiteral("view/showLastMove"), true).toBool());
   autoSaveDir_ = settings.value(QStringLiteral("save/dir"), QString()).toString();
   renderer_->setMarginFactor(marginPercent_ / 100.0);
   renderer_->setFontScale(fontScalePercent_ / 100.0);
@@ -1397,7 +1398,14 @@ void MainWindow::createMenus() {
       showNormal();
     }
   });
-  auto* flipHAction = viewMenu->addAction(QStringLiteral("Flip horizontally"));
+  auto* lastMoveAction = viewMenu->addAction(QStringLiteral("Show last move"));
+  lastMoveAction->setCheckable(true);
+  lastMoveAction->setChecked(
+      QSettings().value(QStringLiteral("view/showLastMove"), true).toBool());
+  connect(lastMoveAction, &QAction::toggled, this, [this](bool enabled) {
+    renderer_->setShowLastMove(enabled);
+    QSettings().setValue(QStringLiteral("view/showLastMove"), enabled);
+  });  auto* flipHAction = viewMenu->addAction(QStringLiteral("Flip horizontally"));
   flipHAction->setCheckable(true);
   flipHAction->setChecked(QSettings().value(QStringLiteral("view/mirrorX"), false).toBool());
   connect(flipHAction, &QAction::toggled, this, [this](bool enabled) {

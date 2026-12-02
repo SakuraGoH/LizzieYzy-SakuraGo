@@ -34,6 +34,18 @@ int main(int argc, char** argv) {
   check(window.board()->at(15, 15) == lizzie::Stone::White, "second stone placed");
   check(window.board()->moveNumber() == 4, "four moves recorded");
 
+  {
+    bool foundLastMoveAction = false;
+    for (QAction* action : window.findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == QStringLiteral("Show last move")) {
+        foundLastMoveAction = action->text() == QString::fromUtf8("显示最后一手") &&
+                              action->isCheckable();
+        break;
+      }
+    }
+    check(foundLastMoveAction, "show last move action localised");
+  }
+
   if (auto* toolbar = window.findChild<QToolBar*>()) {
     bool localisedTip = false;
     for (QAction* action : toolbar->actions()) {
