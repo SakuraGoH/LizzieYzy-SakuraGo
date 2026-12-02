@@ -1,3 +1,4 @@
+#include <chrono>
 #include <cstdio>
 #include <string>
 
@@ -125,6 +126,31 @@ int main() {
     check(prune.removeSubtree(prune.children(a).back()), "remove variation");
     check(prune.nodeCount() == before - 1, "node count shrinks");
     check(prune.children(a).size() == 1, "only main continuation remains");
+  }
+
+  // Long game: build and walk a 300-move line without variations.
+  {
+    const auto started = std::chrono::steady_clock::now();
+    GameTree longGame(19, 19);
+    Stone colour = Stone::Black;
+    int placed = 0;
+    for (int y = 0; y < 19 && placed < 300; ++y) {
+      for (int x = 0; x < 19 && placed < 300; ++x) {
+        longGame.play(x, y, colour);
+        colour = colour == Stone::Black ? Stone::White : Stone::Black;
+        ++placed;
+      }
+    }
+    const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+                             std::chrono::steady_clock::now() - started)
+                             .count();
+    check(placed == 300 && longGame.moveNumber() == 300, "300-move game built");
+    check(longGame.pathTo(longGame.currentId()).size() == 301, "path has 301 nodes");
+    longGame.goTo(0);
+    check(longGame.moveNumber() == 0, "long game rewinds to the root");
+    longGame.goTo(longGame.mainLine().back());
+    check(longGame.moveNumber() == 300, "long game jumps to the last move");
+    check(elapsed < 5000, "300-move game stays fast");
   }
 
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
