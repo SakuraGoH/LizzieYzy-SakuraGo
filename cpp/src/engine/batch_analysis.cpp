@@ -1,5 +1,7 @@
 #include "engine/batch_analysis.h"
 
+#include <algorithm>
+
 #include "core/game_tree.h"
 #include "engine/leelaz.h"
 
@@ -48,6 +50,11 @@ void BatchAnalysis::beginWithLine(std::vector<int> nodes, int timePerMoveMs) {
   analyzed_ = 0;
   index_ = 0;
   line_ = std::move(nodes);
+  if (skipAnalyzed_) {
+    line_.erase(std::remove_if(line_.begin(), line_.end(),
+                               [this](int id) { return tree_->winrate(id) >= 0.0; }),
+                line_.end());
+  }
   timePerMoveMs_ = timePerMoveMs;
   timer_.setInterval(timePerMoveMs);
   analysisConnection_ = connect(engine_, &Leelaz::analysis, this, &BatchAnalysis::onAnalysis);

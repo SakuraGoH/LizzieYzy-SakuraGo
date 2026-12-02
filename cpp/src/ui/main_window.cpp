@@ -326,6 +326,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   renderer_->setPvHoverFreeze(pvHoverFreeze_);
   backgroundBlur_ = settings.value(QStringLiteral("view/backgroundBlur"), 0).toInt();
   gomoku_ = settings.value(QStringLiteral("view/gomoku"), false).toBool();
+  flashCommand_ = settings.value(QStringLiteral("flash/command")).toString();
+  flashMaxVisits_ = settings.value(QStringLiteral("flash/maxVisits"), 0).toInt();
+  flashRule_ = settings.value(QStringLiteral("flash/rules"), 0).toInt();
+  flashAutoExit_ = settings.value(QStringLiteral("flash/autoExit"), false).toBool();
+  flashPreload_ = settings.value(QStringLiteral("flash/preload"), false).toBool();
+  flashOverride_ = settings.value(QStringLiteral("flash/override"), false).toBool();
   renderer_->setBackgroundBlur(backgroundBlur_);
   if (graph_) graph_->setShowHoverInfo(graphHoverInfo_);
   renderer_->setCoordinateStyle(static_cast<BoardRenderer::CoordinateStyle>(coordinateStyle_));
@@ -1094,7 +1100,8 @@ void MainWindow::createMenus() {
     }
   });
   gameMenu->addAction(QStringLiteral("Game info..."), this, &MainWindow::onGameInfo);
-  gameMenu->addAction(QStringLiteral("Flash analyse whole game"), this,
+  gameMenu->addAction(QStringLiteral("Flash analysis settings..."), this,
+                      &MainWindow::onFlashSettings);  gameMenu->addAction(QStringLiteral("Flash analyse whole game"), this,
                       [this]() { startFlashAnalysis(1); });
   gameMenu->addAction(QStringLiteral("Flash analyse current branch"), this,
                       [this]() { startFlashAnalysis(0); });
@@ -2059,6 +2066,55 @@ void MainWindow::showFirstUse() {
   }
 }
 
+void MainWindow::onFlashSettings() {
+  QDialog dialog(this);
+  dialog.setWindowTitle(QStringLiteral("Flash analysis settings"));
+  auto* layout = new QVBoxLayout(&dialog);
+  auto* form = new QFormLayout();
+  layout->addLayout(form);
+  auto* command = new QLineEdit(flashCommand_, &dialog);
+  auto* visits = new QSpinBox(&dialog);
+  visits->setRange(0, 1000000);
+  visits->setSingleStep(100);
+  visits->setValue(flashMaxVisits_);
+  auto* rules = new QComboBox(&dialog);
+  rules->addItem(QStringLiteral("Chinese"));
+  rules->addItem(QStringLiteral("Japanese"));
+  rules->addItem(QStringLiteral("Korean"));
+  rules->addItem(QStringLiteral("AGA"));
+  rules->setCurrentIndex(std::clamp(flashRule_, 0, 3));
+  auto* autoExit = new QCheckBox(QStringLiteral("Exit the engine after the analysis"), &dialog);
+  autoExit->setChecked(flashAutoExit_);
+  auto* preload = new QCheckBox(QStringLiteral("Preload the engine at startup"), &dialog);
+  preload->setChecked(flashPreload_);
+  auto* override = new QCheckBox(QStringLiteral("Always overwrite existing analysis"), &dialog);
+  override->setChecked(flashOverride_);
+  form->addRow(QStringLiteral("Analysis engine command"), command);
+  form->addRow(QStringLiteral("Max visits"), visits);
+  form->addRow(QStringLiteral("Rules"), rules);
+  layout->addWidget(autoExit);
+  layout->addWidget(preload);
+  layout->addWidget(override);
+  auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+  layout->addWidget(buttons);
+  connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+  connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+  if (dialog.exec() != QDialog::Accepted) return;
+  flashCommand_ = command->text().trimmed();
+  flashMaxVisits_ = visits->value();
+  flashRule_ = rules->currentIndex();
+  flashAutoExit_ = autoExit->isChecked();
+  flashPreload_ = preload->isChecked();
+  flashOverride_ = override->isChecked();
+  QSettings().setValue(QStringLiteral("flash/command"), flashCommand_);
+  QSettings().setValue(QStringLiteral("flash/maxVisits"), flashMaxVisits_);
+  QSettings().setValue(QStringLiteral("flash/rules"), flashRule_);
+  QSettings().setValue(QStringLiteral("flash/autoExit"), flashAutoExit_);
+  QSettings().setValue(QStringLiteral("flash/preload"), flashPreload_);
+  QSettings().setValue(QStringLiteral("flash/override"), flashOverride_);
+  setStatus(QStringLiteral("flash analysis settings saved"));
+}
+
 void MainWindow::startFlashAnalysis(int mode) {
   if (!engine_ || !engine_->isLoaded()) {
     setStatus(QStringLiteral("flash analysis needs a loaded engine"));
@@ -2068,12 +2124,24 @@ void MainWindow::startFlashAnalysis(int mode) {
     setStatus(QStringLiteral("nothing to analyse"));
     return;
   }
+  ruleSet_ = flashRule_ == 1   ? RuleSet::japanese()
+             : flashRule_ == 2 ? RuleSet::korean()
+             : flashRule_ == 3 ? RuleSet::aga()
+                               : RuleSet::chinese();
+  engine_->applyRules(ruleSet_);
+  if (flashMaxVisits_ > 0) {
+    engine_->sendRaw(QStringLiteral("kata-set-param maxVisits %1").arg(flashMaxVisits_));
+  }
   batch_ = std::make_unique<BatchAnalysis>(engine_.get(), &tree_, this);
+  batch_->setSkipAnalyzed(!flashOverride_);
   connect(batch_.get(), &BatchAnalysis::progress, this, [this](int index, int total) {
     setStatus(QStringLiteral("flash analysis %1/%2").arg(index + 1).arg(total));
   });
   connect(batch_.get(), &BatchAnalysis::finished, this, [this](int analyzed) {
     setStatus(QStringLiteral("flash analysis finished (%1 positions)").arg(analyzed));
+    if (flashAutoExit_ && engine_) {
+      engine_->stop();
+    }
     if (graph_) graph_->update();
   });
   setStatus(QStringLiteral("flash analysis starting..."));
@@ -2099,7 +2167,16 @@ void MainWindow::onBatchAnalysis() {
   const int seconds = QInputDialog::getInt(this, QStringLiteral("Batch analysis"),
                                            QStringLiteral("Seconds per move:"), 2, 1, 60, 1, &ok);
   if (!ok) return;
+  ruleSet_ = flashRule_ == 1   ? RuleSet::japanese()
+             : flashRule_ == 2 ? RuleSet::korean()
+             : flashRule_ == 3 ? RuleSet::aga()
+                               : RuleSet::chinese();
+  engine_->applyRules(ruleSet_);
+  if (flashMaxVisits_ > 0) {
+    engine_->sendRaw(QStringLiteral("kata-set-param maxVisits %1").arg(flashMaxVisits_));
+  }
   batch_ = std::make_unique<BatchAnalysis>(engine_.get(), &tree_, this);
+  batch_->setSkipAnalyzed(!flashOverride_);
   connect(batch_.get(), &BatchAnalysis::progress, this, [this](int index, int total) {
     statusWinrate_->setText(Lang::instance().t(QStringLiteral("batch analysis %1/%2")).arg(index).arg(total));
   });

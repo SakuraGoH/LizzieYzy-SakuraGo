@@ -23,6 +23,8 @@ class BatchAnalysis : public QObject {
 
   void start(int timePerMoveMs, bool wholeTree = false);
   void startAll(int timePerMoveMs);
+  /** Skip positions that already have a stored winrate (原版：不覆盖已有分析). */
+  void setSkipAnalyzed(bool skip) { skipAnalyzed_ = skip; }
   void stop();
   bool isRunning() const { return running_; }
 
@@ -49,6 +51,7 @@ class BatchAnalysis : public QObject {
   std::size_t index_ = 0;
   int analyzed_ = 0;
   bool running_ = false;
+  bool skipAnalyzed_ = false;
   double lastWinrate_ = -1.0;
   QMetaObject::Connection analysisConnection_;
 };

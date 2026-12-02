@@ -143,6 +143,7 @@ class MainWindow : public QMainWindow {
   void startFlashAnalysis(int mode);
   void onCandidateOrder();
   bool isGomokuWin(int x, int y, Stone color) const;
+  void onFlashSettings();
   void showFirstUse();
   void applyEngineParameters();
   void checkGameEnd();
@@ -251,6 +252,12 @@ class MainWindow : public QMainWindow {
   bool pvHoverFreeze_ = false;
   int backgroundBlur_ = 0;
   bool gomoku_ = false;
+  QString flashCommand_;
+  int flashMaxVisits_ = 0;
+  int flashRule_ = 0;
+  bool flashAutoExit_ = false;
+  bool flashPreload_ = false;
+  bool flashOverride_ = false;
   bool commentColor_ = false;
   bool suppressCandidates_ = false;
   bool tryPlayMode_ = false;
