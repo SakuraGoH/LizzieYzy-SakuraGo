@@ -63,7 +63,12 @@ int main(int argc, char** argv) {
   engine.clearBoard();
   engine.applyRules(lizzie::RuleSet::japanese());
   engine.setFreeHandicap({QStringLiteral("D4"), QStringLiteral("Q16")});
-  engine.setTimeSettings(lizzie::TimeControl{60, 10, 3, false});
+  lizzie::TimeControl optionsTime;
+  optionsTime.system = lizzie::TimeControl::System::ByoYomi;
+  optionsTime.mainTimeSec = 60;
+  optionsTime.byoTimeSec = 10;
+  optionsTime.byoCount = 3;
+  engine.setTimeSettings(optionsTime);
   engine.setTimeLeft(lizzie::Stone::White, 60, 3);
   engine.sendRaw(QStringLiteral("kata-set-param maxVisits 200"));
 
