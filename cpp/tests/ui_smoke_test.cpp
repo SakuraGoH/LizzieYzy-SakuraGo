@@ -178,6 +178,9 @@ int main(int argc, char** argv) {
   check(lizzie::ui::Lang::instance().t(QStringLiteral("auto play running")) ==
             QString::fromUtf8("自动对弈进行中"),
         "status messages are translated");
+  check(lizzie::ui::Lang::instance().t(QStringLiteral("%1 problems, %2 solved")) ==
+            QString::fromUtf8("%1 道题，已解 %2 道"),
+        "template messages with placeholders are translated");
   lizzie::ui::Lang::applyQtTranslations();
   const QString okText = QCoreApplication::translate("QPlatformTheme", "OK");
   std::printf("OK text: %s\n", qPrintable(okText));

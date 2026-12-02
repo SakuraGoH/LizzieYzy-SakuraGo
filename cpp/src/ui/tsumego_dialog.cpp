@@ -1,5 +1,7 @@
 #include "ui/tsumego_dialog.h"
 
+#include "ui/lang.h"
+
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -90,7 +92,7 @@ void TsumegoDialog::scan() {
     list_->addItem((isSolved ? QStringLiteral("✓ ") : QStringLiteral("   ")) + file);
   }
   if (stats_) {
-    stats_->setText(QStringLiteral("%1 problems, %2 solved").arg(files.size()).arg(solved));
+    stats_->setText(Lang::instance().t(QStringLiteral("%1 problems, %2 solved")).arg(files.size()).arg(solved));
   }
 }
 

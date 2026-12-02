@@ -1,5 +1,7 @@
 #include "ui/analysis_batch_dialog.h"
 
+#include "ui/lang.h"
+
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -57,7 +59,7 @@ AnalysisBatchDialog::AnalysisBatchDialog(Leelaz* engine, QWidget* parent)
   results_->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
   layout->addWidget(results_, 1);
 
-  progress_ = new QLabel(QStringLiteral("idle"), this);
+  progress_ = new QLabel(Lang::instance().t(QStringLiteral("idle")), this);
   layout->addWidget(progress_);
   log_ = new QPlainTextEdit(this);
   log_->setReadOnly(true);
@@ -102,7 +104,7 @@ void AnalysisBatchDialog::addFiles() {
 
 void AnalysisBatchDialog::startNextFile() {
   if (index_ >= files_.size()) {
-    progress_->setText(QStringLiteral("finished"));
+    progress_->setText(Lang::instance().t(QStringLiteral("finished")));
     return;
   }
   const QString path = files_.at(index_);
@@ -134,7 +136,7 @@ void AnalysisBatchDialog::startNextFile() {
     tree_.goTo(0);
   }
 
-  progress_->setText(QStringLiteral("analyzing %1 (%2/%3)")
+  progress_->setText(Lang::instance().t(QStringLiteral("analyzing %1 (%2/%3)"))
                          .arg(QFileInfo(path).fileName())
                          .arg(index_ + 1)
                          .arg(files_.size()));

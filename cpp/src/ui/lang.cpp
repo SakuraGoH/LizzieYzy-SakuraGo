@@ -6,6 +6,7 @@
 #include <QComboBox>
 #include <QLineEdit>
 #include <QAbstractSpinBox>
+#include <QSpinBox>
 #include <QDialog>
 #include <QDockWidget>
 #include <QEvent>
@@ -88,12 +89,24 @@ void translatePlaceholder(QLineEdit* edit, const QHash<QString, QString>& map, b
 void translateSpinSpecial(QAbstractSpinBox* spin, const QHash<QString, QString>& map, bool chinese) {
   if (!spin) return;
   QString source = spin->property(kEnglishProperty).toString();
-  if (source.isEmpty()) {
-    source = spin->specialValueText();
-    if (source.isEmpty()) return;
-    spin->setProperty(kEnglishProperty, source);
+  if (!source.isEmpty() || !spin->specialValueText().isEmpty()) {
+    if (source.isEmpty()) {
+      source = spin->specialValueText();
+      spin->setProperty(kEnglishProperty, source);
+    }
+    spin->setSpecialValueText(chinese ? map.value(source, source) : source);
   }
-  spin->setSpecialValueText(chinese ? map.value(source, source) : source);
+  auto* numberSpin = qobject_cast<QSpinBox*>(spin);
+  if (!numberSpin) return;
+  const QByteArray suffixKey = QByteArray(kEnglishProperty) + "_suffix";
+  QString suffix = numberSpin->property(suffixKey.constData()).toString();
+  if (suffix.isEmpty() && !numberSpin->suffix().isEmpty()) {
+    suffix = numberSpin->suffix();
+    numberSpin->setProperty(suffixKey.constData(), suffix);
+  }
+  if (!suffix.isEmpty()) {
+    numberSpin->setSuffix(chinese ? map.value(suffix, suffix) : suffix);
+  }
 }
 
 void translateCombo(QComboBox* combo, const QHash<QString, QString>& map, bool chinese) {
@@ -386,6 +399,11 @@ Lang::Lang() {
       {QStringLiteral("save (next to the executable)"), QString::fromUtf8("保存（程序目录）")},
       {QStringLiteral("unlimited"), QString::fromUtf8("不限")},
       {QStringLiteral("Skip"), QString::fromUtf8("跳过")},
+      {QStringLiteral("idle"), QString::fromUtf8("空闲")},
+      {QStringLiteral("finished"), QString::fromUtf8("已完成")},
+      {QStringLiteral("analyzing %1 (%2/%3)"), QString::fromUtf8("正在分析 %1（%2/%3）")},
+      {QStringLiteral(" s/move"), QString::fromUtf8(" 秒/手")},
+      {QStringLiteral("%1 problems, %2 solved"), QString::fromUtf8("%1 道题，已解 %2 道")},
       {QStringLiteral("Engine exe"), QString::fromUtf8("引擎程序")},
       {QStringLiteral("Model"), QString::fromUtf8("模型")},
       {QStringLiteral("GTP config"), QString::fromUtf8("GTP 配置")},

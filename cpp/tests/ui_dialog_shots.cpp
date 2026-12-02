@@ -1,6 +1,7 @@
 #include <QApplication>
 #include <QPixmap>
 #include <QWidget>
+#include <QTemporaryDir>
 
 #include <cstdio>
 
@@ -11,6 +12,12 @@
 #include "ui/lang.h"
 #include "ui/settings_dialog.h"
 #include "ui/theme_settings_dialog.h"
+#include "ui/analysis_batch_dialog.h"
+#include "ui/board_editor_dialog.h"
+#include "ui/engine_match_dialog.h"
+#include "ui/engine_pk_dialog.h"
+#include "ui/gtp_console_dialog.h"
+#include "ui/tsumego_dialog.h"
 
 namespace {
 void shoot(QWidget& dialog, const QString& name) {
@@ -51,6 +58,25 @@ int main(int argc, char** argv) {
 
   lizzie::ui::ThemeSettingsDialog themeDialog;
   shoot(themeDialog, QStringLiteral("dialog_theme"));
+
+  lizzie::ui::BoardEditorDialog editor(19, 19);
+  shoot(editor, QStringLiteral("dialog_editor"));
+
+  lizzie::ui::EngineMatchDialog match(engines);
+  shoot(match, QStringLiteral("dialog_match"));
+
+  lizzie::ui::EnginePkDialog pk(engines);
+  shoot(pk, QStringLiteral("dialog_pk"));
+
+  lizzie::ui::AnalysisBatchDialog batch(nullptr);
+  shoot(batch, QStringLiteral("dialog_batch"));
+
+  lizzie::ui::GtpConsoleDialog console(nullptr);
+  shoot(console, QStringLiteral("dialog_console"));
+
+  QTemporaryDir tsumegoDir;
+  lizzie::ui::TsumegoDialog tsumego(tsumegoDir.isValid() ? tsumegoDir.path() : QStringLiteral("."));
+  shoot(tsumego, QStringLiteral("dialog_tsumego"));
 
   return 0;
 }
