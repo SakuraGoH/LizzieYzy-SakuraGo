@@ -80,8 +80,9 @@ int main(int argc, char** argv) {
     QString line = QStringLiteral("re=");
     for (int column = 0; column < 9; ++column) {
       if (column > 0) line += QLatin1Char(',');
-      const bool stone = (row == 0 && column == 0) || (row == 8 && column == 8);
-      line += stone ? QStringLiteral("1") : QString();
+      const bool first = (row == 0 && column == 0);
+      const bool last = (row == 8 && column == 8);
+      line += first ? QStringLiteral("1") : (last ? QStringLiteral("3") : QString());
     }
     tool->write((line + QLatin1Char('\n')).toUtf8());
   }
@@ -89,6 +90,9 @@ int main(int argc, char** argv) {
   check(waitFor([&]() { return syncedStones == 81; }), "81 stones synced");
   check(firstStone == lizzie::Stone::Black, "first stone recognised as black");
   check(lastStone == lizzie::Stone::Black, "last stone kept after trailing empties");
+  check(client.hasLastMove(), "last move marker parsed");
+  check(client.lastMoveX() == 8 && client.lastMoveY() == 8, "last move coordinates parsed");
+  check(client.lastMoveColor() == lizzie::Stone::Black, "last move colour parsed");
 
   tool->disconnectFromHost();
   client.disconnectFromTool();

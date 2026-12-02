@@ -122,6 +122,20 @@ void ReadBoardClient::handleLine(const QString& line) {
         case '2':
           pending_.push_back(Stone::White);
           break;
+        case '3':
+        case '4': {
+          // 3/4 mark the latest move (black/white); the stone itself is on the board.
+          const Stone colour = (ch == QLatin1Char('3')) ? Stone::Black : Stone::White;
+          pending_.push_back(colour);
+          const std::size_t index = pending_.size() - 1;
+          if (width_ > 0) {
+            lastMoveX_ = static_cast<int>(index % static_cast<std::size_t>(width_));
+            lastMoveY_ = static_cast<int>(index / static_cast<std::size_t>(width_));
+            lastMoveColor_ = colour;
+            hasLastMove_ = true;
+          }
+          break;
+        }
         default:
           pending_.push_back(Stone::Empty);
           break;

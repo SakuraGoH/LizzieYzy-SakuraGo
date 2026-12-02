@@ -1490,7 +1490,15 @@ void MainWindow::createMenus() {
                     }
                   }
                 }
-                tree_.setRootData(scratch.data());
+                BoardData data = scratch.data();
+                if (readBoard_ && readBoard_->hasLastMove()) {
+                  data.lastX = readBoard_->lastMoveX();
+                  data.lastY = readBoard_->lastMoveY();
+                  data.lastColor = readBoard_->lastMoveColor();
+                  // The side that just played is the marker colour; the other side moves.
+                  data.blackToPlay = readBoard_->lastMoveColor() == Stone::White;
+                }
+                tree_.setRootData(data);
                 applyTreeToBoard();
                 syncEnginePosition();
                 setStatus(QStringLiteral("board synchronised from readboard"));

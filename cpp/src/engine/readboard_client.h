@@ -38,6 +38,10 @@ class ReadBoardClient : public QObject {
 
   int boardWidth() const { return width_; }
   int boardHeight() const { return height_; }
+  bool hasLastMove() const { return hasLastMove_; }
+  int lastMoveX() const { return lastMoveX_; }
+  int lastMoveY() const { return lastMoveY_; }
+  lizzie::Stone lastMoveColor() const { return lastMoveColor_; }
 
  signals:
   void ready();
@@ -58,6 +62,10 @@ class ReadBoardClient : public QObject {
   int width_ = 19;
   int height_ = 19;
   std::vector<Stone> pending_;
+  bool hasLastMove_ = false;
+  int lastMoveX_ = -1;
+  int lastMoveY_ = -1;
+  Stone lastMoveColor_ = Stone::Empty;
 };
 
 }  // namespace lizzie
