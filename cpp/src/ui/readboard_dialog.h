@@ -22,6 +22,7 @@ class ReadBoardDialog : public QDialog {
   explicit ReadBoardDialog(lizzie::ReadBoardClient* client, QWidget* parent = nullptr);
 
   void appendLog(const QString& line);
+  void setServerMode(quint16 port);
   void setStatus(const QString& text);
 
  signals:

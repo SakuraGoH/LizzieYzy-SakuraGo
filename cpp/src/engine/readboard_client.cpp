@@ -1,5 +1,7 @@
 #include "engine/readboard_client.h"
 
+#include <QHostAddress>
+#include <QTcpServer>
 #include <QTcpSocket>
 #include <QStringList>
 
@@ -9,18 +11,54 @@ ReadBoardClient::ReadBoardClient(QObject* parent) : QObject(parent) {}
 
 ReadBoardClient::~ReadBoardClient() { disconnectFromTool(); }
 
-void ReadBoardClient::connectToTool(const QString& host, quint16 port) {
+bool ReadBoardClient::listen(quint16 port) {
   disconnectFromTool();
-  socket_ = new QTcpSocket(this);
+  if (!server_) server_ = new QTcpServer(this);
+  if (!server_->listen(QHostAddress::LocalHost, port)) {
+    emit logLine(QStringLiteral("cannot listen: %1").arg(server_->errorString()));
+    return false;
+  }
+  connect(server_, &QTcpServer::newConnection, this, [this]() {
+    while (server_ && server_->hasPendingConnections()) {
+      QTcpSocket* socket = server_->nextPendingConnection();
+      adoptSocket(socket);
+    }
+  });
+  return true;
+}
+
+quint16 ReadBoardClient::listeningPort() const {
+  return server_ ? server_->serverPort() : 0;
+}
+
+void ReadBoardClient::adoptSocket(QTcpSocket* socket) {
+  if (!socket) return;
+  if (socket_) {
+    socket_->disconnect(this);
+    socket_->deleteLater();
+  }
+  socket_ = socket;
   connect(socket_, &QTcpSocket::readyRead, this, &ReadBoardClient::onReadyRead);
   connect(socket_, &QTcpSocket::disconnected, this, [this]() {
     buffer_.clear();
     emit logLine(QStringLiteral("readboard disconnected"));
   });
-  socket_->connectToHost(host, port);
+  emit logLine(QStringLiteral("readboard connected"));
+}
+
+void ReadBoardClient::connectToTool(const QString& host, quint16 port) {
+  disconnectFromTool();
+  auto* socket = new QTcpSocket(this);
+  adoptSocket(socket);
+  socket->connectToHost(host, port);
 }
 
 void ReadBoardClient::disconnectFromTool() {
+  if (server_) {
+    server_->close();
+    server_->deleteLater();
+    server_ = nullptr;
+  }
   if (!socket_) return;
   socket_->disconnect(this);
   socket_->close();

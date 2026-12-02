@@ -5,6 +5,7 @@
 
 #include <vector>
 
+class QTcpServer;
 class QTcpSocket;
 
 #include "core/stone.h"
@@ -26,6 +27,9 @@ class ReadBoardClient : public QObject {
   explicit ReadBoardClient(QObject* parent = nullptr);
   ~ReadBoardClient() override;
 
+  /** Original behaviour: listen and let readboard.exe connect back to us. */
+  bool listen(quint16 port = 0);
+  quint16 listeningPort() const;
   void connectToTool(const QString& host, quint16 port);
   void disconnectFromTool();
   bool isConnected() const;
@@ -45,9 +49,11 @@ class ReadBoardClient : public QObject {
 
  private:
   void onReadyRead();
+  void adoptSocket(QTcpSocket* socket);
   void handleLine(const QString& line);
 
   QTcpSocket* socket_ = nullptr;
+  QTcpServer* server_ = nullptr;
   QString buffer_;
   int width_ = 19;
   int height_ = 19;

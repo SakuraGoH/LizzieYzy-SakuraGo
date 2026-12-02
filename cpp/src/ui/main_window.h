@@ -28,6 +28,7 @@ class QPlainTextEdit;
 class QTimer;
 class QAction;
 
+class QProcess;
 namespace lizzie {
 class Leelaz;
 class EngineMatch;
@@ -250,6 +251,7 @@ class MainWindow : public QMainWindow {
   Stone engineColor_ = Stone::White;
   std::unique_ptr<ReadBoardClient> readBoard_;
   ReadBoardDialog* readBoardDialog_ = nullptr;
+  QProcess* readBoardProcess_ = nullptr;
   QString autoSaveDir_;
   int marginPercent_ = 6;
   double candidateDelaySeconds_ = 0.0;

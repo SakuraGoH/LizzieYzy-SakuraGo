@@ -4,6 +4,7 @@
 
 #include <QAction>
 #include <QActionGroup>
+#include <QProcess>
 #include <QApplication>
 #include <QBuffer>
 #include <cmath>
@@ -1445,9 +1446,26 @@ void MainWindow::createMenus() {
       connect(readBoardDialog_, &QObject::destroyed, this,
               [this]() { readBoardDialog_ = nullptr; });
       connect(readBoardDialog_, &ReadBoardDialog::connectRequested, this,
-              [this](const QString& host, quint16 port) {
-                readBoard_->connectToTool(host, port);
-                if (readBoardDialog_) readBoardDialog_->setStatus(QStringLiteral("connecting..."));
+              [this](const QString&, quint16) {
+                if (readBoard_->listen(0)) {
+                  const quint16 port = readBoard_->listeningPort();
+                  if (readBoardDialog_) readBoardDialog_->setServerMode(port);
+                  const QString dir =
+                      QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("readboard"));
+                  if (readBoardProcess_) {
+                    readBoardProcess_->kill();
+                    readBoardProcess_->deleteLater();
+                  }
+                  readBoardProcess_ = new QProcess(this);
+                  readBoardProcess_->setWorkingDirectory(dir);
+                  QString exe = QDir(dir).filePath(QStringLiteral("readboard.exe"));
+                  if (!QFileInfo::exists(exe)) exe = QDir(dir).filePath(QStringLiteral("readboard.bat"));
+                  const QStringList args = {QStringLiteral("yzy"), QStringLiteral(" "),
+                                            QStringLiteral(" "), QStringLiteral(" "),
+                                            QStringLiteral("0"), QStringLiteral("zh_CN"),
+                                            QString::number(port)};
+                  readBoardProcess_->start(exe, args);
+                }
               });
       connect(readBoardDialog_, &ReadBoardDialog::disconnectRequested, this, [this]() {
         readBoard_->disconnectFromTool();

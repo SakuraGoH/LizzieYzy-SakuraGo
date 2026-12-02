@@ -51,6 +51,14 @@ ReadBoardDialog::ReadBoardDialog(ReadBoardClient* client, QWidget* parent)
 
 void ReadBoardDialog::appendLog(const QString& line) { log_->appendPlainText(line); }
 
+void ReadBoardDialog::setServerMode(quint16 port) {
+  host_->setEnabled(false);
+  port_->setEnabled(false);
+  port_->setValue(port);
+  status_->setText(QStringLiteral("waiting for readboard.exe"));
+  toggle_->setText(Lang::instance().t(QStringLiteral("Stop")));
+}
+
 void ReadBoardDialog::setStatus(const QString& text) {
   status_->setText(Lang::instance().t(text));
   toggle_->setText(Lang::instance().t(client_ && client_->isConnected()
