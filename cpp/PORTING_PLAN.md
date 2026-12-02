@@ -425,3 +425,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 第 61 轮：版本 **0.5.10**（水平/垂直翻转、最后一手/坐标开关与持久化、三态评价标记、分支手数与 Alt+M、工具栏提示本地化、主题与布局持久化）；20 套件全 PASS（55 项 smoke + theme 持久化断言），打包与 drop-in 验证 PASS，发布目录 `--version` 0.5.10。
 - 落子评价标记补充「显示最后一手」（原版 rankMenu.rankLastMove）：模式为 显示所有/仅对局时/显示最后一手/不显示，默认不显示；同时清理帮助菜单中重复的官网/检查更新入口。
 - 打开在线链接：文件菜单新增「打开在线链接…」（Q 键），用 QtNetwork 下载 SGF 文本并走 applySgfText 载入，失败提示；补充快捷键说明与断言。
+- 文件菜单快捷键：O 打开、Ctrl+S/S 保存、Ctrl+Shift+S 纯净棋谱、Ctrl+Alt+S 纯净分支、Alt+S 棋盘截图、Shift+Alt+S 胜率图、Shift+C 复制棋盘、Ctrl+C/V 复制/粘贴棋谱；帮助列表与 smoke 断言同步。

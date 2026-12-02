@@ -208,6 +208,8 @@ int main(int argc, char** argv) {
   bool hasSlash = false;
   bool hasCtrlW = false;
   bool hasQ = false;
+  bool hasFileShortcuts = false;
+  bool fileO = false, fileSave = false, fileCopy = false, filePaste = false, fileImage = false;
   bool hasAltM = false;
   bool hasFlipH = false;
   bool hasFlipV = false;
@@ -226,11 +228,17 @@ int main(int argc, char** argv) {
     if (shortcut->key() == QKeySequence(Qt::Key_Slash)) hasSlash = true;
     if (shortcut->key() == QKeySequence(Qt::CTRL | Qt::Key_W)) hasCtrlW = true;
     if (shortcut->key() == QKeySequence(Qt::Key_Q)) hasQ = true;
+    if (shortcut->key() == QKeySequence(Qt::Key_O)) fileO = true;
+    if (shortcut->key() == QKeySequence(Qt::CTRL | Qt::Key_S)) fileSave = true;
+    if (shortcut->key() == QKeySequence(Qt::CTRL | Qt::Key_C)) fileCopy = true;
+    if (shortcut->key() == QKeySequence(Qt::CTRL | Qt::Key_V)) filePaste = true;
+    if (shortcut->key() == QKeySequence(Qt::ALT | Qt::Key_S)) fileImage = true;
     if (shortcut->key() == QKeySequence(Qt::ALT | Qt::Key_M)) hasAltM = true;
     if (shortcut->key() == QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Up)) hasFlipH = true;
     if (shortcut->key() == QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Down)) hasFlipV = true;
   }
-  check(hasEnd && hasSpace && hasOne && hasAltW && hasJ && hasG && hasAltZ && hasEnter && hasR && hasCtrlT && hasCtrlB && hasSlash && hasCtrlW && hasAltM && hasFlipH && hasFlipV && hasQ,
+  hasFileShortcuts = fileO && fileSave && fileCopy && filePaste && fileImage;
+  check(hasEnd && hasSpace && hasOne && hasAltW && hasJ && hasG && hasAltZ && hasEnter && hasR && hasCtrlT && hasCtrlB && hasSlash && hasCtrlW && hasAltM && hasFlipH && hasFlipV && hasQ && hasFileShortcuts,
         "original keyboard shortcuts installed");
   check(lizzie::ui::Lang::instance().t(QStringLiteral("Settings")) == QString::fromUtf8("设置"),
         "dialog strings are translated");

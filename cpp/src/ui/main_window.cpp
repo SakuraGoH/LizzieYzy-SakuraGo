@@ -423,7 +423,34 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     restartAnalysisIfNeeded();
     updateStatus();
   });
-  installShortcut(QKeySequence(Qt::Key_Q), [this]() {
+  const auto triggerEnglish = [this](const QString& english) {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == english) {
+        action->trigger();
+        return;
+      }
+    }
+  };
+  installShortcut(QKeySequence(Qt::Key_O),
+                  [triggerEnglish]() { triggerEnglish(QStringLiteral("Open SGF...")); });
+  installShortcut(QKeySequence(Qt::CTRL | Qt::Key_S),
+                  [triggerEnglish]() { triggerEnglish(QStringLiteral("Save SGF...")); });
+  installShortcut(QKeySequence(Qt::Key_S),
+                  [triggerEnglish]() { triggerEnglish(QStringLiteral("Save SGF...")); });
+  installShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_S),
+                  [triggerEnglish]() { triggerEnglish(QStringLiteral("Save pure SGF (no comments)...")); });
+  installShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_S),
+                  [triggerEnglish]() { triggerEnglish(QStringLiteral("Save pure branch SGF...")); });
+  installShortcut(QKeySequence(Qt::ALT | Qt::Key_S),
+                  [triggerEnglish]() { triggerEnglish(QStringLiteral("Save board image...")); });
+  installShortcut(QKeySequence(Qt::SHIFT | Qt::ALT | Qt::Key_S),
+                  [triggerEnglish]() { triggerEnglish(QStringLiteral("Save winrate graph...")); });
+  installShortcut(QKeySequence(Qt::SHIFT | Qt::Key_C),
+                  [triggerEnglish]() { triggerEnglish(QStringLiteral("Copy board image")); });
+  installShortcut(QKeySequence(Qt::CTRL | Qt::Key_C),
+                  [triggerEnglish]() { triggerEnglish(QStringLiteral("Copy SGF to clipboard")); });
+  installShortcut(QKeySequence(Qt::CTRL | Qt::Key_V),
+                  [triggerEnglish]() { triggerEnglish(QStringLiteral("Paste SGF from clipboard")); });  installShortcut(QKeySequence(Qt::Key_Q), [this]() {
     for (QAction* action : findChildren<QAction*>()) {
       if (action->property("_lizzie_en").toString() == QStringLiteral("Open URL...")) {
         action->trigger();
