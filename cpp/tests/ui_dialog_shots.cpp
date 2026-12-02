@@ -22,12 +22,13 @@
 #include "ui/tsumego_dialog.h"
 
 namespace {
+QString gSuffix;
 void shoot(QWidget& dialog, const QString& name) {
   lizzie::ui::Lang::instance().localize(&dialog);
   dialog.resize(dialog.sizeHint().expandedTo(QSize(640, 480)));
   dialog.show();
   QCoreApplication::processEvents();
-  const QString path = name + QStringLiteral(".png");
+  const QString path = name + gSuffix + QStringLiteral(".png");
   const bool ok = dialog.grab().save(path, "PNG");
   std::printf("%s %s\n", ok ? "saved" : "failed", qPrintable(path));
   dialog.hide();
@@ -36,7 +37,13 @@ void shoot(QWidget& dialog, const QString& name) {
 
 int main(int argc, char** argv) {
   QApplication app(argc, argv);
-  lizzie::ui::Lang::instance().setLanguage(lizzie::ui::Lang::Language::Chinese);
+  bool english = false;
+  for (int i = 1; i < argc; ++i) {
+    if (QString::fromLocal8Bit(argv[i]) == QStringLiteral("--english")) english = true;
+  }
+  gSuffix = english ? QStringLiteral("_en") : QString();
+  lizzie::ui::Lang::instance().setLanguage(english ? lizzie::ui::Lang::Language::English
+                                                  : lizzie::ui::Lang::Language::Chinese);
   lizzie::ui::Lang::applyQtTranslations();
 
   lizzie::ui::SettingsDialog::Values settings;

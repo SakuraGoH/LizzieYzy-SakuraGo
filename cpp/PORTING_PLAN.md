@@ -434,3 +434,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 候选列表：不再截断为 5 行，改为展示引擎返回的全部候选（上限 200），与棋盘圆圈数量设置分离；真机复测 engine_analyze（54 候选）、ui_real_engine_demo（分析→落子）均通过。
 - Fox/读棋盘回归：ui_fox_test（FAMOVE/AFPLAY/落子同步）与 readboard_test（81 子同步）均通过；ui_dialog_shots 增加 Fox 直连对话框截图（dialog_fox.png），界面全中文、无布局问题。
 - 死活题对话框：默认题目目录不存在时自动创建（captureTsumeGo），目录输入框增加「题目文件夹（支持 sgf 或图片）」占位提示；截图复核按钮/统计均为中文。
+- 中英复查：ui_dialog_shots 支持 --english，输出 dialog_*_en.png；核对设置/引擎管理/死活/Fox 对话框在英文下无中文残留，中文模式下亦无英文残留（菜单、按钮、表头、提示一致）。
