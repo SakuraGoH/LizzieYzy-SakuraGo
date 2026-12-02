@@ -1,5 +1,6 @@
 #include "ui/winrate_graph.h"
 
+#include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
 
@@ -11,6 +12,31 @@ namespace lizzie::ui {
 
 WinrateGraph::WinrateGraph(QWidget* parent) : QWidget(parent) {
   setMinimumSize(180, 140);
+  setMouseTracking(true);
+}
+
+void WinrateGraph::mouseMoveEvent(QMouseEvent* event) {
+  const QRectF area = rect().adjusted(28, 8, -8, -18);
+  const int count = std::max(moveCount_, 1);
+  const double stepX = count > 0 ? area.width() / std::max(1, count - 1) : 0.0;
+  int index = -1;
+  if (stepX > 0.0 && event->position().x() >= area.left() - stepX / 2 &&
+      event->position().x() <= area.right() + stepX / 2) {
+    index = static_cast<int>(std::lround((event->position().x() - area.left()) / stepX));
+    index = std::clamp(index, 0, std::max(0, static_cast<int>(series_.size()) - 1));
+  }
+  if (index != hoverIndex_) {
+    hoverIndex_ = index;
+    update();
+  }
+}
+
+void WinrateGraph::leaveEvent(QEvent* event) {
+  if (hoverIndex_ >= 0) {
+    hoverIndex_ = -1;
+    update();
+  }
+  QWidget::leaveEvent(event);
 }
 
 void WinrateGraph::setWinrate(int moveNumber, double blackWinratePercent) {
@@ -92,6 +118,22 @@ void WinrateGraph::paintEvent(QPaintEvent*) {
   }
   if (mode_ == Mode::Score || mode_ == Mode::Both) {
     drawSeries(scores_, -30.0, 30.0, QColor(255, 170, 70));
+  }
+
+  if (showHoverInfo_ && hoverIndex_ >= 0 &&
+      hoverIndex_ < static_cast<int>(series_.size())) {
+    const double x = area.left() + stepX * hoverIndex_;
+    p.setPen(QPen(QColor(220, 220, 220, 160), 1, Qt::DashLine));
+    p.drawLine(QPointF(x, area.top()), QPointF(x, area.bottom()));
+    QString info = QStringLiteral("#%1  %2%")
+                       .arg(hoverIndex_)
+                       .arg(series_[static_cast<std::size_t>(hoverIndex_)], 0, 'f', 1);
+    if (mode_ != Mode::Winrate && hoverIndex_ < static_cast<int>(scores_.size())) {
+      info += QStringLiteral("   %1").arg(scores_[static_cast<std::size_t>(hoverIndex_)], 0, 'f',
+                                          1);
+    }
+    p.setPen(QColor(240, 240, 240));
+    p.drawText(QRectF(area.left(), area.top(), area.width(), 14), Qt::AlignLeft, info);
   }
 
   p.setPen(QColor(160, 160, 160));

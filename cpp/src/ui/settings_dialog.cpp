@@ -52,6 +52,9 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   rankMoves_->setSpecialValueText(QStringLiteral("all"));
   rankMoves_->setValue(values.rankMoves);
 
+  graphHoverInfo_ = new QCheckBox(QStringLiteral("Show winrate on hover"), this);
+  graphHoverInfo_->setChecked(values.graphHoverInfo);
+
   showPvVisits_ = new QCheckBox(QStringLiteral("Show PV visits"), this);
   showPvVisits_->setChecked(values.showPvVisits);
   pvVisitsMin_ = new QSpinBox(this);
@@ -132,6 +135,7 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   form->addRow(QStringLiteral("Graph line"), graphLine_);
   form->addRow(QStringLiteral("PV visits minimum"), pvVisitsMin_);
   layout->addWidget(showPvVisits_);
+  layout->addWidget(graphHoverInfo_);
   form->addRow(QStringLiteral("Auto-save folder"), dirRow);
 
   auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -160,6 +164,7 @@ SettingsDialog::Values SettingsDialog::values() const {
   result.graphLine = graphLine_->currentData().toInt();
   result.showPvVisits = showPvVisits_->isChecked();
   result.pvVisitsMin = pvVisitsMin_->value();
+  result.graphHoverInfo = graphHoverInfo_->isChecked();
   result.autoSaveDir = autoSaveDir_->text().trimmed();
   return result;
 }

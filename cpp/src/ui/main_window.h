@@ -243,6 +243,7 @@ class MainWindow : public QMainWindow {
   int graphLine_ = 0;
   bool showPvVisits_ = false;
   int pvVisitsMin_ = 0;
+  bool graphHoverInfo_ = true;
   bool suppressCandidates_ = false;
   bool tryPlayMode_ = false;
   bool freeHandicap_ = false;

@@ -104,6 +104,7 @@ int main(int argc, char** argv) {
   settings.graphLine = 2;
   settings.showPvVisits = true;
   settings.pvVisitsMin = 300;
+  settings.graphHoverInfo = false;
   lizzie::ui::SettingsDialog settingsDialog(settings);
   check(settingsDialog.values().suggestionLimit == 4, "settings round trip");
   check(settingsDialog.values().rankMoves == 12, "settings rank range");
@@ -115,6 +116,7 @@ int main(int argc, char** argv) {
   check(settingsDialog.values().graphLine == 2, "settings graph line");
   check(settingsDialog.values().showPvVisits, "settings show PV visits");
   check(settingsDialog.values().pvVisitsMin == 300, "settings PV visits minimum");
+  check(!settingsDialog.values().graphHoverInfo, "settings graph hover info");
 
   lizzie::ui::EngineParametersDialog::Values parameters;
   parameters.maxVisits = 500;

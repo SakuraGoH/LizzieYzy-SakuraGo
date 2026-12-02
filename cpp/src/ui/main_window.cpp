@@ -308,6 +308,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   showPvVisits_ = settings.value(QStringLiteral("view/showPvVisits"), false).toBool();
   pvVisitsMin_ = settings.value(QStringLiteral("view/pvVisitsMin"), 0).toInt();
   renderer_->setShowPvVisits(showPvVisits_, pvVisitsMin_);
+  graphHoverInfo_ = settings.value(QStringLiteral("view/graphHover"), true).toBool();
+  if (graph_) graph_->setShowHoverInfo(graphHoverInfo_);
   renderer_->setCoordinateStyle(static_cast<BoardRenderer::CoordinateStyle>(coordinateStyle_));
   autoSaveDir_ = settings.value(QStringLiteral("save/dir"), QString()).toString();
   renderer_->setMarginFactor(marginPercent_ / 100.0);
@@ -781,6 +783,7 @@ void MainWindow::createMenus() {
     values.graphLine = graphLine_;
     values.showPvVisits = showPvVisits_;
     values.pvVisitsMin = pvVisitsMin_;
+    values.graphHoverInfo = graphHoverInfo_;
     values.rankMoves = QSettings().value(QStringLiteral("view/rankMoves"), 0).toInt();
     values.autoSaveDir = autoSaveDir_;
     values.autoPlayDelayMs = autoPlayDelayMs_;
@@ -814,6 +817,9 @@ void MainWindow::createMenus() {
     renderer_->setShowPvVisits(showPvVisits_, pvVisitsMin_);
     QSettings().setValue(QStringLiteral("view/showPvVisits"), showPvVisits_);
     QSettings().setValue(QStringLiteral("view/pvVisitsMin"), pvVisitsMin_);
+    graphHoverInfo_ = result.graphHoverInfo;
+    if (graph_) graph_->setShowHoverInfo(graphHoverInfo_);
+    QSettings().setValue(QStringLiteral("view/graphHover"), graphHoverInfo_);
     QSettings().setValue(QStringLiteral("view/winrateThreshold"), winrateThreshold_);
     QSettings().setValue(QStringLiteral("view/scoreThreshold"), scoreThreshold_);
     updateMoveRanks();

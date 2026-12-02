@@ -19,6 +19,10 @@ class WinrateGraph : public QWidget {
     update();
   }
   Mode mode() const { return mode_; }
+  void setShowHoverInfo(bool show) {
+    showHoverInfo_ = show;
+    update();
+  }
 
   void setMoveCount(int moves) { moveCount_ = moves; update(); }
   void setWinrate(int moveNumber, double blackWinratePercent);
@@ -29,11 +33,15 @@ class WinrateGraph : public QWidget {
 
  protected:
   void paintEvent(QPaintEvent* event) override;
+  void mouseMoveEvent(QMouseEvent* event) override;
+  void leaveEvent(QEvent* event) override;
 
  private:
   std::vector<double> series_;  // index = move number (1-based), percent for black
   std::vector<double> scores_;  // black score lead per move (0 when unknown)
   Mode mode_ = Mode::Winrate;
+  bool showHoverInfo_ = true;
+  int hoverIndex_ = -1;
   int moveCount_ = 0;
 };
 

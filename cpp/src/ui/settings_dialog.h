@@ -34,6 +34,7 @@ class SettingsDialog : public QDialog {
     int graphLine = 0;
     bool showPvVisits = false;
     int pvVisitsMin = 0;
+    bool graphHoverInfo = true;
     QString autoSaveDir;
   };
 
@@ -60,6 +61,7 @@ class SettingsDialog : public QDialog {
   QComboBox* graphLine_ = nullptr;
   QCheckBox* showPvVisits_ = nullptr;
   QSpinBox* pvVisitsMin_ = nullptr;
+  QCheckBox* graphHoverInfo_ = nullptr;
   QLineEdit* autoSaveDir_ = nullptr;
 };
 

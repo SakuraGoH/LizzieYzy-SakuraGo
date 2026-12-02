@@ -398,3 +398,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 引擎快速切换：工具条引擎下拉在已加载引擎时改选其他引擎，会立即停止旧引擎并启动所选引擎（原版 lblEngineFastSwitch）。
 - 时间制式：TimeControl 新增 System（读秒/加秒/包干/无），时间设置对话框可选择制式并显示对应字段；加秒使用 `kata-time_settings fischer`；`rules_test` 增加包干/加秒命令断言。
 - 新对局时间设置：New game 对话框内嵌「时间制式/主时/读秒/读秒次数/每手增加」，接受后写入 TimeControl 并重置计时显示，与原版 NewGameDialog.kataTime 对应。
+- 胜率图悬停信息：鼠标悬停显示手数+胜率（目数模式加目差）与虚线指引，Settings 新增「显示胜率图悬停信息」开关（默认开，`view/graphHover`）。
