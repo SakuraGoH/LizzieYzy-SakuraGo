@@ -208,12 +208,21 @@ void BoardRenderer::startPvReplay() {
   if (pvIndex_ >= 0 && pvIndex_ < static_cast<int>(analysis_.moves.size())) {
     chosen = &analysis_.moves[static_cast<std::size_t>(pvIndex_)];
   } else if (hover_) {
-    for (const MoveInfo& candidate : analysis_.moves) {
-      const auto point = lizzie::gtpToPoint(candidate.move, board_->width(), board_->height());
+    int hoverIndex = -1;
+    for (std::size_t i = 0; i < analysis_.moves.size(); ++i) {
+      const auto point = lizzie::gtpToPoint(analysis_.moves[i].move, board_->width(),
+                                            board_->height());
       if (point && point->x() == hover_->x() && point->y() == hover_->y()) {
-        chosen = &candidate;
+        hoverIndex = static_cast<int>(i);
         break;
       }
+    }
+    if (hoverIndex >= 0 && (!pvHoverFreeze_ || pvHoverIndex_ < 0)) {
+      pvHoverIndex_ = hoverIndex;
+    }
+    const int index = pvHoverFreeze_ ? pvHoverIndex_ : hoverIndex;
+    if (index >= 0 && index < static_cast<int>(analysis_.moves.size())) {
+      chosen = &analysis_.moves[static_cast<std::size_t>(index)];
     }
   }
   if (chosen->pv.empty()) return;
@@ -447,12 +456,21 @@ void BoardRenderer::drawPv(QPainter& p) {
   if (pvIndex_ >= 0 && pvIndex_ < static_cast<int>(analysis_.moves.size())) {
     chosen = &analysis_.moves[static_cast<std::size_t>(pvIndex_)];
   } else if (hover_) {
-    for (const MoveInfo& candidate : analysis_.moves) {
-      const auto point = lizzie::gtpToPoint(candidate.move, board_->width(), board_->height());
+    int hoverIndex = -1;
+    for (std::size_t i = 0; i < analysis_.moves.size(); ++i) {
+      const auto point = lizzie::gtpToPoint(analysis_.moves[i].move, board_->width(),
+                                            board_->height());
       if (point && point->x() == hover_->x() && point->y() == hover_->y()) {
-        chosen = &candidate;
+        hoverIndex = static_cast<int>(i);
         break;
       }
+    }
+    if (hoverIndex >= 0 && (!pvHoverFreeze_ || pvHoverIndex_ < 0)) {
+      pvHoverIndex_ = hoverIndex;
+    }
+    const int index = pvHoverFreeze_ ? pvHoverIndex_ : hoverIndex;
+    if (index >= 0 && index < static_cast<int>(analysis_.moves.size())) {
+      chosen = &analysis_.moves[static_cast<std::size_t>(index)];
     }
   }
   const std::vector<QString>& pv = chosen->pv;
@@ -936,6 +954,7 @@ void BoardRenderer::mouseReleaseEvent(QMouseEvent* event) {
 
 void BoardRenderer::leaveEvent(QEvent* event) {
   hover_.reset();
+  pvHoverIndex_ = -1;
   emit hoverChanged(QPoint(-1, -1));
   update();
   QWidget::leaveEvent(event);
