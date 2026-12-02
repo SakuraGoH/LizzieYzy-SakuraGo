@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.3 — analysis package export
+
+- File -> Export analysis package... writes report.html, board.png, winrate.png,
+  record.sgf and summary.txt into one folder, the offline replacement for the Java
+  contribution/share upload.
+- Tests: twenty-two suites, ui_smoke_test at 47 assertions.
+
 ## 0.5.2 — board details
 
 - Board rendering: translucent ghost stone over empty points, a yellow focus ring on

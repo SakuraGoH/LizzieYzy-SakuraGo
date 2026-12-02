@@ -3,7 +3,7 @@
 > 目标：把现有 Java 版 **199 个源文件 / 111,839 行**（其中 GUI 132 个文件 / 81,682 行）全部用 C++ 重写，
 > 功能与 Java 版一一对应，不删减任何功能；所有图片资源（`assets/**`、`newtheme/**`）继续使用同一批文件。
 
-## 0. 状态总览（2026-12-02，版本 0.5.2）
+## 0. 状态总览（2026-12-02，版本 0.5.3）
 
 七个阶段全部完成，可交付的 Windows 构建位于 `dist/LizzieYzyCpp/`（含 `lizzie.exe`、Qt 运行时、assets、sound、config.txt）；
 `scripts/verify_dropin.ps1` 验证了把它放进现有 Java 部署目录、沿用原 `config.txt` 即可运行（10 个引擎、主题、音效、渲染均正常）。
@@ -361,3 +361,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 第 175 轮：版本 **0.5.2**（幽灵子/焦点环/PASS 标记）；22 套件全 PASS，打包与 drop-in 验证 PASS（10 引擎/主题/音效/出图），发布目录 `--version` 显示 0.5.2。
 - 第 177 轮：交付物核对——`dist/LizzieYzyCpp` 的 `lizzie.exe --version` 为 0.5.2，`dist/LizzieYzyCpp-20261202.zip` 为最新产物（旧日期 zip 已清理），`verify_dropin.ps1` 再次 PASS。
 - 分享替代：`File → Export analysis package...` 一键导出 `report.html + board.png + winrate.png + record.sgf + summary.txt`（本地替代 Java 的 Contribute/Share 上传）；`ui_smoke_test` 增加导出断言（47 项）。
+- 第 179 轮：版本 **0.5.3**（分析包导出）；22 套件全 PASS（47 项 smoke），打包与 drop-in 验证 PASS，发布目录 `--version` 显示 0.5.3。
