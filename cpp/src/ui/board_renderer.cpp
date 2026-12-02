@@ -200,6 +200,24 @@ void BoardRenderer::drawStarPoints(QPainter& p) {
   }
 }
 
+void BoardRenderer::setCoordinateStyle(CoordinateStyle style) {
+  coordinateStyle_ = style;
+  update();
+}
+
+namespace {
+QString columnLabel(int column, BoardRenderer::CoordinateStyle style) {
+  const bool numeric =
+      style == BoardRenderer::CoordinateStyle::NumberFromTop ||
+      style == BoardRenderer::CoordinateStyle::NumberFromBottom;
+  if (numeric) return QString::number(column + 1);
+  const bool withI = style == BoardRenderer::CoordinateStyle::WithI ||
+                     style == BoardRenderer::CoordinateStyle::Fox;
+  const int index = withI ? column : column + (column >= 8 ? 1 : 0);
+  return QString(QChar('A' + index));
+}
+}  // namespace
+
 void BoardRenderer::drawCoordinates(QPainter& p) {
   if (!board_ || !showCoordinates_) return;
   const int n = board_->width();
@@ -218,14 +236,16 @@ void BoardRenderer::drawCoordinates(QPainter& p) {
 
   for (int i = 0; i < n; ++i) {
     const int column = flipped_ ? n - 1 - i : i;
-    const QString letter = QString(QChar('A' + column + (column >= 8 ? 1 : 0)));
+    const QString letter = columnLabel(column, coordinateStyle_);
     const QPointF t = pointFromCoord(column, 0);
     p.drawText(QRectF(t.x() - cell_ / 2, topBandY, cell_, band * 0.5), Qt::AlignCenter, letter);
     p.drawText(QRectF(t.x() - cell_ / 2, bottomBandY, cell_, band * 0.5), Qt::AlignCenter, letter);
   }
   for (int j = 0; j < m; ++j) {
     const int row = flipped_ ? m - 1 - j : j;
-    const QString number = QString::number(m - row);
+    const bool rowFromTop = coordinateStyle_ == CoordinateStyle::Fox ||
+                            coordinateStyle_ == CoordinateStyle::NumberFromTop;
+    const QString number = QString::number(rowFromTop ? row + 1 : m - row);
     const QPointF t = pointFromCoord(0, row);
     p.drawText(QRectF(leftBandX, t.y() - cell_ / 2, band * 0.5, cell_), Qt::AlignCenter, number);
     p.drawText(QRectF(rightBandX, t.y() - cell_ / 2, band * 0.5, cell_), Qt::AlignCenter, number);

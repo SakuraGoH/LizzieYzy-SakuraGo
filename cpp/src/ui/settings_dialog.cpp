@@ -7,6 +7,7 @@
 #include <QHBoxLayout>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QSpinBox>
 #include <QVBoxLayout>
@@ -51,6 +52,14 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   rankMoves_->setSpecialValueText(QStringLiteral("all"));
   rankMoves_->setValue(values.rankMoves);
 
+  coordinateStyle_ = new QComboBox(this);
+  coordinateStyle_->addItem(QStringLiteral("Default"), 0);
+  coordinateStyle_->addItem(QStringLiteral("With I"), 1);
+  coordinateStyle_->addItem(QStringLiteral("Fox style"), 2);
+  coordinateStyle_->addItem(QStringLiteral("Numbers from top"), 3);
+  coordinateStyle_->addItem(QStringLiteral("Numbers from bottom"), 4);
+  coordinateStyle_->setCurrentIndex(std::clamp(values.coordinateStyle, 0, 4));
+
   candidateDelay_ = new QDoubleSpinBox(this);
   candidateDelay_->setRange(0.0, 10.0);
   candidateDelay_->setSingleStep(0.5);
@@ -85,6 +94,7 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   form->addRow(QStringLiteral("Quality marks (last N)"), rankMoves_);
   form->addRow(QStringLiteral("Auto-play delay"), autoPlayDelay_);
   form->addRow(QStringLiteral("Candidate delay (s)"), candidateDelay_);
+  form->addRow(QStringLiteral("Coordinate style"), coordinateStyle_);
   form->addRow(QStringLiteral("Auto-save folder"), dirRow);
 
   auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -106,6 +116,7 @@ SettingsDialog::Values SettingsDialog::values() const {
   result.rankMoves = rankMoves_->value();
   result.autoPlayDelayMs = autoPlayDelay_->value();
   result.candidateDelaySeconds = candidateDelay_->value();
+  result.coordinateStyle = coordinateStyle_->currentData().toInt();
   result.autoSaveDir = autoSaveDir_->text().trimmed();
   return result;
 }

@@ -6,6 +6,7 @@ class QCheckBox;
 class QLineEdit;
 class QSpinBox;
 class QDoubleSpinBox;
+class QComboBox;
 
 namespace lizzie::ui {
 
@@ -26,6 +27,7 @@ class SettingsDialog : public QDialog {
     int rankMoves = 0;
     int autoPlayDelayMs = 800;
     double candidateDelaySeconds = 0.0;
+    int coordinateStyle = 0;
     QString autoSaveDir;
   };
 
@@ -45,6 +47,7 @@ class SettingsDialog : public QDialog {
   QSpinBox* rankMoves_ = nullptr;
   QSpinBox* autoPlayDelay_ = nullptr;
   QDoubleSpinBox* candidateDelay_ = nullptr;
+  QComboBox* coordinateStyle_ = nullptr;
   QLineEdit* autoSaveDir_ = nullptr;
 };
 

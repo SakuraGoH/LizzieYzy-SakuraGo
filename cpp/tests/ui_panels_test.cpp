@@ -97,10 +97,12 @@ int main(int argc, char** argv) {
   settings.rankMoves = 12;
   settings.fontScalePercent = 120;
   settings.candidateDelaySeconds = 1.5;
+  settings.coordinateStyle = 2;
   lizzie::ui::SettingsDialog settingsDialog(settings);
   check(settingsDialog.values().suggestionLimit == 4, "settings round trip");
   check(settingsDialog.values().rankMoves == 12, "settings rank range");
   check(settingsDialog.values().candidateDelaySeconds == 1.5, "settings candidate delay");
+  check(settingsDialog.values().coordinateStyle == 2, "settings coordinate style");
 
   lizzie::ui::EngineParametersDialog::Values parameters;
   parameters.maxVisits = 500;

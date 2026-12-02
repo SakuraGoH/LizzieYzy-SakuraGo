@@ -285,6 +285,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   suggestionLimit_ = settings.value(QStringLiteral("view/suggestionLimit"), 5).toInt();
   autoPlayDelayMs_ = settings.value(QStringLiteral("engine/autoPlayDelay"), 800).toInt();
   candidateDelaySeconds_ = settings.value(QStringLiteral("view/candidateDelay"), 0.0).toDouble();
+  coordinateStyle_ = std::clamp(settings.value(QStringLiteral("view/coordinateStyle"), 0).toInt(), 0, 4);
+  renderer_->setCoordinateStyle(static_cast<BoardRenderer::CoordinateStyle>(coordinateStyle_));
   autoSaveDir_ = settings.value(QStringLiteral("save/dir"), QString()).toString();
   renderer_->setMarginFactor(marginPercent_ / 100.0);
   renderer_->setFontScale(fontScalePercent_ / 100.0);
@@ -640,6 +642,7 @@ void MainWindow::createMenus() {
     values.fontScalePercent = fontScalePercent_;
     values.suggestionLimit = suggestionLimit_;
     values.candidateDelaySeconds = candidateDelaySeconds_;
+    values.coordinateStyle = coordinateStyle_;
     values.rankMoves = QSettings().value(QStringLiteral("view/rankMoves"), 0).toInt();
     values.autoSaveDir = autoSaveDir_;
     values.autoPlayDelayMs = autoPlayDelayMs_;
@@ -658,6 +661,9 @@ void MainWindow::createMenus() {
     autoSaveDir_ = result.autoSaveDir;
     autoPlayDelayMs_ = result.autoPlayDelayMs;
     candidateDelaySeconds_ = result.candidateDelaySeconds;
+    coordinateStyle_ = result.coordinateStyle;
+    renderer_->setCoordinateStyle(static_cast<BoardRenderer::CoordinateStyle>(coordinateStyle_));
+    QSettings().setValue(QStringLiteral("view/coordinateStyle"), coordinateStyle_);
     QSettings().setValue(QStringLiteral("view/candidateDelay"), candidateDelaySeconds_);
     QSettings().setValue(QStringLiteral("engine/autoPlayDelay"), autoPlayDelayMs_);
     renderer_->setMarginFactor(marginPercent_ / 100.0);

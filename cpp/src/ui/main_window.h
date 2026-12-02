@@ -241,6 +241,7 @@ class MainWindow : public QMainWindow {
   QString autoSaveDir_;
   int marginPercent_ = 6;
   double candidateDelaySeconds_ = 0.0;
+  int coordinateStyle_ = 0;
   bool suppressCandidates_ = false;
   QTimer* candidateDelayTimer_ = nullptr;
   int fontScalePercent_ = 100;
