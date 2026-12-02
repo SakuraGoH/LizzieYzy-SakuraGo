@@ -6,6 +6,7 @@
 #include <QDialog>
 #include <QDockWidget>
 #include <QEvent>
+#include <QGroupBox>
 #include <QLabel>
 #include <QPushButton>
 #include <QRadioButton>
@@ -42,6 +43,28 @@ void translateTextWidget(T* widget, const QHash<QString, QString>& map, bool chi
     widget->setProperty(kEnglishProperty, source);
   }
   widget->setText(chinese ? map.value(source, source) : source);
+}
+
+void translateWindowTitle(QWidget* widget, const QHash<QString, QString>& map, bool chinese) {
+  if (!widget) return;
+  QString source = widget->property(kEnglishProperty).toString();
+  if (source.isEmpty()) {
+    source = widget->windowTitle();
+    if (source.isEmpty()) return;
+    widget->setProperty(kEnglishProperty, source);
+  }
+  widget->setWindowTitle(chinese ? map.value(source, source) : source);
+}
+
+void translateGroupBox(QGroupBox* group, const QHash<QString, QString>& map, bool chinese) {
+  if (!group) return;
+  QString source = group->property(kEnglishProperty).toString();
+  if (source.isEmpty()) {
+    source = group->title();
+    if (source.isEmpty()) return;
+    group->setProperty(kEnglishProperty, source);
+  }
+  group->setTitle(chinese ? map.value(source, source) : source);
 }
 
 void translateDock(QDockWidget* dock, const QHash<QString, QString>& map, bool chinese) {
@@ -208,6 +231,97 @@ Lang::Lang() {
       {QStringLiteral("Reset"), QString::fromUtf8("重置")},
       {QStringLiteral("Clear"), QString::fromUtf8("清空")},
       {QStringLiteral("Copy"), QString::fromUtf8("复制")},
+      {QStringLiteral("Close"), QString::fromUtf8("关闭")},
+
+      // Dialog titles
+      {QStringLiteral("Batch analysis (multiple SGF)"), QString::fromUtf8("批量分析（多个 SGF）")},
+      {QStringLiteral("Board workspace"), QString::fromUtf8("多盘工作区")},
+      {QStringLiteral("Browse records"), QString::fromUtf8("浏览棋谱")},
+      {QStringLiteral("Engine match"), QString::fromUtf8("引擎对局")},
+      {QStringLiteral("Engine parameters"), QString::fromUtf8("引擎参数")},
+      {QStringLiteral("Engine PK"), QString::fromUtf8("引擎 PK")},
+      {QStringLiteral("Floating board"), QString::fromUtf8("浮动棋盘")},
+      {QStringLiteral("Fox direct"), QString::fromUtf8("野狐直连")},
+      {QStringLiteral("GTP console"), QString::fromUtf8("GTP 控制台")},
+      {QStringLiteral("Manage engines"), QString::fromUtf8("管理引擎")},
+      {QStringLiteral("Read board"), QString::fromUtf8("读盘")},
+      {QStringLiteral("Set up position"), QString::fromUtf8("设置局面")},
+      {QStringLiteral("Settings"), QString::fromUtf8("设置")},
+      {QStringLiteral("Theme settings"), QString::fromUtf8("主题设置")},
+      {QStringLiteral("Tsumego"), QString::fromUtf8("死活题")},
+      {QStringLiteral("Welcome to LizzieYzy C++"), QString::fromUtf8("欢迎使用 LizzieYzy C++")},
+
+      // Dialog buttons
+      {QStringLiteral("Add board"), QString::fromUtf8("添加副盘")},
+      {QStringLiteral("Add SGF files..."), QString::fromUtf8("添加 SGF 文件…")},
+      {QStringLiteral("Analyze"), QString::fromUtf8("分析")},
+      {QStringLiteral("Black stone"), QString::fromUtf8("黑子")},
+      {QStringLiteral("Clear mark"), QString::fromUtf8("清除标记")},
+      {QStringLiteral("Close board"), QString::fromUtf8("关闭副盘")},
+      {QStringLiteral("Connect"), QString::fromUtf8("连接")},
+      {QStringLiteral("Engine move"), QString::fromUtf8("引擎落子")},
+      {QStringLiteral("Erase"), QString::fromUtf8("擦除")},
+      {QStringLiteral("Export CSV..."), QString::fromUtf8("导出 CSV…")},
+      {QStringLiteral("Mark solved"), QString::fromUtf8("标记已解")},
+      {QStringLiteral("Open in main board"), QString::fromUtf8("在主盘打开")},
+      {QStringLiteral("Random problem"), QString::fromUtf8("随机题目")},
+      {QStringLiteral("Send"), QString::fromUtf8("发送")},
+      {QStringLiteral("Send to main"), QString::fromUtf8("发送到主盘")},
+      {QStringLiteral("Set default"), QString::fromUtf8("设为默认")},
+      {QStringLiteral("White stone"), QString::fromUtf8("白子")},
+
+      // Form rows
+      {QStringLiteral("Analysis interval"), QString::fromUtf8("分析间隔")},
+      {QStringLiteral("Auto-play delay"), QString::fromUtf8("自动对弈间隔")},
+      {QStringLiteral("Auto-save folder"), QString::fromUtf8("自动保存目录")},
+      {QStringLiteral("Black"), QString::fromUtf8("黑")},
+      {QStringLiteral("Black engine"), QString::fromUtf8("黑方引擎")},
+      {QStringLiteral("Board font"), QString::fromUtf8("棋盘字体")},
+      {QStringLiteral("Board margin"), QString::fromUtf8("棋盘边距")},
+      {QStringLiteral("Byo-yomi periods"), QString::fromUtf8("读秒次数")},
+      {QStringLiteral("Byo-yomi time"), QString::fromUtf8("读秒时间")},
+      {QStringLiteral("Date"), QString::fromUtf8("日期")},
+      {QStringLiteral("Engine A"), QString::fromUtf8("引擎 A")},
+      {QStringLiteral("Engine B"), QString::fromUtf8("引擎 B")},
+      {QStringLiteral("Event"), QString::fromUtf8("赛事")},
+      {QStringLiteral("Font scale"), QString::fromUtf8("字体缩放")},
+      {QStringLiteral("Games"), QString::fromUtf8("局数")},
+      {QStringLiteral("Handicap"), QString::fromUtf8("让子")},
+      {QStringLiteral("Height"), QString::fromUtf8("高")},
+      {QStringLiteral("Host"), QString::fromUtf8("主机")},
+      {QStringLiteral("Human colour"), QString::fromUtf8("人类执色")},
+      {QStringLiteral("Komi"), QString::fromUtf8("贴目")},
+      {QStringLiteral("Link"), QString::fromUtf8("链接")},
+      {QStringLiteral("Listen port"), QString::fromUtf8("监听端口")},
+      {QStringLiteral("Main time"), QString::fromUtf8("基本时间")},
+      {QStringLiteral("Max moves"), QString::fromUtf8("最大手数")},
+      {QStringLiteral("Max playouts"), QString::fromUtf8("最大模拟数")},
+      {QStringLiteral("Max time"), QString::fromUtf8("最长时间")},
+      {QStringLiteral("Max visits"), QString::fromUtf8("最大访问数")},
+      {QStringLiteral("Port"), QString::fromUtf8("端口")},
+      {QStringLiteral("Quality marks (last N)"), QString::fromUtf8("质量标记（最近 N 手）")},
+      {QStringLiteral("Result"), QString::fromUtf8("结果")},
+      {QStringLiteral("Shadow size"), QString::fromUtf8("阴影大小")},
+      {QStringLiteral("Status"), QString::fromUtf8("状态")},
+      {QStringLiteral("Suggestion circles"), QString::fromUtf8("候选圆圈")},
+      {QStringLiteral("Theme"), QString::fromUtf8("主题")},
+      {QStringLiteral("UI font"), QString::fromUtf8("界面字体")},
+      {QStringLiteral("White"), QString::fromUtf8("白")},
+      {QStringLiteral("White engine"), QString::fromUtf8("白方引擎")},
+      {QStringLiteral("Width"), QString::fromUtf8("宽")},
+
+      // Check boxes
+      {QStringLiteral("Auto-play AI moves"), QString::fromUtf8("自动播放 AI 落子")},
+      {QStringLiteral("Auto-save finished games"), QString::fromUtf8("自动保存结束的对局")},
+      {QStringLiteral("Coordinates"), QString::fromUtf8("坐标")},
+      {QStringLiteral("Ponder after the engine starts"), QString::fromUtf8("引擎启动后后台思考")},
+      {QStringLiteral("Pondering"), QString::fromUtf8("后台思考")},
+      {QStringLiteral("Pure background colour"), QString::fromUtf8("纯色背景")},
+      {QStringLiteral("Pure board colour"), QString::fromUtf8("纯色棋盘")},
+      {QStringLiteral("Pure stone colour"), QString::fromUtf8("纯色棋子")},
+      {QStringLiteral("Show coordinates"), QString::fromUtf8("显示坐标")},
+      {QStringLiteral("Stone shadows"), QString::fromUtf8("棋子阴影")},
+      {QStringLiteral("Stone sound effects"), QString::fromUtf8("落子音效")},
   };
 }
 
@@ -241,6 +355,9 @@ void Lang::localize(QWidget* root) const {
   const bool chinese = language_ == Language::Chinese;
   for (QAction* action : root->findChildren<QAction*>()) translateAction(action, zh_, chinese);
   for (QDockWidget* dock : root->findChildren<QDockWidget*>()) translateDock(dock, zh_, chinese);
+  for (QGroupBox* group : root->findChildren<QGroupBox*>()) translateGroupBox(group, zh_, chinese);
+  translateWindowTitle(root, zh_, chinese);
+  for (QDialog* dialog : root->findChildren<QDialog*>()) translateWindowTitle(dialog, zh_, chinese);
   for (QPushButton* button : root->findChildren<QPushButton*>()) {
     translateTextWidget(button, zh_, chinese);
   }

@@ -9,6 +9,7 @@
 #include <string>
 
 #include "ui/game_browser_dialog.h"
+#include "ui/lang.h"
 
 namespace {
 int failures = 0;
@@ -39,6 +40,8 @@ int main(int argc, char** argv) {
   second.close();
 
   lizzie::ui::GameBrowserDialog dialog(root);
+  lizzie::ui::Lang::instance().localize(&dialog);
+  check(dialog.windowTitle() == QString::fromUtf8("浏览棋谱"), "dialog title localised");
   auto* list = dialog.findChild<QListWidget*>();
   check(list != nullptr, "record list present");
   check(list && list->count() == 2, "two records listed");

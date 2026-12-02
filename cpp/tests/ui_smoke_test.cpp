@@ -8,6 +8,7 @@
 #include <string>
 
 #include "core/board.h"
+#include "ui/lang.h"
 #include "ui/main_window.h"
 
 namespace {
@@ -172,6 +173,8 @@ int main(int argc, char** argv) {
 
   check(window.menuFileTextForTest() == QString::fromUtf8("文件(&F)"),
         "menu bar defaults to Chinese");
+  check(lizzie::ui::Lang::instance().t(QStringLiteral("Settings")) == QString::fromUtf8("设置"),
+        "dialog strings are translated");
   window.setLanguageForTest(QStringLiteral("en"));
   check(window.menuFileTextForTest() == QStringLiteral("&File"),
         "language can be switched to English");
