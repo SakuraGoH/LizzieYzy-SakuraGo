@@ -110,6 +110,8 @@ class MainWindow : public QMainWindow {
   bool applySgfText(const QString& text);
   /** Write an HTML analysis report (used by File -> Export report). */
   bool exportReportTo(const QString& path) const;
+  bool exportAnalysisPackage(const QString& directory);
+  bool exportPackageForTest(const QString& directory) { return exportAnalysisPackage(directory); }
 
  protected:
   void closeEvent(QCloseEvent* event) override;

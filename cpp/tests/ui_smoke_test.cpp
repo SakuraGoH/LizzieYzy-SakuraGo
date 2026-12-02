@@ -153,6 +153,23 @@ int main(int argc, char** argv) {
   check(window.board()->moveNumber() == 5, "GIB moves applied");
   check(window.board()->at(3, 3) == lizzie::Stone::Black, "GIB stones on the board");
 
+  QTemporaryDir packageTemp;
+  QString packageRoot = packageTemp.path();
+  if (packageRoot.isEmpty() || !packageTemp.isValid()) {
+    packageRoot =
+        QDir::current().filePath(QStringLiteral("smoke_pkg_%1").arg(QCoreApplication::applicationPid()));
+    QDir().mkpath(packageRoot);
+  }
+  check(window.exportPackageForTest(packageRoot), "analysis package exported");
+  const QStringList expected = {QStringLiteral("report.html"), QStringLiteral("board.png"),
+                                QStringLiteral("winrate.png"), QStringLiteral("record.sgf"),
+                                QStringLiteral("summary.txt")};
+  bool allThere = true;
+  for (const QString& name : expected) {
+    if (!QFileInfo::exists(QDir(packageRoot).filePath(name))) allThere = false;
+  }
+  check(allThere, "package contains report, images, SGF and summary");
+
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }

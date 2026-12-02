@@ -40,7 +40,7 @@ without errors and produces `Release/lizzie_qt.exe`.
 | readboard_test | readboard socket protocol |
 | gtp_engine_test, leelaz_test | GTP transport and engine wrapper |
 | config_test, config_java_test | config parsing, compatibility with the deployed Java config |
-| ui_teardown_test, ui_fox_test, ui_engine_test, ui_browser_test, ui_workspace_test, ui_panels_test, ui_smoke_test | main window, dialogs, engine flows, Fox path, record browser, tabbed workspace, 45 smoke assertions |
+| ui_teardown_test, ui_fox_test, ui_engine_test, ui_browser_test, ui_workspace_test, ui_panels_test, ui_smoke_test | main window, dialogs, engine flows, Fox path, record browser, tabbed workspace, 47 smoke assertions |
 
 All suites pass. `ui_smoke_test` also exercises the SMOKE flag (renders
 `smoke.png` and an HTML report).

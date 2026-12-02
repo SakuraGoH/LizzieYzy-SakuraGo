@@ -462,7 +462,16 @@ void MainWindow::createMenus() {
     renderer_->startCapture();
     statusWinrate_->setText(QStringLiteral("drag on the board to capture"));
   });
-  fileMenu->addAction(QStringLiteral("Export report (HTML)..."), this, &MainWindow::onExportReport);
+  fileMenu->addAction(QStringLiteral("Export analysis package..."), this, [this]() {
+    const QString dir = QFileDialog::getExistingDirectory(this, QStringLiteral("Export to folder"));
+    if (dir.isEmpty()) return;
+    if (exportAnalysisPackage(dir)) {
+      statusWinrate_->setText(QStringLiteral("analysis package exported"));
+    } else {
+      QMessageBox::warning(this, QStringLiteral("Export"),
+                           QStringLiteral("Could not write the package."));
+    }
+  });  fileMenu->addAction(QStringLiteral("Export report (HTML)..."), this, &MainWindow::onExportReport);
   fileMenu->addAction(QStringLiteral("Save board image..."), this, [this]() {
     const QString path = QFileDialog::getSaveFileName(
         this, QStringLiteral("Save board image"), QStringLiteral("board.png"),
@@ -1820,6 +1829,31 @@ void MainWindow::onExportReport() {
   if (exportReportTo(path)) {
     statusWinrate_->setText(QStringLiteral("report saved to %1").arg(QFileInfo(path).fileName()));
   }
+}
+
+bool MainWindow::exportAnalysisPackage(const QString& directory) {
+  QDir dir(directory);
+  if (!dir.exists() && !QDir().mkpath(directory)) return false;
+  bool ok = exportReportTo(dir.filePath(QStringLiteral("report.html")));
+  ok = renderer_->grab().save(dir.filePath(QStringLiteral("board.png")), "PNG") && ok;
+  ok = graph_->grab().save(dir.filePath(QStringLiteral("winrate.png")), "PNG") && ok;
+  QFile sgf(dir.filePath(QStringLiteral("record.sgf")));
+  if (sgf.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+    sgf.write(sgfTextPure().toUtf8());
+    sgf.close();
+  } else {
+    ok = false;
+  }
+  QFile info(dir.filePath(QStringLiteral("summary.txt")));
+  if (info.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+    info.write(analysisSummary().toUtf8());
+    info.write("\n\n");
+    info.write(gameStatistics().toUtf8());
+    info.close();
+  } else {
+    ok = false;
+  }
+  return ok;
 }
 
 bool MainWindow::exportReportTo(const QString& path) const {

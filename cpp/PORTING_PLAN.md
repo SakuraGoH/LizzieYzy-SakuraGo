@@ -360,3 +360,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 悬停已有棋子时绘制黄色焦点圆环（对应 drawFocusStone），与空点的幽灵棋子互补。
 - 第 175 轮：版本 **0.5.2**（幽灵子/焦点环/PASS 标记）；22 套件全 PASS，打包与 drop-in 验证 PASS（10 引擎/主题/音效/出图），发布目录 `--version` 显示 0.5.2。
 - 第 177 轮：交付物核对——`dist/LizzieYzyCpp` 的 `lizzie.exe --version` 为 0.5.2，`dist/LizzieYzyCpp-20261202.zip` 为最新产物（旧日期 zip 已清理），`verify_dropin.ps1` 再次 PASS。
+- 分享替代：`File → Export analysis package...` 一键导出 `report.html + board.png + winrate.png + record.sgf + summary.txt`（本地替代 Java 的 Contribute/Share 上传）；`ui_smoke_test` 增加导出断言（47 项）。
