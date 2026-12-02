@@ -140,6 +140,7 @@ class MainWindow : public QMainWindow {
   void onShowScore();
   void onGameInfo();
   void onBatchAnalysis();
+  void startFlashAnalysis(bool wholeGame);
   void showFirstUse();
   void applyEngineParameters();
   void checkGameEnd();

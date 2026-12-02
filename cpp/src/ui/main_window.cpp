@@ -417,6 +417,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   installShortcut(QKeySequence(Qt::Key_Space), [this]() {
     if (analyzeAction_) analyzeAction_->trigger();
   });
+  installShortcut(QKeySequence(Qt::CTRL | Qt::Key_B), [this]() { startFlashAnalysis(true); });
   installShortcut(QKeySequence(Qt::CTRL | Qt::Key_T), [this]() {
     commentColor_ = !commentColor_;
     if (variation_) variation_->setShowCommentColor(commentColor_);
@@ -1055,7 +1056,10 @@ void MainWindow::createMenus() {
     }
   });
   gameMenu->addAction(QStringLiteral("Game info..."), this, &MainWindow::onGameInfo);
-  gameMenu->addAction(QStringLiteral("Batch analysis..."), this, &MainWindow::onBatchAnalysis);
+  gameMenu->addAction(QStringLiteral("Flash analyse whole game"), this,
+                      [this]() { startFlashAnalysis(true); });
+  gameMenu->addAction(QStringLiteral("Flash analyse current branch"), this,
+                      [this]() { startFlashAnalysis(false); });  gameMenu->addAction(QStringLiteral("Batch analysis..."), this, &MainWindow::onBatchAnalysis);
   gameMenu->addAction(QStringLiteral("Tsumego..."), this, [this]() {
     const QString dir =
         QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("captureTsumeGo"));
@@ -2011,6 +2015,27 @@ void MainWindow::showFirstUse() {
     config_.theme = result.theme;
     renderer_->update();
   }
+}
+
+void MainWindow::startFlashAnalysis(bool wholeGame) {
+  if (!engine_ || !engine_->isLoaded()) {
+    setStatus(QStringLiteral("flash analysis needs a loaded engine"));
+    return;
+  }
+  if (tree_.moveNumber() == 0) {
+    setStatus(QStringLiteral("nothing to analyse"));
+    return;
+  }
+  batch_ = std::make_unique<BatchAnalysis>(engine_.get(), &tree_, this);
+  connect(batch_.get(), &BatchAnalysis::progress, this, [this](int index, int total) {
+    setStatus(QStringLiteral("flash analysis %1/%2").arg(index + 1).arg(total));
+  });
+  connect(batch_.get(), &BatchAnalysis::finished, this, [this](int analyzed) {
+    setStatus(QStringLiteral("flash analysis finished (%1 positions)").arg(analyzed));
+    if (graph_) graph_->update();
+  });
+  setStatus(QStringLiteral("flash analysis starting..."));
+  batch_->start(1000, wholeGame);
 }
 
 void MainWindow::onBatchAnalysis() {
