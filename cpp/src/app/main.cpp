@@ -62,6 +62,20 @@ int main(int argc, char** argv) {
       return 0;
     }
   }
+#ifdef _WIN32
+  // Keep the console subsystem for scripts, but hide its window for normal launches.
+  bool consoleWanted = false;
+  for (int i = 1; i < argc; ++i) {
+    const std::string arg(argv[i]);
+    if (arg == "--smoke" || arg == "--version" || arg == "-v" || arg == "--help" ||
+        arg == "-h") {
+      consoleWanted = true;
+    }
+  }
+  if (!consoleWanted) {
+    if (HWND console = GetConsoleWindow()) ShowWindow(console, SW_HIDE);
+  }
+#endif
   QApplication app(argc, argv);
   lizzie::ui::Lang::installAutoLocalize();
   lizzie::ui::Lang::applyQtTranslations();
