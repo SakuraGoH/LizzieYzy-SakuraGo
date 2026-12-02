@@ -2,6 +2,9 @@
 
 #include <QDir>
 #include <QFile>
+#include <QSettings>
+
+#include <cstdio>
 #include <QJsonDocument>
 #include <QJsonObject>
 
@@ -67,6 +70,52 @@ bool Theme::load(const QString& directory) {
   whiteStoneImage = QImage(dir.filePath(whiteName));
   backgroundImage = QImage(dir.filePath(backgroundName));
   return !boardImage.isNull();
+}
+
+}  // namespace lizzie::ui
+
+namespace lizzie::ui {
+
+void saveThemeOverrides() {
+  const Theme& theme = Theme::instance();
+  QSettings settings;
+  std::fprintf(stderr, "SAVE %s shadow=%d font=%s\n", qPrintable(settings.fileName()),
+               theme.shadowSize, qPrintable(theme.fontName));
+  settings.setValue(QStringLiteral("theme/fontName"), theme.fontName);
+  settings.setValue(QStringLiteral("theme/uiFontName"), theme.uiFontName);
+  settings.setValue(QStringLiteral("theme/pureBoard"), theme.usePureBoard);
+  settings.setValue(QStringLiteral("theme/pureStone"), theme.usePureStone);
+  settings.setValue(QStringLiteral("theme/pureBackground"), theme.usePureBackground);
+  settings.setValue(QStringLiteral("theme/stoneShadow"), theme.showStoneShadow);
+  settings.setValue(QStringLiteral("theme/shadowSize"), theme.shadowSize);
+  settings.sync();
+  std::fprintf(stderr, "SAVE status=%d\n", static_cast<int>(settings.status()));
+}
+
+void applyThemeOverrides() {
+  QSettings settings;
+  Theme& theme = Theme::instance();
+  if (settings.contains(QStringLiteral("theme/fontName"))) {
+    theme.fontName = settings.value(QStringLiteral("theme/fontName")).toString();
+  }
+  if (settings.contains(QStringLiteral("theme/uiFontName"))) {
+    theme.uiFontName = settings.value(QStringLiteral("theme/uiFontName")).toString();
+  }
+  if (settings.contains(QStringLiteral("theme/pureBoard"))) {
+    theme.usePureBoard = settings.value(QStringLiteral("theme/pureBoard")).toBool();
+  }
+  if (settings.contains(QStringLiteral("theme/pureStone"))) {
+    theme.usePureStone = settings.value(QStringLiteral("theme/pureStone")).toBool();
+  }
+  if (settings.contains(QStringLiteral("theme/pureBackground"))) {
+    theme.usePureBackground = settings.value(QStringLiteral("theme/pureBackground")).toBool();
+  }
+  if (settings.contains(QStringLiteral("theme/stoneShadow"))) {
+    theme.showStoneShadow = settings.value(QStringLiteral("theme/stoneShadow")).toBool();
+  }
+  if (settings.contains(QStringLiteral("theme/shadowSize"))) {
+    theme.shadowSize = settings.value(QStringLiteral("theme/shadowSize")).toInt();
+  }
 }
 
 }  // namespace lizzie::ui

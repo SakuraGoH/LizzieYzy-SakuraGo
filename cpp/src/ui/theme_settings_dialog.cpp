@@ -78,6 +78,7 @@ void ThemeSettingsDialog::apply() {
   theme.shadowSize = shadowSize_->value();
   theme.fontName = boardFont_->currentFont().family();
   theme.uiFontName = uiFont_->currentFont().family();
+  saveThemeOverrides();
   emit changed();
 }
 

@@ -421,3 +421,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 显示最后一手：视图菜单新增可勾选项「显示最后一手」（默认开，持久化 view/showLastMove），关闭后不再绘制最后一手标记；smoke 增加本地化断言（54 项）。
 - 显示坐标：视图菜单新增「显示坐标」勾选项（C 键同步），持久化 view/coordinates，设置对话框修改后也写回；smoke 增加本地化断言（55 项）。
 - 持久化审计：修正 M 键手数切换未保存/菜单不同步（改为触发菜单项），F 键显示 AI 候选补充持久化 view/suggestions 并在启动恢复；C/M 等快捷键与菜单状态一致。
+- 主题持久化：主题设置对话框写入 QSettings（字体/纯色/阴影），启动时 theme/name 选择主题并 applyThemeOverrides 恢复；应用设置组织名 LizzieYzy/LizzieYzyCpp，保证配置文件有稳定位置；theme_test 增加三项持久化断言，窗口几何/停靠状态恢复复核无问题。

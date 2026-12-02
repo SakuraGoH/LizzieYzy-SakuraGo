@@ -1,6 +1,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QSettings>
 #include <QTemporaryDir>
 
 #include <cstdio>
@@ -19,6 +20,12 @@ void check(bool ok, const std::string& what) {
 
 int main(int argc, char** argv) {
   QCoreApplication app(argc, argv);
+  QCoreApplication::setOrganizationName(QStringLiteral("LizzieYzyTest"));
+  QCoreApplication::setApplicationName(QStringLiteral("ThemeTest"));
+  const QString settingsDir = QDir::current().filePath(QStringLiteral("settings-test"));
+  QDir().mkpath(settingsDir);
+  QSettings::setDefaultFormat(QSettings::IniFormat);
+  QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsDir);
 
   const QString assets = argc > 1
                              ? QString::fromLocal8Bit(argv[1])
@@ -57,6 +64,27 @@ int main(int argc, char** argv) {
   check(custom.usePureBoard && custom.usePureStone, "pure flags parsed");
   check(!custom.showStoneShadow && custom.shadowSize == 40, "shadow settings parsed");
   check(custom.fontName == QStringLiteral("SimHei"), "font-name parsed");
+
+  Theme& saved = Theme::instance();
+  saved.shadowSize = 137;
+  saved.fontName = QStringLiteral("Tahoma");
+  saved.usePureStone = true;
+  saveThemeOverrides();
+  {
+    QSettings probe;
+    std::printf("probe file=%s\n", qPrintable(probe.fileName()));
+    std::printf("probe size=%d font=%s\n", probe.value(QStringLiteral("theme/shadowSize"), -1).toInt(),
+                qPrintable(probe.value(QStringLiteral("theme/fontName")).toString()));
+  }
+  saved.shadowSize = 0;
+  saved.fontName.clear();
+  saved.usePureStone = false;
+  applyThemeOverrides();
+  check(saved.shadowSize == 137, "theme shadow size persisted");
+  check(saved.fontName == QStringLiteral("Tahoma"), "theme font persisted");
+  check(saved.usePureStone, "theme pure stone persisted");
+  saved.shadowSize = 85;
+  saved.usePureStone = false;
 
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;

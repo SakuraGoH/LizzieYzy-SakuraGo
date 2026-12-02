@@ -6,6 +6,10 @@
 
 namespace lizzie::ui {
 
+/** Persist / restore the user's theme settings (QSettings). */
+void saveThemeOverrides();
+void applyThemeOverrides();
+
 /** Theme images / colours / fonts, mirroring the Java `Theme` class. */
 struct Theme {
   QImage boardImage;

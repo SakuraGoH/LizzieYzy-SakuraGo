@@ -3,6 +3,7 @@
 #include <QFileInfo>
 #include <QFont>
 #include <QPixmap>
+#include <QSettings>
 #include <QSplashScreen>
 #include <QStringList>
 #include <QTimer>
@@ -62,6 +63,7 @@ int main(int argc, char** argv) {
   lizzie::ui::Lang::applyQtTranslations();
 
   bool smoke = false;
+  bool explicitTheme = false;
   QString themeDir = QStringLiteral("theme");
   QString sgfPath;
   for (int i = 1; i < argc; ++i) {
@@ -72,10 +74,21 @@ int main(int argc, char** argv) {
       sgfPath = arg;
     } else {
       themeDir = arg;
+      explicitTheme = true;
     }
   }
 
-  lizzie::ui::Theme::instance().load(resolveThemeDir(themeDir));
+  QString themePath = resolveThemeDir(themeDir);
+  if (!explicitTheme) {
+    const QString savedTheme = QSettings().value(QStringLiteral("theme/name")).toString();
+    if (!savedTheme.isEmpty()) {
+      const QString candidate =
+          QDir(QFileInfo(themePath).absolutePath()).filePath(savedTheme);
+      if (looksLikeThemeDir(candidate)) themePath = candidate;
+    }
+  }
+  lizzie::ui::Theme::instance().load(themePath);
+  lizzie::ui::applyThemeOverrides();
   {
     const lizzie::ui::Theme& theme = lizzie::ui::Theme::instance();
     bool configOk = false;
