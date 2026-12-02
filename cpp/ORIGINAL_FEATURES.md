@@ -17,7 +17,7 @@
 | 显示变化图剩余计算量 / 最低值 | `lblShowPvVisits`、`lblPvVisitsLimit` | ✅ | 设置开关+最低值，变化图石头上显示对应 pvVisits |
 | 显示胜率/目数曲线（胜率/目数/全部） | `lblShowWinRateOrScoreLeadLine` | ✅ | 设置→曲线内容（胜率/目数/全部），目数曲线按黑方目差绘制 |
 | 面板背景模糊程度 | `lblBackgroundFilter` | ❌ | 纯视觉 |
-| 引擎快速切换 | `lblEngineFastSwitch` | ⏳ | 下拉切换引擎，但需重启引擎 |
+| 引擎快速切换 | `lblEngineFastSwitch` | ✅ | 工具条下拉切换引擎时自动停止旧引擎并启动所选引擎 |
 | 多盘引擎对局数 | `Menu.changeEngineGameNumbers` | ❌ | 多盘/工作区未提供对局数设置 |
 | 顺序结束（延迟） | `ContributeSettings.lblEnableSlowShutdown` | ❌ | 分布式跑谱附属功能 |
 | 自由让子（KataGo） | `NewGameDialog.useFreeHandicap` | ✅ | 新对局对话框勾选后使用 set_free_handicap，否则 fixed_handicap |

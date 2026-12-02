@@ -174,6 +174,18 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
       engineCombo_->addItem(entry.name.isEmpty() ? entry.command : entry.name);
     }
     engineCombo_->setCurrentIndex(config_.defaultEngineIndex());
+    // Switching the engine in the toolbar starts it right away (引擎快速切换).
+    connect(engineCombo_, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [this](int index) {
+              if (engineSwitchInProgress_) return;
+              if (index < 0 || index >= config_.engines.size()) return;
+              if (!engine_ || !engine_->isLoaded()) return;
+              const QString command = config_.engines.at(index).command.trimmed();
+              if (command.isEmpty() || command == currentEngineCommand_) return;
+              engineSwitchInProgress_ = true;
+              startEngine(command, tree_.width(), tree_.height(), config_.komi);
+              engineSwitchInProgress_ = false;
+            });
     if (config_.boardWidth >= 2 && config_.boardHeight >= 2) {
       tree_.setSize(config_.boardWidth, config_.boardHeight);
       applyTreeToBoard();
@@ -1915,6 +1927,18 @@ void MainWindow::showFirstUse() {
         engineCombo_->addItem(item.name.isEmpty() ? item.command : item.name);
       }
       engineCombo_->setCurrentIndex(config_.defaultEngineIndex());
+    // Switching the engine in the toolbar starts it right away (引擎快速切换).
+    connect(engineCombo_, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [this](int index) {
+              if (engineSwitchInProgress_) return;
+              if (index < 0 || index >= config_.engines.size()) return;
+              if (!engine_ || !engine_->isLoaded()) return;
+              const QString command = config_.engines.at(index).command.trimmed();
+              if (command.isEmpty() || command == currentEngineCommand_) return;
+              engineSwitchInProgress_ = true;
+              startEngine(command, tree_.width(), tree_.height(), config_.komi);
+              engineSwitchInProgress_ = false;
+            });
       engineCombo_->setEnabled(true);
     }
     setStatus(QStringLiteral("engine configured"));
@@ -2151,6 +2175,18 @@ void MainWindow::onManageEngines() {
       engineCombo_->addItem(entry.name.isEmpty() ? entry.command : entry.name);
     }
     engineCombo_->setCurrentIndex(config_.defaultEngineIndex());
+    // Switching the engine in the toolbar starts it right away (引擎快速切换).
+    connect(engineCombo_, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [this](int index) {
+              if (engineSwitchInProgress_) return;
+              if (index < 0 || index >= config_.engines.size()) return;
+              if (!engine_ || !engine_->isLoaded()) return;
+              const QString command = config_.engines.at(index).command.trimmed();
+              if (command.isEmpty() || command == currentEngineCommand_) return;
+              engineSwitchInProgress_ = true;
+              startEngine(command, tree_.width(), tree_.height(), config_.komi);
+              engineSwitchInProgress_ = false;
+            });
     engineCombo_->setEnabled(!config_.engines.isEmpty());
   }
   statusWinrate_->setText(Lang::instance().t(QStringLiteral("saved %1 engines")).arg(config_.engines.size()));
