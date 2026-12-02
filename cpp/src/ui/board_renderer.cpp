@@ -532,12 +532,18 @@ void BoardRenderer::setMoveNumbers(const std::map<std::pair<int, int>, int>& num
   update();
 }
 
+void BoardRenderer::setHintMode(HintMode mode) {
+  hintMode_ = mode;
+  update();
+}
+
 void BoardRenderer::setHint(const std::optional<QPoint>& point) {
   hint_ = point;
   update();
 }
 
 void BoardRenderer::drawHint(QPainter& p) {
+  if (hintMode_ == HintMode::Off) return;
   if (!hint_ || !board_) return;
   if (!board_->isValid(hint_->x(), hint_->y())) return;
   const QPointF c = pointFromCoord(hint_->x(), hint_->y());

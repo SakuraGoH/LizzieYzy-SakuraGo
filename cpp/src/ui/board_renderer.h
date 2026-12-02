@@ -58,6 +58,9 @@ class BoardRenderer : public QWidget {
   void setMoveRanks(const std::map<std::pair<int, int>, std::pair<QString, QColor>>& ranks);
   void setShowMoveNumbers(bool show);
   void setMoveNumbers(const std::map<std::pair<int, int>, int>& numbers);
+  enum class HintMode { Off = 0, Circle = 1, Full = 2 };
+  void setHintMode(HintMode mode);
+  HintMode hintMode() const { return hintMode_; }
   void setHint(const std::optional<QPoint>& point);
   void setTerritory(const std::vector<Stone>& territory);
   void clearTerritory();
@@ -129,6 +132,7 @@ class BoardRenderer : public QWidget {
   std::vector<Stone> territory_;
   bool showOwnershipHeatmap_ = false;
   std::optional<QPoint> hint_;
+  HintMode hintMode_ = HintMode::Full;
   bool showPv_ = false;
   int pvIndex_ = -1;
   bool showPlayerNames_ = false;

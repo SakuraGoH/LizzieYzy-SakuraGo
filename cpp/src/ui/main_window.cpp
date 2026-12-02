@@ -400,7 +400,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
       }
     }
   });
-  installShortcut(QKeySequence(Qt::Key_V), [this]() {
+  installShortcut(QKeySequence(Qt::Key_J), [this]() {
+    hintModeIndex_ = (hintModeIndex_ + 1) % 3;
+    renderer_->setHintMode(static_cast<BoardRenderer::HintMode>(hintModeIndex_));
+    setStatus(hintModeIndex_ == 0   ? QStringLiteral("next move hint: hidden")
+              : hintModeIndex_ == 1 ? QStringLiteral("next move hint: circle only")
+                                    : QStringLiteral("next move hint: full"));
+  });
+  installShortcut(QKeySequence(Qt::Key_G), [this]() { renderer_->update(); });  installShortcut(QKeySequence(Qt::Key_V), [this]() {
     tryPlayMode_ = !tryPlayMode_;
     if (!tryPlayMode_) {
       applyTreeToBoard();

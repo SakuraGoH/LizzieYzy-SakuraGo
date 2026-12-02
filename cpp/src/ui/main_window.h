@@ -241,6 +241,7 @@ class MainWindow : public QMainWindow {
   double scoreThreshold_ = 1.0;
   bool suppressCandidates_ = false;
   bool tryPlayMode_ = false;
+  int hintModeIndex_ = 2;
   QTimer* candidateDelayTimer_ = nullptr;
   int fontScalePercent_ = 100;
   int suggestionLimit_ = 5;
