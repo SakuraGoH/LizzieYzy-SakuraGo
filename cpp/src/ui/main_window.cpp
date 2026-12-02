@@ -1304,7 +1304,9 @@ void MainWindow::createMenus() {
   });
 
   QMenu* helpMenu = menuBar()->addMenu(QStringLiteral("&Help"));
-  helpMenu->addAction(QStringLiteral("Manual (online)"), this, []() {
+  helpMenu->addAction(QStringLiteral("KataGo website"), this, []() {
+    QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/lightvector/KataGo")));
+  });  helpMenu->addAction(QStringLiteral("Manual (online)"), this, []() {
     QDesktopServices::openUrl(
         QUrl(QStringLiteral("https://github.com/SakuraGoH/LizzieYzy-SakuraGo#readme")));
   });  helpMenu->addAction(QStringLiteral("System information"), this, [this]() {
