@@ -33,6 +33,9 @@ class Lang {
   /** Translate the visible texts of a widget tree (actions, buttons, titles). */
   void localize(QWidget* root) const;
 
+  /** Install Qt's own translation (standard buttons, line edits) for the language. */
+  static void applyQtTranslations();
+
   /** Install the application-wide filter that localizes dialogs when shown. */
   static void installAutoLocalize();
 

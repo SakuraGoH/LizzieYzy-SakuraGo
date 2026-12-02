@@ -12,6 +12,8 @@
 #include <QRadioButton>
 #include <QSettings>
 #include <QTabWidget>
+#include <QTranslator>
+#include <QLibraryInfo>
 #include <QWidget>
 
 namespace lizzie::ui {
@@ -392,6 +394,24 @@ class LangFilter : public QObject {
   }
 };
 }  // namespace
+
+void Lang::applyQtTranslations() {
+  static QTranslator* translator = nullptr;
+  if (!qApp) return;
+  if (!translator) translator = new QTranslator(qApp);
+  qApp->removeTranslator(translator);
+  if (instance().language_ != Language::Chinese) return;
+  const QStringList directories = {
+      QCoreApplication::applicationDirPath() + QStringLiteral("/translations"),
+      QLibraryInfo::path(QLibraryInfo::TranslationsPath),
+  };
+  for (const QString& directory : directories) {
+    if (translator->load(QStringLiteral("qtbase_zh_CN"), directory)) {
+      qApp->installTranslator(translator);
+      return;
+    }
+  }
+}
 
 void Lang::installAutoLocalize() {
   static LangFilter* filter = nullptr;

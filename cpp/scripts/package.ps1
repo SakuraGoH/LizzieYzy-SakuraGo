@@ -33,6 +33,14 @@ if (Test-Path $windeployqt) {
   Write-Warning "windeployqt not found at $windeployqt"
 }
 
+$qtTranslations = Join-Path (Split-Path $QtBin) "translations\qtbase_zh_CN.qm"
+if (Test-Path $qtTranslations) {
+  $translationDest = Join-Path $OutDir "translations"
+  New-Item -ItemType Directory -Force -Path $translationDest | Out-Null
+  Copy-Item $qtTranslations $translationDest -Force
+  Write-Host "Qt Chinese translation copied"
+}
+
 $assets = Join-Path (Split-Path $cpp -Parent) "src\main\resources\assets"
 $themeDest = Join-Path $OutDir "assets"
 New-Item -ItemType Directory -Force -Path $themeDest | Out-Null

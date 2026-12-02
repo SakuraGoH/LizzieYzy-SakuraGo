@@ -175,6 +175,10 @@ int main(int argc, char** argv) {
         "menu bar defaults to Chinese");
   check(lizzie::ui::Lang::instance().t(QStringLiteral("Settings")) == QString::fromUtf8("设置"),
         "dialog strings are translated");
+  lizzie::ui::Lang::applyQtTranslations();
+  const QString okText = QCoreApplication::translate("QPlatformTheme", "OK");
+  std::printf("OK text: %s\n", qPrintable(okText));
+  check(okText != QStringLiteral("OK"), "Qt standard buttons translated");
   window.setLanguageForTest(QStringLiteral("en"));
   check(window.menuFileTextForTest() == QStringLiteral("&File"),
         "language can be switched to English");

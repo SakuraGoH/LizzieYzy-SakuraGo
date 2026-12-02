@@ -59,6 +59,7 @@ int main(int argc, char** argv) {
   }
   QApplication app(argc, argv);
   lizzie::ui::Lang::installAutoLocalize();
+  lizzie::ui::Lang::applyQtTranslations();
 
   bool smoke = false;
   QString themeDir = QStringLiteral("theme");
