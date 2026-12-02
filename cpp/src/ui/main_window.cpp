@@ -311,6 +311,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   graphHoverInfo_ = settings.value(QStringLiteral("view/graphHover"), true).toBool();
   removeDeadInPv_ = settings.value(QStringLiteral("view/removeDeadInPv"), false).toBool();
   renderer_->setRemoveDeadStonesInPv(removeDeadInPv_);
+  pvHoverFreeze_ = settings.value(QStringLiteral("view/pvHoverFreeze"), false).toBool();
+  renderer_->setPvHoverFreeze(pvHoverFreeze_);
   if (graph_) graph_->setShowHoverInfo(graphHoverInfo_);
   renderer_->setCoordinateStyle(static_cast<BoardRenderer::CoordinateStyle>(coordinateStyle_));
   autoSaveDir_ = settings.value(QStringLiteral("save/dir"), QString()).toString();
@@ -445,7 +447,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
               : hintModeIndex_ == 1 ? QStringLiteral("next move hint: circle only")
                                     : QStringLiteral("next move hint: full"));
   });
-  installShortcut(QKeySequence(Qt::Key_R), [this]() { renderer_->startPvReplay(); });  installShortcut(QKeySequence(Qt::Key_G), [this]() { renderer_->update(); });  installShortcut(QKeySequence(Qt::Key_V), [this]() {
+  installShortcut(QKeySequence(Qt::Key_R), [this]() { renderer_->startPvReplay(); });  installShortcut(QKeySequence(Qt::Key_G), [this]() {
+    renderer_->resetPvHover();
+    renderer_->update();
+  });  installShortcut(QKeySequence(Qt::Key_V), [this]() {
     tryPlayMode_ = !tryPlayMode_;
     if (!tryPlayMode_) {
       applyTreeToBoard();
@@ -787,6 +792,7 @@ void MainWindow::createMenus() {
     values.pvVisitsMin = pvVisitsMin_;
     values.graphHoverInfo = graphHoverInfo_;
     values.removeDeadInPv = removeDeadInPv_;
+    values.pvHoverFreeze = pvHoverFreeze_;
     values.rankMoves = QSettings().value(QStringLiteral("view/rankMoves"), 0).toInt();
     values.autoSaveDir = autoSaveDir_;
     values.autoPlayDelayMs = autoPlayDelayMs_;
@@ -826,6 +832,9 @@ void MainWindow::createMenus() {
     removeDeadInPv_ = result.removeDeadInPv;
     renderer_->setRemoveDeadStonesInPv(removeDeadInPv_);
     QSettings().setValue(QStringLiteral("view/removeDeadInPv"), removeDeadInPv_);
+    pvHoverFreeze_ = result.pvHoverFreeze;
+    renderer_->setPvHoverFreeze(pvHoverFreeze_);
+    QSettings().setValue(QStringLiteral("view/pvHoverFreeze"), pvHoverFreeze_);
     QSettings().setValue(QStringLiteral("view/winrateThreshold"), winrateThreshold_);
     QSettings().setValue(QStringLiteral("view/scoreThreshold"), scoreThreshold_);
     updateMoveRanks();

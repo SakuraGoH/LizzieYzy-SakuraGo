@@ -9,7 +9,7 @@
 | 闪电分析设置 / 规则设置 | `AnalysisSettings`、`SetAnalysisRules` | ❌ | 引擎命令、单步计算量、规则、自动退出/预加载 |
 | 棋谱查询（野狐在线） / 公开棋谱查询 | `FoxKifuDownload`、`Menu.shareSearch` | ❌（在线） | 依赖野狐/作者服务；本地已有棋谱浏览器 |
 | 变化图回放间隔 | `Menu.setReplayInterval`、`ConfigDialog2.lblVariationReplayInterval` | ✅ | 设置→变化图回放间隔（100–3000ms），R 键按该间隔逐手回放 |
-| 鼠标悬停显示变化图（含不刷新） | `Menu.showVariationOnMouse`、`noRefreshOnMouse` | ⏳ | 已支持悬停时切换显示对应候选的 PV；回放/不刷新未做 |
+| 鼠标悬停显示变化图（含不刷新） | `Menu.showVariationOnMouse`、`noRefreshOnMouse` | ✅ | 悬停切换候选 PV；可选「不刷新」（G 刷新） |
 | 选点延迟显示 | `SetDelayShowCandidates` | ✅ | 本轮前已完成 |
 | 选点信息显示顺序自定义 | `SuggestionInfoOrderSettings`、`Menu.customInfoOrdr` | ❌ | 可调整候选列顺序 |
 | 统计阈值（胜率/目数波动） | `StatisticsThreshold` | ✅ | 设置→胜率阈值/目数阈值，用于落子评价与失误统计 |

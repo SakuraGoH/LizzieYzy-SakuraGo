@@ -52,6 +52,9 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   rankMoves_->setSpecialValueText(QStringLiteral("all"));
   rankMoves_->setValue(values.rankMoves);
 
+  pvHoverFreeze_ = new QCheckBox(QStringLiteral("Don't refresh variation on hover"), this);
+  pvHoverFreeze_->setChecked(values.pvHoverFreeze);
+
   removeDeadInPv_ = new QCheckBox(QStringLiteral("Remove dead stones in variations"), this);
   removeDeadInPv_->setChecked(values.removeDeadInPv);
 
@@ -140,6 +143,7 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   layout->addWidget(showPvVisits_);
   layout->addWidget(graphHoverInfo_);
   layout->addWidget(removeDeadInPv_);
+  layout->addWidget(pvHoverFreeze_);
   form->addRow(QStringLiteral("Auto-save folder"), dirRow);
 
   auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -170,6 +174,7 @@ SettingsDialog::Values SettingsDialog::values() const {
   result.pvVisitsMin = pvVisitsMin_->value();
   result.graphHoverInfo = graphHoverInfo_->isChecked();
   result.removeDeadInPv = removeDeadInPv_->isChecked();
+  result.pvHoverFreeze = pvHoverFreeze_->isChecked();
   result.autoSaveDir = autoSaveDir_->text().trimmed();
   return result;
 }

@@ -106,6 +106,7 @@ int main(int argc, char** argv) {
   settings.pvVisitsMin = 300;
   settings.graphHoverInfo = false;
   settings.removeDeadInPv = true;
+  settings.pvHoverFreeze = true;
   lizzie::ui::SettingsDialog settingsDialog(settings);
   check(settingsDialog.values().suggestionLimit == 4, "settings round trip");
   check(settingsDialog.values().rankMoves == 12, "settings rank range");
@@ -119,6 +120,7 @@ int main(int argc, char** argv) {
   check(settingsDialog.values().pvVisitsMin == 300, "settings PV visits minimum");
   check(!settingsDialog.values().graphHoverInfo, "settings graph hover info");
   check(settingsDialog.values().removeDeadInPv, "settings remove dead stones");
+  check(settingsDialog.values().pvHoverFreeze, "settings PV hover freeze");
 
   lizzie::ui::EngineParametersDialog::Values parameters;
   parameters.maxVisits = 500;

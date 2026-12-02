@@ -400,3 +400,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 新对局时间设置：New game 对话框内嵌「时间制式/主时/读秒/读秒次数/每手增加」，接受后写入 TimeControl 并重置计时显示，与原版 NewGameDialog.kataTime 对应。
 - 胜率图悬停信息：鼠标悬停显示手数+胜率（目数模式加目差）与虚线指引，Settings 新增「显示胜率图悬停信息」开关（默认开，`view/graphHover`）。
 - 变化图提取死子：Settings 新增「显示变化图时提取死子」，开启后在棋盘副本上模拟 PV 提子，被提位置不再显示；`ui_panels_test` 增加往返断言。
+- 变化图悬停不刷新：Settings 新增「鼠标悬停时不刷新变化图」，开启后 PV 只在移出棋盘或按 G 时更新；`ui_panels_test` 增加往返断言。

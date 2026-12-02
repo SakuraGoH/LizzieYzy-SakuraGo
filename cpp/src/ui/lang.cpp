@@ -515,6 +515,7 @@ Lang::Lang() {
       {QStringLiteral("Show PV visits"), QString::fromUtf8("显示变化图剩余计算量")},
       {QStringLiteral("Show winrate on hover"), QString::fromUtf8("显示胜率图悬停信息")},
       {QStringLiteral("Remove dead stones in variations"), QString::fromUtf8("显示变化图时提取死子")},
+      {QStringLiteral("Don't refresh variation on hover"), QString::fromUtf8("鼠标悬停时不刷新变化图")},
       {QStringLiteral("Free handicap (KataGo)"), QString::fromUtf8("自由让子（仅支持 KataGo）")},
       {QStringLiteral("Time control"), QString::fromUtf8("时间制式")},
       {QStringLiteral("No time control"), QString::fromUtf8("不使用时间设置")},

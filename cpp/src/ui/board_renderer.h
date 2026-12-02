@@ -51,6 +51,14 @@ class BoardRenderer : public QWidget {
   void setPlayerNames(const QString& black, const QString& white);
   void setShowPv(bool show);
   void setShowPvVisits(bool show, int minimumVisits = 0);
+  void setPvHoverFreeze(bool freeze) {
+    pvHoverFreeze_ = freeze;
+    update();
+  }
+  void resetPvHover() {
+    pvHoverIndex_ = -1;
+    update();
+  }
   void setRemoveDeadStonesInPv(bool remove) {
     removeDeadInPv_ = remove;
     update();
@@ -144,6 +152,8 @@ class BoardRenderer : public QWidget {
   bool showPv_ = false;
   bool showPvVisits_ = false;
   bool removeDeadInPv_ = false;
+  bool pvHoverFreeze_ = false;
+  int pvHoverIndex_ = -1;
   int pvVisitsMin_ = 0;
   int pvIndex_ = -1;
   bool pvReplaying_ = false;

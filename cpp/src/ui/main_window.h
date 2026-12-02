@@ -245,6 +245,7 @@ class MainWindow : public QMainWindow {
   int pvVisitsMin_ = 0;
   bool graphHoverInfo_ = true;
   bool removeDeadInPv_ = false;
+  bool pvHoverFreeze_ = false;
   bool suppressCandidates_ = false;
   bool tryPlayMode_ = false;
   bool freeHandicap_ = false;
