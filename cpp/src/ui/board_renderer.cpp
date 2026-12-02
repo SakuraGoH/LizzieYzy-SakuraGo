@@ -79,14 +79,8 @@ void BoardRenderer::paintEvent(QPaintEvent*) {
   p.setRenderHint(QPainter::SmoothPixmapTransform, true);
   p.setRenderHint(QPainter::TextAntialiasing, true);
 
-  const Theme& theme = Theme::instance();
-  if (theme.usePureBackground) {
-    p.fillRect(rect(), theme.pureBackgroundColor);
-  } else if (!theme.backgroundImage.isNull()) {
-    p.drawImage(rect(), theme.backgroundImage);
-  } else {
-    p.fillRect(rect(), QColor(40, 40, 40));
-  }
+  // White canvas around the goban (the original light look).
+  p.fillRect(rect(), QColor(255, 255, 255));
 
   drawBoard(p);
   drawGrid(p);
@@ -991,8 +985,8 @@ void BoardRenderer::setZoom(double zoom) {
 }
 
 void BoardRenderer::wheelEvent(QWheelEvent* event) {
-  const double step = event->angleDelta().y() > 0 ? 0.05 : -0.05;
-  setZoom(zoom_ + step);
+  // Like the Java board: the wheel walks the moves, it does not zoom.
+  emit wheelMoved(event->angleDelta().y() > 0 ? -1 : 1);
   event->accept();
 }
 

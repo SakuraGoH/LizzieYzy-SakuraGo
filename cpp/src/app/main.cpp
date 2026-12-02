@@ -1,4 +1,5 @@
 #include <QApplication>
+#include <QPalette>
 #include <QMenuBar>
 
 #ifdef _WIN32
@@ -77,6 +78,22 @@ int main(int argc, char** argv) {
   }
 #endif
   QApplication app(argc, argv);
+  QApplication::setStyle(QStringLiteral("Fusion"));
+  {
+    QPalette light;
+    light.setColor(QPalette::Window, QColor(245, 245, 245));
+    light.setColor(QPalette::WindowText, QColor(25, 25, 25));
+    light.setColor(QPalette::Base, QColor(255, 255, 255));
+    light.setColor(QPalette::AlternateBase, QColor(240, 240, 240));
+    light.setColor(QPalette::Text, QColor(25, 25, 25));
+    light.setColor(QPalette::Button, QColor(240, 240, 240));
+    light.setColor(QPalette::ButtonText, QColor(25, 25, 25));
+    light.setColor(QPalette::ToolTipBase, QColor(255, 255, 220));
+    light.setColor(QPalette::ToolTipText, QColor(20, 20, 20));
+    light.setColor(QPalette::Highlight, QColor(0, 120, 215));
+    light.setColor(QPalette::HighlightedText, QColor(255, 255, 255));
+    app.setPalette(light);
+  }
   lizzie::ui::Lang::installAutoLocalize();
   lizzie::ui::Lang::applyQtTranslations();
 

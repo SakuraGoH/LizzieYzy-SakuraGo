@@ -470,8 +470,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   });
   // Keep the menu order of the original: File, View, Game, Help.
   {
-    const QStringList order = {QStringLiteral("&File"), QStringLiteral("&View"),
-                               QStringLiteral("&Game"), QStringLiteral("&Help")};
+    const QStringList order = {
+        QStringLiteral("&File"), QStringLiteral("&View"), QStringLiteral("&Game"),
+        QStringLiteral("&Analysis"), QStringLiteral("&Edit"), QStringLiteral("&Sync"),
+        QStringLiteral("&Help"), QStringLiteral("&Setup")};
     const QList<QAction*> menuActions = menuBar()->actions();
     QList<QAction*> ordered;
     for (const QString& key : order) {
@@ -891,7 +893,11 @@ void MainWindow::createMenus() {
   QMenu* fileMenu = new QMenu(QStringLiteral("&File"), this);
   QMenu* viewMenu = new QMenu(QStringLiteral("&View"), this);
   QMenu* gameMenu = new QMenu(QStringLiteral("&Game"), this);
+  QMenu* analysisMenu = new QMenu(QStringLiteral("&Analysis"), this);
+  QMenu* editMenu = new QMenu(QStringLiteral("&Edit"), this);
+  QMenu* syncMenu = new QMenu(QStringLiteral("&Sync"), this);
   QMenu* helpMenu = new QMenu(QStringLiteral("&Help"), this);
+  QMenu* setupMenu = new QMenu(QStringLiteral("&Setup"), this);
   fileMenu->addAction(QStringLiteral("New game..."), this, &MainWindow::onNewGameDialog)
       ->setShortcut(QKeySequence::New);
   fileMenu->addAction(QStringLiteral("Clear board"), this, &MainWindow::onNewGame);
@@ -1860,12 +1866,51 @@ void MainWindow::createMenus() {
     QMessageBox::about(this, QStringLiteral("About"), text);
   });
 
+  {
+    const auto findAction = [this](const QString& english) -> QAction* {
+      for (QAction* action : findChildren<QAction*>()) {
+        if (action->text() == english) return action;
+      }
+      return nullptr;
+    };
+    const auto add = [&findAction](QMenu* menu, const QString& english) {
+      if (QAction* action = findAction(english)) menu->addAction(action);
+    };
+    add(analysisMenu, QStringLiteral("Flash analyse whole game"));
+    add(analysisMenu, QStringLiteral("Flash analyse current branch"));
+    add(analysisMenu, QStringLiteral("Flash analyse all branches"));
+    add(analysisMenu, QStringLiteral("Flash analysis settings..."));
+    add(analysisMenu, QStringLiteral("Batch analysis..."));
+    add(analysisMenu, QStringLiteral("Batch analysis (files)..."));
+    add(analysisMenu, QStringLiteral("Show estimate"));
+    editMenu->addAction(QStringLiteral("Undo"), this, &MainWindow::onUndo);
+    editMenu->addAction(QStringLiteral("Forward"), this, &MainWindow::onForward);
+    editMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass);
+    editMenu->addAction(QStringLiteral("Delete current move"), this,
+                        [this]() { onDeleteNode(tree_.currentId()); });
+    editMenu->addAction(QStringLiteral("Edit comment..."), this,
+                        [this]() { onEditNodeComment(tree_.currentId()); });
+    editMenu->addAction(QStringLiteral("Game info..."), this, &MainWindow::onGameInfo);
+    add(syncMenu, QStringLiteral("Sync position to sub-boards"));
+    add(syncMenu, QStringLiteral("Auto-sync sub-boards"));
+    add(syncMenu, QStringLiteral("Read board..."));
+    add(syncMenu, QStringLiteral("Fox direct..."));
+    add(setupMenu, QStringLiteral("Settings..."));
+    add(setupMenu, QStringLiteral("Theme..."));
+    add(setupMenu, QStringLiteral("Theme settings..."));
+    add(setupMenu, QStringLiteral("Engine parameters..."));
+    add(setupMenu, QStringLiteral("Time settings..."));
+  }
   auto* orderedBar = new QMenuBar(this);
   orderedBar->setNativeMenuBar(false);
   orderedBar->addMenu(fileMenu);
   orderedBar->addMenu(viewMenu);
   orderedBar->addMenu(gameMenu);
+  orderedBar->addMenu(analysisMenu);
+  orderedBar->addMenu(editMenu);
+  orderedBar->addMenu(syncMenu);
   orderedBar->addMenu(helpMenu);
+  orderedBar->addMenu(setupMenu);
   setMenuBar(orderedBar);
 }
 
@@ -3406,6 +3451,16 @@ void MainWindow::onMovePlayed(int x, int y, Stone color) {
 }
 
 void MainWindow::onAnalysis(const AnalysisInfo& info) {
+  pendingAnalysis_ = info;
+  if (analysisPending_) return;
+  analysisPending_ = true;
+  QTimer::singleShot(80, this, [this]() {
+    analysisPending_ = false;
+    applyAnalysis(pendingAnalysis_);
+  });
+}
+
+void MainWindow::applyAnalysis(const AnalysisInfo& info) {
   renderer_->setAnalysis(info);
   if (candidates_) candidates_->setAnalysis(info);
   lastAnalysis_ = info;

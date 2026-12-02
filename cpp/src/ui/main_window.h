@@ -175,6 +175,7 @@ class MainWindow : public QMainWindow {
   void onEngineMove();
   void onMovePlayed(int x, int y, Stone color);
   void onAnalysis(const lizzie::AnalysisInfo& info);
+  void applyAnalysis(const lizzie::AnalysisInfo& info);
   void onGenmove(const QString& move);
 
  private:
@@ -221,6 +222,8 @@ class MainWindow : public QMainWindow {
   QLabel* statusInfo_ = nullptr;
   QPlainTextEdit* commentView_ = nullptr;
   lizzie::AnalysisInfo lastAnalysis_;
+  lizzie::AnalysisInfo pendingAnalysis_;
+  bool analysisPending_ = false;
   QAction* analyzeAction_ = nullptr;
   WinrateGraph* graph_ = nullptr;
   QComboBox* engineCombo_ = nullptr;

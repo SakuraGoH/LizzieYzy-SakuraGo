@@ -63,19 +63,19 @@ void WinrateGraph::setScore(int moveNumber, double blackScoreLead) {
 
 void WinrateGraph::paintEvent(QPaintEvent*) {
   QPainter p(this);
-  p.fillRect(rect(), QColor(28, 28, 28));
+  p.fillRect(rect(), QColor(255, 255, 255));
   p.setRenderHint(QPainter::Antialiasing, true);
 
   const QRectF area = rect().adjusted(28, 8, -8, -18);
   if (area.width() <= 2 || area.height() <= 2) return;
 
-  p.setPen(QPen(QColor(90, 90, 90), 1, Qt::DashLine));
+  p.setPen(QPen(QColor(200, 200, 200), 1, Qt::DashLine));
   for (int i = 0; i <= 2; ++i) {
     const double y = area.top() + area.height() * i / 2.0;
     p.drawLine(QPointF(area.left(), y), QPointF(area.right(), y));
   }
 
-  p.setPen(QColor(200, 200, 200));
+  p.setPen(QColor(60, 60, 60));
   QFont font = p.font();
   font.setPointSize(8);
   p.setFont(font);
@@ -132,11 +132,11 @@ void WinrateGraph::paintEvent(QPaintEvent*) {
       info += QStringLiteral("   %1").arg(scores_[static_cast<std::size_t>(hoverIndex_)], 0, 'f',
                                           1);
     }
-    p.setPen(QColor(240, 240, 240));
+    p.setPen(QColor(20, 20, 20));
     p.drawText(QRectF(area.left(), area.top(), area.width(), 14), Qt::AlignLeft, info);
   }
 
-  p.setPen(QColor(160, 160, 160));
+  p.setPen(QColor(90, 90, 90));
   const char* label = mode_ == Mode::Score ? "score lead (black)"
                       : mode_ == Mode::Both ? "winrate / score (black)"
                                             : "winrate (black)";
