@@ -3,7 +3,7 @@
 > 目标：把现有 Java 版 **199 个源文件 / 111,839 行**（其中 GUI 132 个文件 / 81,682 行）全部用 C++ 重写，
 > 功能与 Java 版一一对应，不删减任何功能；所有图片资源（`assets/**`、`newtheme/**`）继续使用同一批文件。
 
-## 0. 状态总览（2026-12-02，版本 0.5.6）
+## 0. 状态总览（2026-12-02，版本 0.5.7）
 
 七个阶段全部完成，可交付的 Windows 构建位于 `dist/LizzieYzyCpp/`（含 `lizzie.exe`、Qt 运行时、assets、sound、config.txt）；
 `scripts/verify_dropin.ps1` 验证了把它放进现有 Java 部署目录、沿用原 `config.txt` 即可运行（10 个引擎、主题、音效、渲染均正常）。
@@ -393,3 +393,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 变化图回放间隔设置：Settings 新增「变化图回放间隔」（100–3000ms，默认 500），持久化 `view/replayInterval`，R 键回放使用该间隔；`ui_panels_test` 增加往返断言。
 - 胜率/目数曲线：Settings 新增「曲线内容」（胜率/目数/全部，默认胜率），胜率图可按黑方目差绘制，引擎分析时同步写入目数曲线；`ui_panels_test` 增加往返断言。
 - 变化图剩余计算量：Settings 新增「显示变化图剩余计算量」开关与「剩余计算量最低值」，变化图逐手显示该候选的 pvVisits；持久化 `view/showPvVisits`、`view/pvVisitsMin`。
+- 第 30 轮：版本 **0.5.7**（原版快捷键全套、试下、回放、曲线切换、PV 计算量、坐标样式、统计阈值等）；20 套件全 PASS（52 项 smoke），打包与 drop-in 验证 PASS，发布目录 `--version` 0.5.7。

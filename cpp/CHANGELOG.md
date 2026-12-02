@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.7 — original shortcuts and options
+
+- Original keyboard commands: End/Home, Ctrl+Up/Down (10 moves), Space, C, F, U, M,
+  I, E, N, V (try-play), J (hint cycle), G (refresh), R (replay variation), Alt+W,
+  Alt+Z, Enter, 1-9 (pin candidate), [ ] (board margin), Delete/Backspace.
+- Settings gained: candidate display delay, coordinate styles, statistics thresholds,
+  variation replay interval, graph line (winrate/score/both) and PV visits display.
+- Removed the earlier non-original entry points (tabbed workspace, record browser,
+  analysis package, game statistics, go-to menu, tile/cascade, quick board size,
+  node info); Help -> Device info matches 设备信息.
+- Tests: twenty suites, ui_smoke_test at 52 assertions.
+
 ## 0.5.6 — back to the original feature set
 
 - Removed entry points that the original does not have: tabbed board workspace,
