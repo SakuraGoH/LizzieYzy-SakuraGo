@@ -22,6 +22,9 @@ TsumegoDialog::TsumegoDialog(const QString& directory, QWidget* parent)
       directory_(directory),
       progress_(QDir(directory).filePath(QStringLiteral("progress.json"))) {
   progress_.load();
+  if (!directory_.isEmpty() && !QDir(directory_).exists()) {
+    QDir().mkpath(directory_);
+  }
   setWindowTitle(QStringLiteral("Tsumego"));
   resize(680, 560);
 
