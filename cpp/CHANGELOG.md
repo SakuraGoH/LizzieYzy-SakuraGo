@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.11 — menus and file shortcuts
+
+- File menu: open an SGF from a URL (Q), original shortcuts (O, Ctrl+S/S, Ctrl+C/V,
+  Alt+S, Shift+C, Shift+S, Alt+C), sub-board screenshot/clipboard capture, and a
+  dedicated pure-SGF submenu including a with-comments export.
+- Help menu: Manual wording, a localised About box and a complete shortcut list.
+- View menu: comment-panel toggle (Alt+T).
+
 ## 0.5.10 — display and persistence polish
 
 - Board display: horizontal/vertical flip (Ctrl+Alt+Up/Down), last-move toggle,

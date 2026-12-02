@@ -3,7 +3,7 @@
 > 目标：把现有 Java 版 **199 个源文件 / 111,839 行**（其中 GUI 132 个文件 / 81,682 行）全部用 C++ 重写，
 > 功能与 Java 版一一对应，不删减任何功能；所有图片资源（`assets/**`、`newtheme/**`）继续使用同一批文件。
 
-## 0. 状态总览（2026-12-02，版本 0.5.10）
+## 0. 状态总览（2026-12-02，版本 0.5.11）
 
 七个阶段全部完成，可交付的 Windows 构建位于 `dist/LizzieYzyCpp/`（含 `lizzie.exe`、Qt 运行时、assets、sound、config.txt）；
 `scripts/verify_dropin.ps1` 验证了把它放进现有 Java 部署目录、沿用原 `config.txt` 即可运行（10 个引擎、主题、音效、渲染均正常）。
@@ -430,3 +430,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 帮助菜单收尾：Manual 改为原版措辞（打开 README），关于对话框改为版本/GPL/源代码的中文说明，快捷键说明补齐 V/J/G/R/Alt+M/Alt+Z/Ctrl+W/Ctrl+Alt+↑↓/Enter/Ctrl+B/O/Q 等条目。
 - 更多保存：纯净棋谱归入「保存纯净棋谱」子菜单（不含评论/含评论/纯净分支），新增「保存纯净棋谱（含评论）」；移除重复 QAction 快捷键，统一由 QShortcut 触发。
 - 评论面板：视图菜单新增「评论面板」勾选项（Alt+T 切换），显示状态持久化 view/commentPanel；帮助列表与 smoke 断言同步。
+- 第 70 轮：版本 **0.5.11**（在线 SGF、文件快捷键、小棋盘截图/复制、纯净棋谱子菜单含评论、帮助菜单收尾、评论面板 Alt+T）；20 套件全 PASS，打包与 drop-in 验证 PASS，发布目录 `--version` 0.5.11。
