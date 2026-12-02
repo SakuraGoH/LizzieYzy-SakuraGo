@@ -2629,6 +2629,43 @@ void MainWindow::onNewGameDialog() {
           [komiBox](int value) { komiBox->setValue(value > 0 ? 0.5 : 7.5); });
   form->addRow(QStringLiteral("Human colour"), colorBox);
 
+  auto* timeBox = new QComboBox(&dialog);
+  timeBox->addItem(QStringLiteral("No time control"), 0);
+  timeBox->addItem(QStringLiteral("Byo-yomi"), 1);
+  timeBox->addItem(QStringLiteral("Fischer"), 2);
+  timeBox->addItem(QStringLiteral("Absolute"), 3);
+  timeBox->setCurrentIndex(
+      std::clamp(static_cast<int>(timeControl_.effectiveSystem()), 0, 3));
+  auto* mainTime = new QSpinBox(&dialog);
+  mainTime->setRange(0, 600);
+  mainTime->setSuffix(QStringLiteral(" min"));
+  mainTime->setValue(timeControl_.mainTimeSec / 60);
+  auto* byoTime = new QSpinBox(&dialog);
+  byoTime->setRange(0, 600);
+  byoTime->setSuffix(QStringLiteral(" s"));
+  byoTime->setValue(timeControl_.byoTimeSec);
+  auto* byoPeriods = new QSpinBox(&dialog);
+  byoPeriods->setRange(0, 20);
+  byoPeriods->setValue(timeControl_.byoCount);
+  auto* incrementTime = new QSpinBox(&dialog);
+  incrementTime->setRange(0, 600);
+  incrementTime->setSuffix(QStringLiteral(" s"));
+  incrementTime->setValue(timeControl_.incrementSec);
+  form->addRow(QStringLiteral("Time control"), timeBox);
+  form->addRow(QStringLiteral("Main time"), mainTime);
+  form->addRow(QStringLiteral("Byo-yomi time"), byoTime);
+  form->addRow(QStringLiteral("Byo-yomi periods"), byoPeriods);
+  form->addRow(QStringLiteral("Increment"), incrementTime);
+  const auto syncTimeFields = [=](int index) {
+    mainTime->setEnabled(index != 0);
+    byoTime->setEnabled(index == 1);
+    byoPeriods->setEnabled(index == 1);
+    incrementTime->setEnabled(index == 2);
+  };
+  connect(timeBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, syncTimeFields);
+  syncTimeFields(timeBox->currentIndex());
+
+
   connect(sizeBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
           [sizeBox, customWidth, customHeight](int) {
             const bool custom = sizeBox->currentData().toInt() == 0;
