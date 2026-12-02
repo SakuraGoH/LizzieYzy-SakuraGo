@@ -280,6 +280,7 @@ Lang::Lang() {
       {QStringLiteral("J   next-move hint (full / circle / hidden)"), QString::fromUtf8("J  下一手提示（显示/仅圈/隐藏）")},
       {QStringLiteral("G   refresh the hovered variation"), QString::fromUtf8("G  刷新悬停变化图")},
       {QStringLiteral("R   replay the hovered variation"), QString::fromUtf8("R  回放悬停变化图")},
+      {QStringLiteral("Q   open an SGF URL"), QString::fromUtf8("Q  打开在线棋谱链接")},
       {QStringLiteral("/   estimate the position"), QString::fromUtf8("/  形势判断")},
       {QStringLiteral("Alt+M   show all move numbers in the branch"),
        QString::fromUtf8("Alt+M  分支内显示所有手数")},

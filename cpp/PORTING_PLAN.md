@@ -424,3 +424,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 主题持久化：主题设置对话框写入 QSettings（字体/纯色/阴影），启动时 theme/name 选择主题并 applyThemeOverrides 恢复；应用设置组织名 LizzieYzy/LizzieYzyCpp，保证配置文件有稳定位置；theme_test 增加三项持久化断言，窗口几何/停靠状态恢复复核无问题。
 - 第 61 轮：版本 **0.5.10**（水平/垂直翻转、最后一手/坐标开关与持久化、三态评价标记、分支手数与 Alt+M、工具栏提示本地化、主题与布局持久化）；20 套件全 PASS（55 项 smoke + theme 持久化断言），打包与 drop-in 验证 PASS，发布目录 `--version` 0.5.10。
 - 落子评价标记补充「显示最后一手」（原版 rankMenu.rankLastMove）：模式为 显示所有/仅对局时/显示最后一手/不显示，默认不显示；同时清理帮助菜单中重复的官网/检查更新入口。
+- 打开在线链接：文件菜单新增「打开在线链接…」（Q 键），用 QtNetwork 下载 SGF 文本并走 applySgfText 载入，失败提示；补充快捷键说明与断言。

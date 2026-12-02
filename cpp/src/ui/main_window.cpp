@@ -34,6 +34,8 @@
 #include <QPushButton>
 #include <QMimeData>
 #include <QMessageBox>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
 #include <QSettings>
 #include <QShortcut>
 #include <QSysInfo>
@@ -421,6 +423,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     restartAnalysisIfNeeded();
     updateStatus();
   });
+  installShortcut(QKeySequence(Qt::Key_Q), [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == QStringLiteral("Open URL...")) {
+        action->trigger();
+        return;
+      }
+    }
+  });
   installShortcut(QKeySequence(Qt::Key_C), [this]() {
     for (QAction* action : findChildren<QAction*>()) {
       if (action->property("_lizzie_en").toString() == QStringLiteral("Show coordinates")) {
@@ -772,7 +782,27 @@ void MainWindow::createMenus() {
     QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
   });
   fileMenu->addAction(QStringLiteral("Open GIB..."), this, &MainWindow::onOpenGib);
-  fileMenu->addAction(QStringLiteral("Open SGF..."), this, &MainWindow::onOpenSgf)
+  fileMenu->addAction(QStringLiteral("Open URL..."), this, [this]() {
+    const QString url = QInputDialog::getText(this, QStringLiteral("Open URL"),
+                                              QStringLiteral("SGF URL:"), QLineEdit::Normal);
+    if (url.trimmed().isEmpty()) return;
+    setStatus(QStringLiteral("loading SGF from URL..."));
+    auto* manager = new QNetworkAccessManager(this);
+    QNetworkReply* reply = manager->get(QNetworkRequest(QUrl(url.trimmed())));
+    connect(reply, &QNetworkReply::finished, this, [this, reply, manager]() {
+      const QByteArray body = reply->readAll();
+      const bool ok = reply->error() == QNetworkReply::NoError;
+      reply->deleteLater();
+      manager->deleteLater();
+      if (!ok || !applySgfText(QString::fromUtf8(body))) {
+        setStatus(QStringLiteral("failed to load SGF from URL"));
+        QMessageBox::warning(this, QStringLiteral("Open URL"),
+                             Lang::instance().t(QStringLiteral("failed to load SGF from URL")));
+        return;
+      }
+      setStatus(QStringLiteral("SGF loaded from URL"));
+    });
+  });  fileMenu->addAction(QStringLiteral("Open SGF..."), this, &MainWindow::onOpenSgf)
       ->setShortcut(QKeySequence::Open);
   fileMenu->addAction(QStringLiteral("Copy analysis summary"), this, [this]() {
     if (lastAnalysis_.moves.empty()) {
