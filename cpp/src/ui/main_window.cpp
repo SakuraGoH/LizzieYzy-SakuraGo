@@ -32,6 +32,7 @@
 #include <QMimeData>
 #include <QMessageBox>
 #include <QSettings>
+#include <QShortcut>
 #include <QSysInfo>
 #include <QTableWidget>
 #include <QSpinBox>
@@ -327,6 +328,78 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     for (QAction* action : menuActions) menuBar()->removeAction(action);
     for (QAction* action : ordered) menuBar()->addAction(action);
   }
+  const auto installShortcut = [this](const QKeySequence& key, const std::function<void()>& handler) {
+    auto* shortcut = new QShortcut(key, this);
+    connect(shortcut, &QShortcut::activated, this, handler);
+  };
+  installShortcut(QKeySequence(Qt::Key_End), [this]() {
+    const std::vector<int> line = tree_.mainLine();
+    if (line.empty() || !tree_.goTo(line.back())) return;
+    FeidaoMode::cancelChain();
+    applyTreeToBoard();
+    syncEnginePosition();
+    refreshTreeViews();
+    restartAnalysisIfNeeded();
+    updateStatus();
+  });
+  installShortcut(QKeySequence(Qt::Key_Home), [this]() {
+    if (!tree_.goTo(0)) return;
+    FeidaoMode::cancelChain();
+    applyTreeToBoard();
+    syncEnginePosition();
+    refreshTreeViews();
+    restartAnalysisIfNeeded();
+    updateStatus();
+  });
+  installShortcut(QKeySequence(Qt::CTRL | Qt::Key_Up), [this]() {
+    for (int i = 0; i < 10; ++i) {
+      if (!tree_.forward(0)) break;
+    }
+    applyTreeToBoard();
+    syncEnginePosition();
+    restartAnalysisIfNeeded();
+    updateStatus();
+  });
+  installShortcut(QKeySequence(Qt::CTRL | Qt::Key_Down), [this]() {
+    for (int i = 0; i < 10; ++i) {
+      const int parent = tree_.parentOf(tree_.currentId());
+      if (parent < 0) break;
+      tree_.goTo(parent);
+    }
+    applyTreeToBoard();
+    syncEnginePosition();
+    restartAnalysisIfNeeded();
+    updateStatus();
+  });
+  installShortcut(QKeySequence(Qt::Key_C), [this]() {
+    renderer_->setShowCoordinates(!renderer_->showCoordinates());
+  });
+  installShortcut(QKeySequence(Qt::Key_F), [this]() {
+    renderer_->setShowSuggestions(!renderer_->showSuggestions());
+  });
+  installShortcut(QKeySequence(Qt::Key_U), [this]() {
+    if (auto* dock = findChild<QDockWidget*>(QStringLiteral("candidateDock"))) {
+      dock->setVisible(!dock->isVisible());
+    }
+  });
+  installShortcut(QKeySequence(Qt::Key_M), [this]() {
+    showMoveNumbers_ = !showMoveNumbers_;
+    updateMoveNumbers();
+  });
+  installShortcut(QKeySequence(Qt::Key_I), [this]() { onGameInfo(); });
+  installShortcut(QKeySequence(Qt::Key_Delete), [this]() { onDeleteNode(tree_.currentId()); });
+  installShortcut(QKeySequence(Qt::Key_Backspace), [this]() { onDeleteNode(tree_.currentId()); });
+  installShortcut(QKeySequence(Qt::Key_Space), [this]() {
+    if (analyzeAction_) analyzeAction_->trigger();
+  });
+  installShortcut(QKeySequence(Qt::Key_E), [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == QStringLiteral("GTP console...")) {
+        action->trigger();
+        return;
+      }
+    }
+  });
   Lang::instance().localize(this);
 }
 
@@ -1242,16 +1315,29 @@ void MainWindow::createMenus() {
             .arg(config_.engines.size());
     QMessageBox::information(this, QStringLiteral("Device info"), info);
   });  helpMenu->addAction(QStringLiteral("Keyboard shortcuts"), this, [this]() {
-    QMessageBox::information(
-        this, QStringLiteral("Keyboard shortcuts"),
-        QStringLiteral("Left / Right   previous / next move\n"
-                       "Up / Down      previous / next variation\n"
-                       "Ctrl+Z         undo\n"
-                       "P              pass\n"
-                       "Ctrl+N/O/S     new / open / save\n"
-                       "F11            full screen\n"
-                       "Ctrl+ +/-      zoom in / out\n"
-                       "Ctrl+Q         count score"));
+    const QStringList shortcuts = {
+        QStringLiteral("Left / Right   previous / next move"),
+        QStringLiteral("Up / Down   previous / next variation"),
+        QStringLiteral("End / Home   jump to the end / start"),
+        QStringLiteral("Ctrl+Up / Ctrl+Down   forward / back 10 moves"),
+        QStringLiteral("Space   start / pause the analysis"),
+        QStringLiteral("P   pass"),
+        QStringLiteral("C   show / hide coordinates"),
+        QStringLiteral("M   show / hide move numbers"),
+        QStringLiteral("U   show / hide the suggestion list"),
+        QStringLiteral("F   show / hide AI suggestions on the board"),
+        QStringLiteral("I   edit the game information"),
+        QStringLiteral("E   GTP console"),
+        QStringLiteral("Delete / Backspace   delete the current move"),
+        QStringLiteral("Ctrl+Z   undo"),
+        QStringLiteral("Ctrl+N / O / S   new / open / save"),
+        QStringLiteral("Ctrl+Q   count score"),
+    };
+    QString text;
+    for (const QString& line : shortcuts) {
+      text += Lang::instance().t(line) + QLatin1Char('\n');
+    }
+    QMessageBox::information(this, QStringLiteral("Keyboard shortcuts"), text.trimmed());
   });
   helpMenu->addAction(QStringLiteral("Check for updates"), this, []() {
     QDesktopServices::openUrl(

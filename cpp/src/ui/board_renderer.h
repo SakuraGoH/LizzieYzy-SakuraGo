@@ -26,6 +26,8 @@ class BoardRenderer : public QWidget {
   enum class CoordinateStyle { Default = 0, WithI = 1, Fox = 2, NumberFromTop = 3, NumberFromBottom = 4 };
   void setCoordinateStyle(CoordinateStyle style);
   void setShowCoordinates(bool show);
+  void setShowSuggestions(bool show);
+  bool showSuggestions() const { return showSuggestions_; }
   /** Analysed candidates to draw on top of the stones. */
   void setAnalysis(const lizzie::AnalysisInfo& info);
   void clearAnalysis();
@@ -112,6 +114,7 @@ class BoardRenderer : public QWidget {
   double cell_ = 0.0;
   int margin_ = 0;
   bool showCoordinates_ = true;
+  bool showSuggestions_ = true;
   CoordinateStyle coordinateStyle_ = CoordinateStyle::Default;
   std::optional<QPoint> hover_;
   AnalysisInfo analysis_;

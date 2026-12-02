@@ -49,6 +49,7 @@ not applicable (external service or platform specific), ❌ not ported.
 | Tsumego capture + browser + progress | ✅ | capture region, browser, progress JSON |
 | Record browser | ✅ | folder list with SGF/GIB preview (players, komi, moves, result, event) |
 | Board editor / board size | ✅ | set up position, drag painting, quick 9/11/13/19 size switch |
+| Keyboard shortcuts (original commands) | ✅ | End/Home, Ctrl+Up/Down x10, Space, C, F, U, M, I, E, Delete/Backspace |
 | Menus: New/Open/Save/Export/Share helpers | ✅ | SGF (normal, pure main line, pure branch), GIB import, clipboard, HTML report, images, CSV |
 | Theme + config | ✅ | theme.txt assets, config.txt engine list and ui keys, settings incl. auto-play delay |
 | Language | ✅ | Chinese by default, English switchable from View -> Language; dictionary covers menus/actions/buttons/status/table headers, dialogs localize when shown |
@@ -66,7 +67,7 @@ not applicable (external service or platform specific), ❌ not ported.
 Twenty suites (`cpp/scripts/test.ps1`): rules, game tree, SGF tree, GIB,
 coordinates, feidao items, handicap, analysis parsing, theme, tsumego progress,
 readboard protocol, GTP transport, Leelaz wrapper, UI panels, UI engine round
-trip, Fox UI, teardown, smoke (48 assertions), plus a feidao end-to-end demo.
+trip, Fox UI, teardown, smoke (49 assertions), plus a feidao end-to-end demo.
 Real-engine runs (`engine_analyze`, `engine_options`, `ui_real_engine_demo`,
 `feidao_engine_demo`) are executed manually against KataGo.
 

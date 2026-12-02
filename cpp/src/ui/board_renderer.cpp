@@ -200,6 +200,11 @@ void BoardRenderer::drawStarPoints(QPainter& p) {
   }
 }
 
+void BoardRenderer::setShowSuggestions(bool show) {
+  showSuggestions_ = show;
+  update();
+}
+
 void BoardRenderer::setCoordinateStyle(CoordinateStyle style) {
   coordinateStyle_ = style;
   update();
@@ -598,6 +603,7 @@ void BoardRenderer::drawTerritory(QPainter& p) {
 }
 
 void BoardRenderer::drawSuggestions(QPainter& p) {
+  if (!showSuggestions_) return;
   if (!board_ || analysis_.moves.empty()) return;
 
   QFont font = p.font();

@@ -1,6 +1,7 @@
 #include <QApplication>
 #include <QDir>
 #include <QTemporaryDir>
+#include <QShortcut>
 #include <QFile>
 #include <QFileInfo>
 
@@ -145,6 +146,13 @@ int main(int argc, char** argv) {
 
   check(window.menuFileTextForTest() == QString::fromUtf8("文件(&F)"),
         "menu bar defaults to Chinese");
+  bool hasEnd = false;
+  bool hasSpace = false;
+  for (QShortcut* shortcut : window.findChildren<QShortcut*>()) {
+    if (shortcut->key() == QKeySequence(Qt::Key_End)) hasEnd = true;
+    if (shortcut->key() == QKeySequence(Qt::Key_Space)) hasSpace = true;
+  }
+  check(hasEnd && hasSpace, "original keyboard shortcuts installed");
   check(lizzie::ui::Lang::instance().t(QStringLiteral("Settings")) == QString::fromUtf8("设置"),
         "dialog strings are translated");
   check(lizzie::ui::Lang::instance().t(QStringLiteral("auto play running")) ==
