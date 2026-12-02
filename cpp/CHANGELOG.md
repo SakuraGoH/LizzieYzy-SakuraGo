@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.5 — Chinese dialogs
+
+- Dialogs are localised: settings, engine manager, engine parameters, first use,
+  theme, board editor, engine match/PK, batch analysis, tsumego, GTP console,
+  readboard and Fox direct (titles, labels, buttons, placeholders, status lines).
+- Spin-box suffixes/special values and line-edit placeholders participate in the
+  Chinese/English switch.
+- Tests: twenty-two suites, ui_smoke_test at 54 assertions; ui_dialog_shots renders
+  eleven dialogs for visual checks.
+
 ## 0.5.4 — Chinese interface
 
 - The UI starts in Chinese: menus, toolbar, actions, dialogs, table headers, status
