@@ -1,7 +1,7 @@
 # Completion report
 
 This document records how the C++ port of LizzieYzy-SakuraGo was verified. It is a
-snapshot for the current release (0.5.3, December 2026).
+snapshot for the current release (0.5.9, December 2026).
 
 ## Deliverable
 
@@ -53,8 +53,8 @@ Verified against KataGo 1.18.2+feidao (OpenVINO build):
   (`engine_options`), command round trips (`engine_command`);
 - play against the engine in the UI (`ui_real_engine_demo`), feidao game drive
   (`feidao_engine_demo`);
-- batch analysis of seven positions (`batch_engine_demo`, 400 ms/move with the
-  extension logic);
+- batch analysis of the main line plus an all-branches phase (`batch_engine_demo`,
+  1200/800 ms per move: eight positions, 8/8 analysed, seven winrates stored);
 - two-engine match up to four moves (`match_engine_demo`).
 
 ## Deployment check
@@ -77,19 +77,26 @@ smoke saved=1 -> .../smoke.png
 - core (board, rules, scoring, time, handicap, feidao), SGF/GIB, markup, clock;
 - engines: GTP transport, Leelaz/KataGo, analysis, match, PK, Fox, readboard,
   batch analysis;
-- UI: renderer (stones, candidates, ownership heatmap, PV, marks, drawing,
-  player names), main window (menus, docks, shortcuts, layout persistence),
-  candidate/move lists, variation tree, winrate graph, sub-boards and the tabbed
-  dialogs (engines, match, PK, parameters, Fox, console, settings,
-  theme, board editor, batch analysis, tsumego, readboard, independent board,
-  system information);
+- UI: renderer (stones, candidates, ownership heatmap, PV replay/visits/dead-stone
+  extraction, marks, drawing, player names, background blur), main window (menus,
+  docks, shortcuts, layout persistence), candidate/move lists with configurable
+  columns, variation tree (comment colours), winrate graph (winrate/score, hover),
+  sub-boards and the tabbed dialogs (engines, match, PK, parameters, Fox, console,
+  settings, theme, board editor, batch analysis, tsumego, readboard, independent
+  board, system information);
+- flow: flash analysis (whole game/current branch/all branches + settings), gomoku
+  mode, time-control systems (byo-yomi, Fischer, absolute), free handicap and fast
+  engine switching;
 - import/export: SGF (normal, pure main line, pure branch), GIB, clipboard, HTML
   report, board/winrate images, CSV.
 
 Remaining differences are documented at the bottom of `PARITY.md`:
 
-- the online contribution server and the distributed-training client are external
-  services; the local equivalents are the report/image/CSV exports;
-- a few purely decorative board effects are simplified.
+- the online contribution server, distributed-training client and the Fox/public
+  kifu search depend on the author's services; the local equivalents are the
+  report/image/CSV exports and local SGF files;
+- the multi-board engine game count and the slow-shutdown option belong to
+  workflows this port implements differently or not at all (independent boards,
+  no online contribution).
 
 These do not remove any local workflow of the Java application.
