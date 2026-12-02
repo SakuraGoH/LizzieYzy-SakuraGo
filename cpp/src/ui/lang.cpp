@@ -510,6 +510,7 @@ Lang::Lang() {
       {QStringLiteral("Numbers from bottom"), QString::fromUtf8("纯数字（左下）")},
       {QStringLiteral("Winrate threshold (%)"), QString::fromUtf8("胜率阈值（%）")},
       {QStringLiteral("Score threshold"), QString::fromUtf8("目数阈值")},
+      {QStringLiteral("Variation replay interval"), QString::fromUtf8("变化图回放间隔")},
       {QStringLiteral("Auto-save folder"), QString::fromUtf8("自动保存目录")},
       {QStringLiteral("Black"), QString::fromUtf8("黑")},
       {QStringLiteral("Black engine"), QString::fromUtf8("黑方引擎")},

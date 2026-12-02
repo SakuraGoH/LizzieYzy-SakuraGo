@@ -52,6 +52,12 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   rankMoves_->setSpecialValueText(QStringLiteral("all"));
   rankMoves_->setValue(values.rankMoves);
 
+  replayInterval_ = new QSpinBox(this);
+  replayInterval_->setRange(100, 3000);
+  replayInterval_->setSingleStep(100);
+  replayInterval_->setSuffix(QStringLiteral(" ms"));
+  replayInterval_->setValue(values.replayIntervalMs);
+
   winrateThreshold_ = new QDoubleSpinBox(this);
   winrateThreshold_->setRange(1.0, 60.0);
   winrateThreshold_->setSingleStep(1.0);
@@ -109,6 +115,7 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   form->addRow(QStringLiteral("Coordinate style"), coordinateStyle_);
   form->addRow(QStringLiteral("Winrate threshold (%)"), winrateThreshold_);
   form->addRow(QStringLiteral("Score threshold"), scoreThreshold_);
+  form->addRow(QStringLiteral("Variation replay interval"), replayInterval_);
   form->addRow(QStringLiteral("Auto-save folder"), dirRow);
 
   auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -133,6 +140,7 @@ SettingsDialog::Values SettingsDialog::values() const {
   result.coordinateStyle = coordinateStyle_->currentData().toInt();
   result.winrateThreshold = winrateThreshold_->value();
   result.scoreThreshold = scoreThreshold_->value();
+  result.replayIntervalMs = replayInterval_->value();
   result.autoSaveDir = autoSaveDir_->text().trimmed();
   return result;
 }

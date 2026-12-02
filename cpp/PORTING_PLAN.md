@@ -390,3 +390,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 下一手提示与刷新：J 循环「显示/仅圈/隐藏」（状态栏中文提示），G 刷新悬停变化图；快捷键说明同步。
 - 快捷键补充：Alt+Z 显示/隐藏浮动棋盘、Enter 从当前局面与引擎对弈；快捷键说明同步。
 - 变化图回放：新增 `R` 逐手回放悬停/固定候选的变化图（间隔读 `view/replayInterval`，默认 500ms），`BoardRenderer::startPvReplay/stopPvReplay`；快捷键说明补充。
+- 变化图回放间隔设置：Settings 新增「变化图回放间隔」（100–3000ms，默认 500），持久化 `view/replayInterval`，R 键回放使用该间隔；`ui_panels_test` 增加往返断言。

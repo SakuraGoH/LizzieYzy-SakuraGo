@@ -289,6 +289,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   coordinateStyle_ = std::clamp(settings.value(QStringLiteral("view/coordinateStyle"), 0).toInt(), 0, 4);
   winrateThreshold_ = settings.value(QStringLiteral("view/winrateThreshold"), 10.0).toDouble();
   scoreThreshold_ = settings.value(QStringLiteral("view/scoreThreshold"), 1.0).toDouble();
+  replayIntervalMs_ = settings.value(QStringLiteral("view/replayInterval"), 500).toInt();
   renderer_->setCoordinateStyle(static_cast<BoardRenderer::CoordinateStyle>(coordinateStyle_));
   autoSaveDir_ = settings.value(QStringLiteral("save/dir"), QString()).toString();
   renderer_->setMarginFactor(marginPercent_ / 100.0);
@@ -752,6 +753,7 @@ void MainWindow::createMenus() {
     values.coordinateStyle = coordinateStyle_;
     values.winrateThreshold = winrateThreshold_;
     values.scoreThreshold = scoreThreshold_;
+    values.replayIntervalMs = replayIntervalMs_;
     values.rankMoves = QSettings().value(QStringLiteral("view/rankMoves"), 0).toInt();
     values.autoSaveDir = autoSaveDir_;
     values.autoPlayDelayMs = autoPlayDelayMs_;
@@ -775,6 +777,8 @@ void MainWindow::createMenus() {
     QSettings().setValue(QStringLiteral("view/coordinateStyle"), coordinateStyle_);
     winrateThreshold_ = result.winrateThreshold;
     scoreThreshold_ = result.scoreThreshold;
+    replayIntervalMs_ = result.replayIntervalMs;
+    QSettings().setValue(QStringLiteral("view/replayInterval"), replayIntervalMs_);
     QSettings().setValue(QStringLiteral("view/winrateThreshold"), winrateThreshold_);
     QSettings().setValue(QStringLiteral("view/scoreThreshold"), scoreThreshold_);
     updateMoveRanks();
