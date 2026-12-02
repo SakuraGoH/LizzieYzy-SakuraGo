@@ -1389,15 +1389,24 @@ void MainWindow::createMenus() {
     show();
     setGeometry(geometry);
   });
-  auto* ranksAction = viewMenu->addAction(QStringLiteral("Move quality marks"));
-  ranksAction->setCheckable(true);
-  ranksAction->setChecked(QSettings().value(QStringLiteral("view/moveRanks"), false).toBool());
-  showMoveRanks_ = ranksAction->isChecked();
-  connect(ranksAction, &QAction::toggled, this, [this](bool enabled) {
-    showMoveRanks_ = enabled;
-    QSettings().setValue(QStringLiteral("view/moveRanks"), enabled);
-    updateMoveRanks();
-  });
+  auto* ranksMenu = viewMenu->addMenu(QStringLiteral("Move quality marks"));
+  auto* ranksGroup = new QActionGroup(this);
+  ranksGroup->setExclusive(true);
+  const QStringList rankLabels = {QStringLiteral("Always"), QStringLiteral("Only while playing"),
+                                  QStringLiteral("Never")};
+  moveRanksMode_ = QSettings().value(QStringLiteral("view/moveRanksMode"), 2).toInt();
+  for (int i = 0; i < rankLabels.size(); ++i) {
+    auto* rankAction = ranksMenu->addAction(rankLabels.at(i));
+    rankAction->setCheckable(true);
+    rankAction->setChecked(moveRanksMode_ == i);
+    ranksGroup->addAction(rankAction);
+    connect(rankAction, &QAction::triggered, this, [this, i]() {
+      moveRanksMode_ = i;
+      QSettings().setValue(QStringLiteral("view/moveRanksMode"), i);
+      updateMoveRanks();
+    });
+  }
+  showMoveRanks_ = moveRanksMode_ == 0;
   auto* pvAction = viewMenu->addAction(QStringLiteral("Show principal variation"));
   pvAction->setCheckable(true);
   pvAction->setChecked(QSettings().value(QStringLiteral("view/pv"), false).toBool());
@@ -1609,6 +1618,8 @@ void MainWindow::onNewGame() {
 
 void MainWindow::updateMoveRanks() {
   std::map<std::pair<int, int>, std::pair<QString, QColor>> ranks;
+  showMoveRanks_ = moveRanksMode_ == 0 ||
+                     (moveRanksMode_ == 1 && (playAgainstEngine_ || autoPlayMode_));
   if (showMoveRanks_) {
     const std::vector<int> path = tree_.pathTo(tree_.currentId());
     const int rankMoves = QSettings().value(QStringLiteral("view/rankMoves"), 0).toInt();
