@@ -884,17 +884,8 @@ void MainWindow::createMenus() {
     setWindowTitle(QStringLiteral("LizzieYzy C++ - pasted record"));
     setStatus(QStringLiteral("loaded record from clipboard"));
   });
-  fileMenu->addAction(QStringLiteral("Save pure branch SGF..."), this, [this]() {
-    const QString path = QFileDialog::getSaveFileName(
-        this, QStringLiteral("Save pure branch SGF"), QStringLiteral("branch.sgf"),
-        QStringLiteral("SGF files (*.sgf)"));
-    if (path.isEmpty()) return;
-    QFile file(path);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
-    file.write(sgfTextPureForPath(tree_.pathTo(tree_.currentId())).toUtf8());
-    statusWinrate_->setText(Lang::instance().t(QStringLiteral("saved %1 (branch)")).arg(QFileInfo(path).fileName()));
-  })->setShortcut(QKeySequence(QStringLiteral("Ctrl+Alt+S")));
-  fileMenu->addAction(QStringLiteral("Save pure SGF (no comments)..."), this, [this]() {
+  QMenu* pureMenu = fileMenu->addMenu(QStringLiteral("Save pure SGF"));
+  pureMenu->addAction(QStringLiteral("Save pure SGF (no comments)..."), this, [this]() {
     const QString path = QFileDialog::getSaveFileName(
         this, QStringLiteral("Save pure SGF"), QStringLiteral("pure.sgf"),
         QStringLiteral("SGF files (*.sgf)"));
@@ -903,9 +894,28 @@ void MainWindow::createMenus() {
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
     file.write(sgfTextPure().toUtf8());
     statusWinrate_->setText(Lang::instance().t(QStringLiteral("saved %1 (pure)")).arg(QFileInfo(path).fileName()));
-  })->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+S")));
-  fileMenu->addAction(QStringLiteral("Save SGF..."), this, &MainWindow::onSaveSgf)
-      ->setShortcut(QKeySequence::Save);
+  });
+  pureMenu->addAction(QStringLiteral("Save pure SGF (with comments)..."), this, [this]() {
+    const QString path = QFileDialog::getSaveFileName(
+        this, QStringLiteral("Save pure SGF (with comments)"), QStringLiteral("pure_comments.sgf"),
+        QStringLiteral("SGF files (*.sgf)"));
+    if (path.isEmpty()) return;
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
+    file.write(sgfTextPureForPath(tree_.mainLine(), true).toUtf8());
+    statusWinrate_->setText(Lang::instance().t(QStringLiteral("saved %1 (pure)")).arg(QFileInfo(path).fileName()));
+  });
+  pureMenu->addAction(QStringLiteral("Save pure branch SGF..."), this, [this]() {
+    const QString path = QFileDialog::getSaveFileName(
+        this, QStringLiteral("Save pure branch SGF"), QStringLiteral("branch.sgf"),
+        QStringLiteral("SGF files (*.sgf)"));
+    if (path.isEmpty()) return;
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
+    file.write(sgfTextPureForPath(tree_.pathTo(tree_.currentId())).toUtf8());
+    statusWinrate_->setText(Lang::instance().t(QStringLiteral("saved %1 (branch)")).arg(QFileInfo(path).fileName()));
+  });
+  fileMenu->addAction(QStringLiteral("Save SGF..."), this, &MainWindow::onSaveSgf);
   auto* openLastAction = fileMenu->addAction(QStringLiteral("Open last game on start"));
   openLastAction->setCheckable(true);
   openLastAction->setChecked(QSettings().value(QStringLiteral("openLast"), false).toBool());
@@ -3367,7 +3377,7 @@ QString MainWindow::pureBranchForTest() const {
 
 QString MainWindow::sgfTextPure() const { return sgfTextPureForPath(tree_.mainLine()); }
 
-QString MainWindow::sgfTextPureForPath(const std::vector<int>& path) const {
+QString MainWindow::sgfTextPureForPath(const std::vector<int>& path, bool includeComments) const {
   SgfTree out;
   out.size = tree_.width();
   out.komi = config_.komi;
