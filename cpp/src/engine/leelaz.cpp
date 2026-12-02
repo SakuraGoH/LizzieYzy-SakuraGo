@@ -64,6 +64,11 @@ void Leelaz::setTimeSettings(const TimeControl& timeControl) {
   gtp_->send(QString::fromStdString(timeControl.toGtpSettings()));
 }
 
+void Leelaz::setFixedHandicap(int stones) {
+  if (!gtp_ || stones <= 0) return;
+  gtp_->send(QStringLiteral("fixed_handicap ") + QString::number(stones));
+}
+
 void Leelaz::setFreeHandicap(const QStringList& vertices) {
   if (!gtp_ || vertices.isEmpty()) return;
   gtp_->send(QStringLiteral("set_free_handicap ") + vertices.join(QLatin1Char(' ')));

@@ -8,6 +8,7 @@
 #include <QBuffer>
 #include <cmath>
 #include <QClipboard>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QCursor>
 #include <QDialog>
@@ -549,7 +550,13 @@ void MainWindow::syncEnginePosition() {
         }
       }
     }
-    if (!handicap.isEmpty()) engine_->setFreeHandicap(handicap);
+    if (!handicap.isEmpty()) {
+      if (freeHandicap_) {
+        engine_->setFreeHandicap(handicap);
+      } else {
+        engine_->setFixedHandicap(handicap.size());
+      }
+    }
   }
   const std::vector<int> path = tree_.pathTo(tree_.currentId());
   Stone lastSent = Stone::Empty;

@@ -513,6 +513,7 @@ Lang::Lang() {
       {QStringLiteral("Variation replay interval"), QString::fromUtf8("变化图回放间隔")},
       {QStringLiteral("Graph line"), QString::fromUtf8("曲线内容")},
       {QStringLiteral("Show PV visits"), QString::fromUtf8("显示变化图剩余计算量")},
+      {QStringLiteral("Free handicap (KataGo)"), QString::fromUtf8("自由让子（仅支持 KataGo）")},
       {QStringLiteral("PV visits minimum"), QString::fromUtf8("剩余计算量最低值")},
       {QStringLiteral("Winrate"), QString::fromUtf8("胜率")},
       {QStringLiteral("Score"), QString::fromUtf8("目数")},

@@ -245,6 +245,7 @@ class MainWindow : public QMainWindow {
   int pvVisitsMin_ = 0;
   bool suppressCandidates_ = false;
   bool tryPlayMode_ = false;
+  bool freeHandicap_ = false;
   int hintModeIndex_ = 2;
   QTimer* candidateDelayTimer_ = nullptr;
   int fontScalePercent_ = 100;

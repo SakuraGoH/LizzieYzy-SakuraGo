@@ -394,3 +394,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 胜率/目数曲线：Settings 新增「曲线内容」（胜率/目数/全部，默认胜率），胜率图可按黑方目差绘制，引擎分析时同步写入目数曲线；`ui_panels_test` 增加往返断言。
 - 变化图剩余计算量：Settings 新增「显示变化图剩余计算量」开关与「剩余计算量最低值」，变化图逐手显示该候选的 pvVisits；持久化 `view/showPvVisits`、`view/pvVisitsMin`。
 - 第 30 轮：版本 **0.5.7**（原版快捷键全套、试下、回放、曲线切换、PV 计算量、坐标样式、统计阈值等）；20 套件全 PASS（52 项 smoke），打包与 drop-in 验证 PASS，发布目录 `--version` 0.5.7。
+- 自由让子：新对局对话框新增「自由让子（仅支持 KataGo）」复选框；勾选时引擎收到 `set_free_handicap <点位>`，未勾选时按让子数发送 `fixed_handicap N`。
