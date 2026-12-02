@@ -107,6 +107,13 @@ int main(int argc, char** argv) {
   check(parametersDialog.values().maxVisits == 500, "engine parameters round trip");
   check(!parametersDialog.values().pondering, "engine parameters pondering");
 
+  variations.refresh();
+  lizzie::ui::Lang::instance().localize(&variations);
+  if (treeView && treeView->topLevelItemCount() >= 1) {
+    check(treeView->topLevelItem(0)->text(0) == QString::fromUtf8("根节点"),
+          "variation tree root translated");
+  }
+
   lizzie::ui::CandidateList candidateTable;
   lizzie::ui::Lang::instance().localize(&candidateTable);
   if (auto* table = candidateTable.findChild<QTableWidget*>()) {

@@ -1,5 +1,7 @@
 #include "ui/move_list.h"
 
+#include "ui/lang.h"
+
 #include <QListWidget>
 #include <QSignalBlocker>
 #include <QVBoxLayout>
@@ -14,7 +16,7 @@ namespace lizzie::ui {
 namespace {
 
 QString coordinateLabel(const BoardData& node, int height) {
-  if (!node.hasLastMove()) return QStringLiteral("pass");
+  if (!node.hasLastMove()) return Lang::instance().t(QStringLiteral("pass"));
   int letterIndex = node.lastX;
   if (node.lastX >= 8) ++letterIndex;
   return QString(QChar('A' + letterIndex)) + QString::number(height - node.lastY);

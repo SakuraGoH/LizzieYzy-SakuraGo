@@ -3,6 +3,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QDialog>
 #include <QDockWidget>
 #include <QEvent>
@@ -69,6 +70,28 @@ void translateGroupBox(QGroupBox* group, const QHash<QString, QString>& map, boo
     group->setProperty(kEnglishProperty, source);
   }
   group->setTitle(chinese ? map.value(source, source) : source);
+}
+
+void translateCombo(QComboBox* combo, const QHash<QString, QString>& map, bool chinese) {
+  if (!combo || combo->count() == 0) return;
+  const QString srcKey = QString::fromLatin1(kEnglishProperty) + QStringLiteral("_combo_src");
+  const QString appliedKey = QString::fromLatin1(kEnglishProperty) + QStringLiteral("_combo_applied");
+  QStringList source = combo->property(srcKey.toUtf8().constData()).toStringList();
+  QStringList applied = combo->property(appliedKey.toUtf8().constData()).toStringList();
+  QStringList current;
+  for (int i = 0; i < combo->count(); ++i) current << combo->itemText(i);
+  if (source.size() != combo->count() || current != applied) {
+    // Items changed at runtime (engine list); treat the current texts as source.
+    source = current;
+    combo->setProperty(srcKey.toUtf8().constData(), source);
+  }
+  for (int i = 0; i < combo->count() && i < source.size(); ++i) {
+    const QString text = chinese ? map.value(source.at(i), source.at(i)) : source.at(i);
+    combo->setItemText(i, text);
+  }
+  QStringList updated;
+  for (int i = 0; i < combo->count(); ++i) updated << combo->itemText(i);
+  combo->setProperty(appliedKey.toUtf8().constData(), updated);
 }
 
 void translateTableHeaders(QTableWidget* table, const QHash<QString, QString>& map, bool chinese) {
@@ -333,6 +356,13 @@ Lang::Lang() {
       {QStringLiteral("Name"), QString::fromUtf8("名称")},
       {QStringLiteral("Command"), QString::fromUtf8("命令")},
       {QStringLiteral("Default"), QString::fromUtf8("默认")},
+      {QStringLiteral("Custom"), QString::fromUtf8("自定义")},
+      {QStringLiteral("(no config.txt)"), QString::fromUtf8("（无 config.txt）")},
+      {QStringLiteral("root"), QString::fromUtf8("根节点")},
+      {QStringLiteral("pass"), QString::fromUtf8("停一手")},
+      {QStringLiteral("%1  %2 pass"), QString::fromUtf8("%1  %2 停一手")},
+      {QStringLiteral("Set as main line"), QString::fromUtf8("设为主线")},
+      {QStringLiteral("Delete branch"), QString::fromUtf8("删除分支")},
 
       // Dialog titles
       {QStringLiteral("Batch analysis (multiple SGF)"), QString::fromUtf8("批量分析（多个 SGF）")},
@@ -467,6 +497,7 @@ void Lang::localize(QWidget* root) const {
     translateTextWidget(button, zh_, chinese);
   }
   for (QLabel* label : root->findChildren<QLabel*>()) translateTextWidget(label, zh_, chinese);
+  for (QComboBox* combo : root->findChildren<QComboBox*>()) translateCombo(combo, zh_, chinese);
   for (QTableWidget* table : root->findChildren<QTableWidget*>()) {
     translateTableHeaders(table, zh_, chinese);
   }

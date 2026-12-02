@@ -1,5 +1,7 @@
 #include "ui/variation_tree.h"
 
+#include "ui/lang.h"
+
 #include <QMenu>
 #include <QSignalBlocker>
 #include <QTreeWidget>
@@ -13,10 +15,10 @@ namespace lizzie::ui {
 namespace {
 
 QString nodeLabel(const GameTree::Node& node, int height) {
-  if (node.parent < 0) return QStringLiteral("root");
+  if (node.parent < 0) return Lang::instance().t(QStringLiteral("root"));
   const QString color = node.color == Stone::Black ? QStringLiteral("B") : QStringLiteral("W");
   if (node.pass) {
-    return QStringLiteral("%1  %2 pass").arg(node.data.moveNumber).arg(color);
+    return Lang::instance().t(QStringLiteral("%1  %2 pass")).arg(node.data.moveNumber).arg(color);
   }
   int letterIndex = node.x;
   if (node.x >= 8) ++letterIndex;
@@ -46,9 +48,9 @@ VariationTreeWidget::VariationTreeWidget(QWidget* parent) : QWidget(parent) {
             if (!item) return;
             const int id = item->data(0, Qt::UserRole).toInt();
             QMenu menu(this);
-            QAction* promote = menu.addAction(QStringLiteral("Set as main line"));
-            QAction* removeBranch = menu.addAction(QStringLiteral("Delete branch"));
-            QAction* editComment = menu.addAction(QStringLiteral("Edit comment..."));
+            QAction* promote = menu.addAction(Lang::instance().t(QStringLiteral("Set as main line")));
+            QAction* removeBranch = menu.addAction(Lang::instance().t(QStringLiteral("Delete branch")));
+            QAction* editComment = menu.addAction(Lang::instance().t(QStringLiteral("Edit comment...")));
             QAction* chosen = menu.exec(treeView_->viewport()->mapToGlobal(position));
             if (chosen == promote) emit promoteRequested(id);
             else if (chosen == removeBranch) emit deleteRequested(id);
