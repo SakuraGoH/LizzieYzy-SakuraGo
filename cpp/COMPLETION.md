@@ -1,7 +1,7 @@
 # Completion report
 
 This document records how the C++ port of LizzieYzy-SakuraGo was verified. It is a
-snapshot for the current release (0.5.2, December 2026).
+snapshot for the current release (0.5.3, December 2026).
 
 ## Deliverable
 

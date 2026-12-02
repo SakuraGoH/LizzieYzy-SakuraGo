@@ -362,3 +362,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 第 177 轮：交付物核对——`dist/LizzieYzyCpp` 的 `lizzie.exe --version` 为 0.5.2，`dist/LizzieYzyCpp-20261202.zip` 为最新产物（旧日期 zip 已清理），`verify_dropin.ps1` 再次 PASS。
 - 分享替代：`File → Export analysis package...` 一键导出 `report.html + board.png + winrate.png + record.sgf + summary.txt`（本地替代 Java 的 Contribute/Share 上传）；`ui_smoke_test` 增加导出断言（47 项）。
 - 第 179 轮：版本 **0.5.3**（分析包导出）；22 套件全 PASS（47 项 smoke），打包与 drop-in 验证 PASS，发布目录 `--version` 显示 0.5.3。
+- 第 180 轮（收尾）：22 套件全 PASS、drop-in 验证 PASS（10 引擎）、发布目录 `--version` 0.5.3；`COMPLETION.md` 同步为 0.5.3 / 47 项断言。目标达成。
