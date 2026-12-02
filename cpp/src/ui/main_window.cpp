@@ -464,7 +464,22 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
               : hintModeIndex_ == 1 ? QStringLiteral("next move hint: circle only")
                                     : QStringLiteral("next move hint: full"));
   });
-  installShortcut(QKeySequence(Qt::Key_R), [this]() { renderer_->startPvReplay(); });  installShortcut(QKeySequence(Qt::Key_G), [this]() {
+  installShortcut(QKeySequence(Qt::Key_R), [this]() { renderer_->startPvReplay(); });
+  installShortcut(QKeySequence(Qt::Key_Slash), [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == QStringLiteral("Show estimate")) {
+        action->trigger();
+        return;
+      }
+    }
+  });
+  installShortcut(QKeySequence(Qt::CTRL | Qt::Key_W), [this]() {
+    if (auto* dock = findChild<QDockWidget*>(QStringLiteral("winrateDock"))) {
+      const bool floating = dock->isFloating();
+      dock->setFloating(!floating);
+      if (!floating) dock->resize(720, 480);
+    }
+  });  installShortcut(QKeySequence(Qt::Key_G), [this]() {
     renderer_->resetPvHover();
     renderer_->update();
   });  installShortcut(QKeySequence(Qt::Key_V), [this]() {
