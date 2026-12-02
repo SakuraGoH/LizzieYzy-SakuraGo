@@ -442,9 +442,11 @@ void BoardRenderer::setShowPv(bool show) {
 
 void BoardRenderer::drawPv(QPainter& p) {
   if (!showPv_ || analysis_.moves.empty() || !board_) return;
-  // Hovering a candidate shows that candidate's variation (原版：鼠标悬停显示变化图).
+  // A pinned candidate (1-9) or the hovered candidate shows its variation.
   const MoveInfo* chosen = &analysis_.moves.front();
-  if (hover_) {
+  if (pvIndex_ >= 0 && pvIndex_ < static_cast<int>(analysis_.moves.size())) {
+    chosen = &analysis_.moves[static_cast<std::size_t>(pvIndex_)];
+  } else if (hover_) {
     for (const MoveInfo& candidate : analysis_.moves) {
       const auto point = lizzie::gtpToPoint(candidate.move, board_->width(), board_->height());
       if (point && point->x() == hover_->x() && point->y() == hover_->y()) {
@@ -455,12 +457,19 @@ void BoardRenderer::drawPv(QPainter& p) {
   }
   const std::vector<QString>& pv = chosen->pv;
   if (pv.empty()) return;
-  Stone color = board_->blacksTurn() ? Stone::Black : Stone::White;
+
+  struct Ghost {
+    int x = 0;
+    int y = 0;
+    Stone color = Stone::Empty;
+    QString label;
+  };
+  const bool removeDead = removeDeadInPv_ && board_;
+  Board simulated;
+  if (removeDead) simulated = *board_;
+  std::vector<Ghost> ghosts;
   std::vector<std::pair<int, int>> placed;
-  const double radius = cell_ * 0.42;
-  QFont font = p.font();
-  font.setPointSizeF(std::max(6.0, cell_ * 0.26));
-  p.setFont(font);
+  Stone color = board_->blacksTurn() ? Stone::Black : Stone::White;
   const std::size_t limit = pvReplaying_
                                 ? static_cast<std::size_t>(std::max(0, pvReplayCount_))
                                 : std::size_t{6};
@@ -473,18 +482,33 @@ void BoardRenderer::drawPv(QPainter& p) {
     }
     if (!occupied) {
       placed.push_back({point->x(), point->y()});
-      const QPointF c = pointFromCoord(point->x(), point->y());
-      p.setPen(Qt::NoPen);
-      p.setBrush(color == Stone::Black ? QColor(20, 20, 20, 120) : QColor(250, 250, 250, 140));
-      p.drawEllipse(c, radius, radius);
-      p.setPen(color == Stone::Black ? QColor(255, 255, 255) : QColor(20, 20, 20));
-      p.drawText(QRectF(c.x() - radius, c.y() - radius, radius * 2, radius * 2), Qt::AlignCenter,
-                 QString::number(static_cast<int>(i) + 1));
+      if (removeDead) simulated.place(point->x(), point->y(), color);
+      QString label = QString::number(static_cast<int>(i) + 1);
+      if (showPvVisits_ && i < chosen->pvVisits.size() &&
+          chosen->pvVisits[i] >= pvVisitsMin_) {
+        label = QString::number(chosen->pvVisits[i]);
+      }
+      ghosts.push_back({point->x(), point->y(), color, label});
     }
     color = color == Stone::Black ? Stone::White : Stone::Black;
   }
-}
 
+  const double radius = cell_ * 0.42;
+  QFont font = p.font();
+  font.setPointSizeF(std::max(6.0, cell_ * 0.26));
+  p.setFont(font);
+  for (const Ghost& ghost : ghosts) {
+    if (removeDead && simulated.at(ghost.x, ghost.y) != ghost.color) continue;
+    const QPointF c = pointFromCoord(ghost.x, ghost.y);
+    p.setPen(Qt::NoPen);
+    p.setBrush(ghost.color == Stone::Black ? QColor(20, 20, 20, 120)
+                                           : QColor(250, 250, 250, 140));
+    p.drawEllipse(c, radius, radius);
+    p.setPen(ghost.color == Stone::Black ? QColor(255, 255, 255) : QColor(20, 20, 20));
+    p.drawText(QRectF(c.x() - radius, c.y() - radius, radius * 2, radius * 2),
+               Qt::AlignCenter, ghost.label);
+  }
+}
 void BoardRenderer::setShowPlayerNames(bool show) {
   showPlayerNames_ = show;
   update();
