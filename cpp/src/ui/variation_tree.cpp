@@ -5,6 +5,7 @@
 #include <QMenu>
 #include <QSignalBlocker>
 #include <QTreeWidget>
+#include <QBrush>
 #include <QTreeWidgetItemIterator>
 #include <QVBoxLayout>
 
@@ -70,6 +71,9 @@ void VariationTreeWidget::addNode(QTreeWidgetItem* parentItem, int id) {
   QString label = nodeLabel(node, tree_->height());
   if (node.winrate >= 0.0) label += QStringLiteral("  %1%").arg(node.winrate, 0, 'f', 1);
   item->setText(0, label);
+  if (showCommentColor_ && !node.comment.empty()) {
+    item->setForeground(0, QBrush(QColor(230, 160, 60)));
+  }
   item->setData(0, Qt::UserRole, id);
   if (parentItem) {
     parentItem->addChild(item);
@@ -78,6 +82,11 @@ void VariationTreeWidget::addNode(QTreeWidgetItem* parentItem, int id) {
   }
   for (const int child : node.children) addNode(item, child);
   item->setExpanded(true);
+}
+
+void VariationTreeWidget::setShowCommentColor(bool show) {
+  showCommentColor_ = show;
+  refresh();
 }
 
 void VariationTreeWidget::refresh() {

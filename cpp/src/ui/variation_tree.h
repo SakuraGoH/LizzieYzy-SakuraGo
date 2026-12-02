@@ -21,6 +21,7 @@ class VariationTreeWidget : public QWidget {
   void setTree(lizzie::GameTree* tree);
   void refresh();
   void selectNode(int id);
+  void setShowCommentColor(bool show);
 
  signals:
   void nodeSelected(int id);
@@ -33,6 +34,7 @@ class VariationTreeWidget : public QWidget {
 
   lizzie::GameTree* tree_ = nullptr;
   QTreeWidget* treeView_ = nullptr;
+  bool showCommentColor_ = false;
 };
 
 }  // namespace lizzie::ui

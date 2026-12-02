@@ -417,7 +417,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   installShortcut(QKeySequence(Qt::Key_Space), [this]() {
     if (analyzeAction_) analyzeAction_->trigger();
   });
-  installShortcut(QKeySequence(Qt::Key_E), [this]() {
+  installShortcut(QKeySequence(Qt::CTRL | Qt::Key_T), [this]() {
+    commentColor_ = !commentColor_;
+    if (variation_) variation_->setShowCommentColor(commentColor_);
+    setStatus(commentColor_ ? QStringLiteral("comment node colours on")
+                            : QStringLiteral("comment node colours off"));
+  });  installShortcut(QKeySequence(Qt::Key_E), [this]() {
     for (QAction* action : findChildren<QAction*>()) {
       if (action->property("_lizzie_en").toString() == QStringLiteral("GTP console...")) {
         action->trigger();
@@ -1444,6 +1449,7 @@ void MainWindow::createMenus() {
         QStringLiteral("U   show / hide the suggestion list"),
         QStringLiteral("F   show / hide AI suggestions on the board"),
         QStringLiteral("I   edit the game information"),
+        QStringLiteral("Ctrl+T   show / hide comment node colours"),
         QStringLiteral("E   GTP console"),
         QStringLiteral("N   play against the engine"),
         QStringLiteral("Alt+W   show / hide the winrate graph"),
