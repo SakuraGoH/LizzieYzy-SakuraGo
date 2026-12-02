@@ -305,14 +305,14 @@ void BoardRenderer::drawCoordinates(QPainter& p) {
   const double rightBandX = boardRect_.x() + boardRect_.width() - band * 0.52;
 
   for (int i = 0; i < n; ++i) {
-    const int column = flipped_ ? n - 1 - i : i;
+    const int column = flipX() ? n - 1 - i : i;
     const QString letter = columnLabel(column, coordinateStyle_);
     const QPointF t = pointFromCoord(column, 0);
     p.drawText(QRectF(t.x() - cell_ / 2, topBandY, cell_, band * 0.5), Qt::AlignCenter, letter);
     p.drawText(QRectF(t.x() - cell_ / 2, bottomBandY, cell_, band * 0.5), Qt::AlignCenter, letter);
   }
   for (int j = 0; j < m; ++j) {
-    const int row = flipped_ ? m - 1 - j : j;
+    const int row = flipY() ? m - 1 - j : j;
     const bool rowFromTop = coordinateStyle_ == CoordinateStyle::Fox ||
                             coordinateStyle_ == CoordinateStyle::NumberFromTop;
     const QString number = QString::number(rowFromTop ? row + 1 : m - row);
@@ -600,6 +600,16 @@ void BoardRenderer::drawStrokes(QPainter& p) {
   p.setBrush(Qt::NoBrush);
   for (const QPolygonF& stroke : strokes_) p.drawPolyline(stroke);
   if (!currentStroke_.isEmpty()) p.drawPolyline(currentStroke_);
+}
+
+void BoardRenderer::setMirrorX(bool mirror) {
+  mirrorX_ = mirror;
+  update();
+}
+
+void BoardRenderer::setMirrorY(bool mirror) {
+  mirrorY_ = mirror;
+  update();
 }
 
 void BoardRenderer::setFlipped(bool flipped) {

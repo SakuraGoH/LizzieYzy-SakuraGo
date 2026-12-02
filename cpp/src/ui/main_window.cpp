@@ -335,6 +335,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   renderer_->setBackgroundBlur(backgroundBlur_);
   if (graph_) graph_->setShowHoverInfo(graphHoverInfo_);
   renderer_->setCoordinateStyle(static_cast<BoardRenderer::CoordinateStyle>(coordinateStyle_));
+  renderer_->setMirrorX(settings.value(QStringLiteral("view/mirrorX"), false).toBool());
+  renderer_->setMirrorY(settings.value(QStringLiteral("view/mirrorY"), false).toBool());
   autoSaveDir_ = settings.value(QStringLiteral("save/dir"), QString()).toString();
   renderer_->setMarginFactor(marginPercent_ / 100.0);
   renderer_->setFontScale(fontScalePercent_ / 100.0);
@@ -438,6 +440,22 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     if (analyzeAction_) analyzeAction_->trigger();
   });
   installShortcut(QKeySequence(Qt::CTRL | Qt::Key_B), [this]() { startFlashAnalysis(1); });
+  installShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Up), [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == QStringLiteral("Flip horizontally")) {
+        action->trigger();
+        return;
+      }
+    }
+  });
+  installShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Down), [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == QStringLiteral("Flip vertically")) {
+        action->trigger();
+        return;
+      }
+    }
+  });
   installShortcut(QKeySequence(Qt::ALT | Qt::Key_M), [this]() {
     showAllBranchNumbers_ = !showAllBranchNumbers_;
     QSettings().setValue(QStringLiteral("view/allBranchNumbers"), showAllBranchNumbers_);
@@ -1379,7 +1397,20 @@ void MainWindow::createMenus() {
       showNormal();
     }
   });
-  auto* onTopAction = viewMenu->addAction(QStringLiteral("Always on top"));
+  auto* flipHAction = viewMenu->addAction(QStringLiteral("Flip horizontally"));
+  flipHAction->setCheckable(true);
+  flipHAction->setChecked(QSettings().value(QStringLiteral("view/mirrorX"), false).toBool());
+  connect(flipHAction, &QAction::toggled, this, [this](bool enabled) {
+    renderer_->setMirrorX(enabled);
+    QSettings().setValue(QStringLiteral("view/mirrorX"), enabled);
+  });
+  auto* flipVAction = viewMenu->addAction(QStringLiteral("Flip vertically"));
+  flipVAction->setCheckable(true);
+  flipVAction->setChecked(QSettings().value(QStringLiteral("view/mirrorY"), false).toBool());
+  connect(flipVAction, &QAction::toggled, this, [this](bool enabled) {
+    renderer_->setMirrorY(enabled);
+    QSettings().setValue(QStringLiteral("view/mirrorY"), enabled);
+  });  auto* onTopAction = viewMenu->addAction(QStringLiteral("Always on top"));
   onTopAction->setCheckable(true);
   onTopAction->setChecked(QSettings().value(QStringLiteral("view/onTop"), false).toBool());
   connect(onTopAction, &QAction::toggled, this, [this](bool enabled) {

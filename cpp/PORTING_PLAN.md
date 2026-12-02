@@ -417,3 +417,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 工具条提示中文化：QAction 文本翻译时同步翻译 toolTip（保存英文原文），smoke 增加「toolbar tooltips localised」断言（53 项）。
 - 分支手数显示：视图菜单新增「分支内从 1 开始显示手数」「分支内总是显示所有手数」（Alt+M），并在编号时按最近分支点重算基数；`ui_smoke_test` 增加 Alt+M 断言。
 - 落子评价标记三态：视图→落子评价标记 子菜单提供「是 / 仅对局时 / 否」，对应原版 rdoShowMoveRect*；「仅对局时」仅在人机/自动对局显示，持久化 view/moveRanksMode。
+- 水平/垂直翻转：视图菜单新增「水平翻转」「垂直翻转」，Ctrl+Alt+↑/↓ 切换，渲染层分开镜像 X/Y（坐标、落子、悬停同步），持久化 view/mirrorX/Y。

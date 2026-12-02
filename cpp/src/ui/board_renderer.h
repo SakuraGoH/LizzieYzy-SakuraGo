@@ -73,6 +73,10 @@ class BoardRenderer : public QWidget {
   bool isPvReplaying() const { return pvReplaying_; }
   int pvCandidateIndex() const { return pvIndex_; }
   void setFlipped(bool flipped);
+  void setMirrorX(bool mirror);
+  void setMirrorY(bool mirror);
+  bool flipX() const { return flipped_ || mirrorX_; }
+  bool flipY() const { return flipped_ || mirrorY_; }
   bool isFlipped() const { return flipped_; }
   void setShowMoveRanks(bool show);
   void setMoveRanks(const std::map<std::pair<int, int>, std::pair<QString, QColor>>& ranks);
@@ -169,6 +173,8 @@ class BoardRenderer : public QWidget {
   QString playerBlack_;
   QString playerWhite_;
   bool flipped_ = false;
+  bool mirrorX_ = false;
+  bool mirrorY_ = false;
   int columns_ = 19;
   int rows_ = 19;
   bool showMoveNumbers_ = false;
