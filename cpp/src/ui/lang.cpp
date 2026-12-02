@@ -310,6 +310,17 @@ Lang::Lang() {
       {QStringLiteral("saved %1 engines"), QString::fromUtf8("已保存 %1 个引擎")},
       {QStringLiteral("theme: %1"), QString::fromUtf8("主题：%1")},
       {QStringLiteral("%1 %2%  visits %3"), QString::fromUtf8("%1 %2%  访问 %3")},
+      {QStringLiteral("komi %1  moves %2  B%3/W%4"),
+       QString::fromUtf8("贴目 %1  手数 %2  黑%3/白%4")},
+      {QStringLiteral("time: none"), QString::fromUtf8("时间：无")},
+      {QStringLiteral("config: %1 engines"), QString::fromUtf8("配置：%1 个引擎")},
+      {QStringLiteral("#%1  %2 to play   (P pass, U undo, R reset)"),
+       QString::fromUtf8("#%1  %2行棋   （P 停一手，U 撤销，R 重置）")},
+      {QStringLiteral("#%1  %2 to play   %3 %4  winrate %5%  visits %6"),
+       QString::fromUtf8("#%1  %2行棋   %3 %4  胜率 %5%  访问 %6")},
+      {QStringLiteral("Black side"), QString::fromUtf8("黑方")},
+      {QStringLiteral("White side"), QString::fromUtf8("白方")},
+      {QStringLiteral("winrate (black)"), QString::fromUtf8("胜率（黑）")},
 
       // Table headers
       {QStringLiteral("File"), QString::fromUtf8("文件")},

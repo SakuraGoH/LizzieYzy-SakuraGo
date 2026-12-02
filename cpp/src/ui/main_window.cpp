@@ -176,7 +176,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
       tree_.setSize(config_.boardWidth, config_.boardHeight);
       applyTreeToBoard();
     }
-    statusEngine_->setText(QStringLiteral("config: %1 engines").arg(config_.engines.size()));
+    statusEngine_->setText(Lang::instance().t(QStringLiteral("config: %1 engines")).arg(config_.engines.size()));
   } else {
     engineCombo_->addItem(QStringLiteral("(no config.txt)"));
     engineCombo_->setEnabled(false);
@@ -292,6 +292,24 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   clockTimer_ = new QTimer(this);
   clockTimer_->setInterval(1000);
   connect(clockTimer_, &QTimer::timeout, this, &MainWindow::onClockTick);
+  // Keep the menu order of the original: File, Game, View, Engine, Help.
+  {
+    const QStringList order = {QStringLiteral("&File"), QStringLiteral("&Game"),
+                               QStringLiteral("&View"), QStringLiteral("&Engine"),
+                               QStringLiteral("&Help")};
+    const QList<QAction*> menuActions = menuBar()->actions();
+    QList<QAction*> ordered;
+    for (const QString& key : order) {
+      for (QAction* action : menuActions) {
+        if (action->text() == key) ordered << action;
+      }
+    }
+    for (QAction* action : menuActions) {
+      if (!ordered.contains(action)) ordered << action;
+    }
+    for (QAction* action : menuActions) menuBar()->removeAction(action);
+    for (QAction* action : ordered) menuBar()->addAction(action);
+  }
   Lang::instance().localize(this);
 }
 
@@ -2017,7 +2035,7 @@ void MainWindow::onClockTick() {
 void MainWindow::updateClockLabel() {
   if (!statusTime_) return;
   if (!timeControl_.enabled() && !clockRunning_) {
-    statusTime_->setText(QStringLiteral("time: none"));
+    statusTime_->setText(Lang::instance().t(QStringLiteral("time: none")));
     return;
   }
   const auto format = [](int total) {
@@ -2650,7 +2668,7 @@ void MainWindow::updateStatus() {
   if (moveList_) moveList_->refresh();
   if (statusInfo_) {
     const BoardData& data = tree_.currentData();
-    statusInfo_->setText(QStringLiteral("komi %1  moves %2  B%3/W%4")
+    statusInfo_->setText(Lang::instance().t(QStringLiteral("komi %1  moves %2  B%3/W%4"))
                              .arg(config_.komi, 0, 'f', 1)
                              .arg(tree_.moveNumber())
                              .arg(data.blackCaptures)

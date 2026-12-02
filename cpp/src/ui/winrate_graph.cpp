@@ -5,6 +5,8 @@
 
 #include <algorithm>
 
+#include "ui/lang.h"
+
 namespace lizzie::ui {
 
 WinrateGraph::WinrateGraph(QWidget* parent) : QWidget(parent) {
@@ -72,7 +74,7 @@ void WinrateGraph::paintEvent(QPaintEvent*) {
 
   p.setPen(QColor(160, 160, 160));
   p.drawText(QRectF(area.left(), area.bottom() + 2, area.width(), 16), Qt::AlignLeft,
-             QStringLiteral("winrate (black)"));
+             Lang::instance().t(QStringLiteral("winrate (black)")));
 }
 
 }  // namespace lizzie::ui

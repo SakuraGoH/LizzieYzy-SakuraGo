@@ -11,6 +11,7 @@
 #include <cmath>
 
 #include "ui/theme.h"
+#include "ui/lang.h"
 #include "util/coordinate.h"
 
 namespace lizzie::ui {
@@ -710,14 +711,18 @@ void BoardRenderer::drawStatus(QPainter& p) {
   p.setFont(font);
   p.setPen(QPen(QColor(20, 20, 20, 220)));
 
-  QString text = QStringLiteral("#%1  %2 to play   (P pass, U undo, R reset)")
+  const QString side = Lang::instance().t(board_->blacksTurn() ? QStringLiteral("Black side")
+                                                              : QStringLiteral("White side"));
+  QString text = Lang::instance().t(
+                     QStringLiteral("#%1  %2 to play   (P pass, U undo, R reset)"))
                      .arg(board_->moveNumber())
-                     .arg(board_->blacksTurn() ? QStringLiteral("Black") : QStringLiteral("White"));
+                     .arg(side);
   if (!analysis_.moves.empty()) {
     const MoveInfo& best = analysis_.moves.front();
-    text = QStringLiteral("#%1  %2 to play   %3 %4  winrate %5%  visits %6")
+    text = Lang::instance().t(
+               QStringLiteral("#%1  %2 to play   %3 %4  winrate %5%  visits %6"))
                .arg(board_->moveNumber())
-               .arg(board_->blacksTurn() ? QStringLiteral("Black") : QStringLiteral("White"))
+               .arg(side)
                .arg(best.move)
                .arg(board_->blacksTurn() ? QStringLiteral("B") : QStringLiteral("W"))
                .arg(best.winrate * 100.0, 0, 'f', 1)

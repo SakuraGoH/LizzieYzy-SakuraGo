@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.4 — Chinese interface
+
+- The UI starts in Chinese: menus, toolbar, actions, dialogs, table headers, status
+  messages and the Qt standard buttons are localised; View -> Language switches
+  between Chinese and English and the choice is remembered.
+- Menu order matches the original (File, Game, View, Engine, Help); the toolbar gained
+  Forward and Resign; the board status line is localised.
+- Tests: twenty-two suites, ui_smoke_test at 53 assertions (language switching,
+  translated menu/dialog/status strings).
+
 ## 0.5.3 — analysis package export
 
 - File -> Export analysis package... writes report.html, board.png, winrate.png,
