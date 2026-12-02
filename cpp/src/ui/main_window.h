@@ -47,6 +47,7 @@ class IndependentBoardDialog;
 class MoveListWidget;
 class VariationTreeWidget;
 class FloatBoardDialog;
+class GtpConsoleDialog;
 
 /** Main window: board + menus + toolbar + live engine analysis. */
 class MainWindow : public QMainWindow {
@@ -122,6 +123,7 @@ class MainWindow : public QMainWindow {
   void onUndo();
   void onClearBoard();
   void onLoadEngine();
+  void onStopEngine();
   void onStartSelectedEngine();
   void onNewGameDialog();
   void onEngineMatch();
@@ -209,6 +211,7 @@ class MainWindow : public QMainWindow {
   MoveListWidget* moveList_ = nullptr;
   VariationTreeWidget* variation_ = nullptr;
   FloatBoardDialog* floatBoard_ = nullptr;
+  GtpConsoleDialog* consoleDialog_ = nullptr;
   QString sgfPath_;
   QMenu* recentMenu_ = nullptr;
   QLabel* statusEngine_ = nullptr;

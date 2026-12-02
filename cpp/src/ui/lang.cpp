@@ -563,6 +563,7 @@ Lang::Lang() {
       {QStringLiteral("Find move"), QString::fromUtf8("查找手")},
       {QStringLiteral("Delete this move"), QString::fromUtf8("删除当前手")},
       {QStringLiteral("Paste SGF"), QString::fromUtf8("粘贴棋谱")},
+      {QStringLiteral("Stop engine"), QString::fromUtf8("停止引擎")},
       {QStringLiteral("Settings"), QString::fromUtf8("设置")},
       {QStringLiteral("Theme settings"), QString::fromUtf8("主题设置")},
       {QStringLiteral("Tsumego"), QString::fromUtf8("死活题")},

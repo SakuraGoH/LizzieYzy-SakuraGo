@@ -20,6 +20,7 @@ class GtpConsoleDialog : public QDialog {
   explicit GtpConsoleDialog(lizzie::Leelaz* engine, QWidget* parent = nullptr);
 
   void appendLine(const QString& line);
+  void setEngine(Leelaz* engine) { engine_ = engine; }
 
  private:
   void sendCommand();

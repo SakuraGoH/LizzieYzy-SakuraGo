@@ -131,7 +131,7 @@ void Leelaz::stopAnalyze() {
 }
 
 void Leelaz::onLine(const QString& line) {
-  emit logLine(line);
+  if (!line.startsWith(QLatin1String("info"))) emit logLine(line);
   if (!line.startsWith(QLatin1String("info"))) return;
   // kata-analyze can output far faster than the UI needs. Parse only the newest
   // line and at most every 50 ms; older lines are dropped (the Java reader keeps

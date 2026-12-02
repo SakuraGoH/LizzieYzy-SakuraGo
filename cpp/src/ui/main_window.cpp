@@ -1518,6 +1518,7 @@ void MainWindow::createMenus() {
       statusEngine_->setText(QStringLiteral("failed to restart the engine"));
     }
   });
+  engineMenu->addAction(QStringLiteral("Stop engine"), this, &MainWindow::onStopEngine);
   engineMenu->addAction(QStringLiteral("Shut down all engines"), this, [this]() {
     if (engine_) {
       engine_->stop();
@@ -1527,15 +1528,19 @@ void MainWindow::createMenus() {
     statusEngine_->setText(QStringLiteral("no engine"));
   });
   engineMenu->addAction(QStringLiteral("GTP console..."), this, [this]() {
-    if (!engine_) {
-      QMessageBox::information(this, QStringLiteral("GTP console"),
-                               QStringLiteral("Start an engine first."));
-      return;
+    if (!consoleDialog_) {
+      consoleDialog_ = new GtpConsoleDialog(engine_.get(), this);
+      consoleDialog_->setAttribute(Qt::WA_DeleteOnClose, true);
+      connect(consoleDialog_, &QObject::destroyed, this, [this]() { consoleDialog_ = nullptr; });
     }
-    auto* dialog = new GtpConsoleDialog(engine_.get(), this);
-    dialog->setAttribute(Qt::WA_DeleteOnClose, true);
-    connect(engine_.get(), &Leelaz::logLine, dialog, &GtpConsoleDialog::appendLine);
-    dialog->show();
+    consoleDialog_->setEngine(engine_.get());
+    if (engine_) {
+      connect(engine_.get(), &Leelaz::logLine, consoleDialog_, &GtpConsoleDialog::appendLine,
+              Qt::UniqueConnection);
+    }
+    consoleDialog_->show();
+    consoleDialog_->raise();
+    consoleDialog_->activateWindow();
   });
   engineMenu->addAction(QStringLiteral("Engine match..."), this, &MainWindow::onEngineMatch);
   engineMenu->addAction(QStringLiteral("Engine PK (batch)..."), this, &MainWindow::onEnginePk);
@@ -1877,13 +1882,24 @@ void MainWindow::createMenus() {
     const auto add = [&findAction](QMenu* menu, const QString& english) {
       if (QAction* action = findAction(english)) menu->addAction(action);
     };
-    add(analysisMenu, QStringLiteral("Flash analyse whole game"));
-    add(analysisMenu, QStringLiteral("Flash analyse current branch"));
-    add(analysisMenu, QStringLiteral("Flash analyse all branches"));
-    add(analysisMenu, QStringLiteral("Flash analysis settings..."));
-    add(analysisMenu, QStringLiteral("Batch analysis..."));
-    add(analysisMenu, QStringLiteral("Batch analysis (files)..."));
-    add(analysisMenu, QStringLiteral("Show estimate"));
+    analysisMenu->addAction(QStringLiteral("Flash analyse whole game"), this,
+                            [this]() { startFlashAnalysis(1); });
+    analysisMenu->addAction(QStringLiteral("Flash analyse current branch"), this,
+                            [this]() { startFlashAnalysis(0); });
+    analysisMenu->addAction(QStringLiteral("Flash analyse all branches"), this,
+                            [this]() { startFlashAnalysis(2); });
+    analysisMenu->addAction(QStringLiteral("Flash analysis settings..."), this,
+                            &MainWindow::onFlashSettings);
+    analysisMenu->addAction(QStringLiteral("Batch analysis..."), this,
+                            &MainWindow::onBatchAnalysis);
+    analysisMenu->addAction(QStringLiteral("Show estimate"), this, [this]() {
+      for (QAction* action : findChildren<QAction*>()) {
+        if (action->property("_lizzie_en").toString() == QStringLiteral("Show estimate")) {
+          action->trigger();
+          return;
+        }
+      }
+    });
     editMenu->addAction(QStringLiteral("Undo"), this, &MainWindow::onUndo);
     editMenu->addAction(QStringLiteral("Forward"), this, &MainWindow::onForward);
     editMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass);
@@ -1902,6 +1918,9 @@ void MainWindow::createMenus() {
     add(setupMenu, QStringLiteral("Engine parameters..."));
     add(setupMenu, QStringLiteral("Time settings..."));
   }
+  analysisMenu->setEnabled(true);
+  analysisMenu->menuAction()->setEnabled(true);
+  for (QAction* action : analysisMenu->actions()) action->setEnabled(true);
   auto* orderedBar = new QMenuBar(this);
   orderedBar->setNativeMenuBar(false);
   orderedBar->addMenu(fileMenu);
@@ -1913,6 +1932,10 @@ void MainWindow::createMenus() {
   orderedBar->addMenu(helpMenu);
   orderedBar->addMenu(setupMenu);
   setMenuBar(orderedBar);
+  menuBar()->setStyleSheet(QStringLiteral(
+      "QMenuBar::item { color: #202020; }"
+      "QMenuBar::item:disabled { color: #202020; }"
+      "QMenuBar::item:selected { color: #000000; background: #dce8f5; }"));
 }
 
 void MainWindow::createBottomBar() {
@@ -1995,6 +2018,7 @@ void MainWindow::createBottomBar() {
   add(QStringLiteral("Analyze"), [this]() {
     if (analyzeAction_) analyzeAction_->trigger();
   });
+  add(QStringLiteral("Stop engine"), [this]() { onStopEngine(); });
   add(QStringLiteral("Estimate"), [&click]() { click(QStringLiteral("Show estimate")); });
   add(QStringLiteral("Own net"), [&click]() { click(QStringLiteral("Ownership heatmap")); });
   add(QStringLiteral("Back to main"), [this]() {
@@ -2239,6 +2263,18 @@ void MainWindow::onClearBoard() {
   if (engine_) engine_->clearBoard();
   restartAnalysisIfNeeded();
   updateStatus();
+}
+
+void MainWindow::onStopEngine() {
+  analyzing_ = false;
+  if (analyzeAction_) analyzeAction_->setChecked(false);
+  if (engine_) {
+    engine_->stop();
+    engine_.reset();
+  }
+  if (consoleDialog_) consoleDialog_->setEngine(nullptr);
+  if (statusEngine_) statusEngine_->setText(QStringLiteral("no engine"));
+  setStatus(QStringLiteral("engine stopped"));
 }
 
 void MainWindow::onLoadEngine() {
@@ -3211,6 +3247,11 @@ bool MainWindow::startEngine(const QString& command, int width, int height, doub
   if (command.trimmed().isEmpty()) return false;
   engine_ = std::make_unique<Leelaz>(this);
   engine_->setAnalyzeOwnership(heatmapEnabled_);
+  if (consoleDialog_) {
+    consoleDialog_->setEngine(engine_.get());
+    connect(engine_.get(), &Leelaz::logLine, consoleDialog_, &GtpConsoleDialog::appendLine,
+            Qt::UniqueConnection);
+  }
   connect(engine_.get(), &Leelaz::analysis, this, &MainWindow::onAnalysis);
   connect(engine_.get(), &Leelaz::genmoveReady, this, &MainWindow::onGenmove);
   connect(engine_.get(), &Leelaz::stopped, this, [this]() {
