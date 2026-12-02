@@ -1510,18 +1510,20 @@ void MainWindow::createMenus() {
       return;
     }
     const quint16 port = readBoard_->listeningPort();
-    const QString dir =
-        QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("readboard"));
+    const QString appDir = QCoreApplication::applicationDirPath();
+    const QString dir = QDir(appDir).filePath(QStringLiteral("readboard"));
     readBoardProcess_ = new QProcess(this);
-    readBoardProcess_->setWorkingDirectory(dir);
-    QString exe = QDir(dir).filePath(QStringLiteral("readboard.exe"));
-    if (!QFileInfo::exists(exe)) exe = QDir(dir).filePath(QStringLiteral("readboard.bat"));
+    // readboard.bat does "cd readboard" itself, so start it from the application directory.
+    readBoardProcess_->setWorkingDirectory(appDir);
+    const bool hasBat = QFileInfo::exists(QDir(dir).filePath(QStringLiteral("readboard.bat")));
+    const QString exe = hasBat ? QDir(dir).filePath(QStringLiteral("readboard.bat"))
+                               : QDir(dir).filePath(QStringLiteral("readboard.exe"));
     const QStringList args = {QStringLiteral("yzy"), QStringLiteral(" "),
                               QStringLiteral(" "), QStringLiteral(" "),
-                              QStringLiteral("0"), QStringLiteral("zh_CN"),
+                              QStringLiteral("1"), QStringLiteral("cn"),
                               QString::number(port)};
-    if (exe.endsWith(QStringLiteral(".bat"), Qt::CaseInsensitive)) {
-      QStringList batArgs = {QStringLiteral("/c"), exe};
+    if (hasBat) {
+      QStringList batArgs = {QStringLiteral("/c"), QStringLiteral("readboard\\readboard.bat")};
       batArgs += args;
       readBoardProcess_->start(QStringLiteral("cmd.exe"), batArgs);
     } else {

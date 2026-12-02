@@ -47,7 +47,9 @@ $readboardSources = @(
 )
 foreach ($readboardSource in $readboardSources) {
   if (Test-Path (Join-Path $readboardSource "readboard.exe")) {
-    Copy-Item $readboardSource (Join-Path $OutDir "readboard") -Recurse -Force
+    $readboardDest = Join-Path $OutDir "readboard"
+    New-Item -ItemType Directory -Force -Path $readboardDest | Out-Null
+    Copy-Item (Join-Path $readboardSource "*") $readboardDest -Recurse -Force
     Write-Host "readboard tool copied"
     break
   }
