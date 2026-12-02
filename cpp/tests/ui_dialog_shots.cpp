@@ -8,7 +8,9 @@
 #include "app/app_config.h"
 #include "ui/engine_manager_dialog.h"
 #include "ui/engine_parameters_dialog.h"
+#include "engine/fox_bridge.h"
 #include "ui/first_use_dialog.h"
+#include "ui/fox_dialog.h"
 #include "ui/lang.h"
 #include "ui/settings_dialog.h"
 #include "ui/theme_settings_dialog.h"
@@ -77,6 +79,9 @@ int main(int argc, char** argv) {
   QTemporaryDir tsumegoDir;
   lizzie::ui::TsumegoDialog tsumego(tsumegoDir.isValid() ? tsumegoDir.path() : QStringLiteral("."));
   shoot(tsumego, QStringLiteral("dialog_tsumego"));
+  lizzie::FoxBridge foxBridge;
+  lizzie::ui::FoxDialog fox(&foxBridge);
+  shoot(fox, QStringLiteral("dialog_fox"));
 
   return 0;
 }
