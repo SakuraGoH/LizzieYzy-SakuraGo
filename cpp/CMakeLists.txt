@@ -65,6 +65,7 @@ if(LIZZIE_WITH_QT)
     src/ui/tsumego_dialog.cpp
     src/ui/game_browser_dialog.cpp
     src/ui/board_workspace_dialog.cpp
+    src/ui/lang.cpp
     src/ui/readboard_dialog.cpp
     src/ui/fox_dialog.cpp
     src/ui/float_board.cpp

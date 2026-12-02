@@ -1,5 +1,7 @@
 #include "ui/main_window.h"
 
+#include "ui/lang.h"
+
 #include <QAction>
 #include <QActionGroup>
 #include <QApplication>
@@ -290,6 +292,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   clockTimer_ = new QTimer(this);
   clockTimer_->setInterval(1000);
   connect(clockTimer_, &QTimer::timeout, this, &MainWindow::onClockTick);
+  Lang::instance().localize(this);
 }
 
 MainWindow::~MainWindow() {
@@ -1108,6 +1111,26 @@ void MainWindow::createMenus() {
     }
     BoardWorkspaceDialog dialog(config_.engines, this);
     dialog.exec();
+  });  QMenu* languageMenu = viewMenu->addMenu(QStringLiteral("Language"));
+  auto* chineseAction = languageMenu->addAction(QStringLiteral("Chinese"));
+  auto* englishAction = languageMenu->addAction(QStringLiteral("English"));
+  chineseAction->setCheckable(true);
+  englishAction->setCheckable(true);
+  chineseAction->setChecked(Lang::instance().language() == Lang::Language::Chinese);
+  englishAction->setChecked(Lang::instance().language() == Lang::Language::English);
+  connect(chineseAction, &QAction::triggered, this, [this, chineseAction, englishAction]() {
+    Lang::instance().setLanguage(Lang::Language::Chinese);
+    Lang::instance().localize(this);
+    chineseAction->setChecked(true);
+    englishAction->setChecked(false);
+    statusWinrate_->setText(QString::fromUtf8("界面语言：中文"));
+  });
+  connect(englishAction, &QAction::triggered, this, [this, chineseAction, englishAction]() {
+    Lang::instance().setLanguage(Lang::Language::English);
+    Lang::instance().localize(this);
+    chineseAction->setChecked(false);
+    englishAction->setChecked(true);
+    statusWinrate_->setText(QStringLiteral("UI language: English"));
   });  viewMenu->addAction(QStringLiteral("Tile sub-boards"), this, [this]() {
     if (independentBoards_.isEmpty()) {
       statusWinrate_->setText(QStringLiteral("no independent board open"));
@@ -2118,6 +2141,17 @@ void MainWindow::onOpenGib() {
                                                     QStringLiteral("GIB files (*.gib);;All files (*)"));
   if (path.isEmpty()) return;
   openGibPath(path);
+}
+
+void MainWindow::setLanguageForTest(const QString& code) {
+  Lang::instance().setLanguage(Lang::languageFromCode(code));
+  Lang::instance().localize(this);
+}
+
+QString MainWindow::menuFileTextForTest() const {
+  const QMenuBar* bar = menuBar();
+  if (!bar || bar->actions().isEmpty()) return QString();
+  return bar->actions().first()->text();
 }
 
 bool MainWindow::openGibForTest(const QString& path) {

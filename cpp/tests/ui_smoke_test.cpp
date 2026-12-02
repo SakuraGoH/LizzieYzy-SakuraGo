@@ -170,6 +170,15 @@ int main(int argc, char** argv) {
   }
   check(allThere, "package contains report, images, SGF and summary");
 
+  check(window.menuFileTextForTest() == QString::fromUtf8("文件(&F)"),
+        "menu bar defaults to Chinese");
+  window.setLanguageForTest(QStringLiteral("en"));
+  check(window.menuFileTextForTest() == QStringLiteral("&File"),
+        "language can be switched to English");
+  window.setLanguageForTest(QStringLiteral("zh"));
+  check(window.menuFileTextForTest() == QString::fromUtf8("文件(&F)"),
+        "language can be switched back to Chinese");
+
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;
 }

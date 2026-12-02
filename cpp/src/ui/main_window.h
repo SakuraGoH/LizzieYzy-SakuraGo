@@ -92,6 +92,8 @@ class MainWindow : public QMainWindow {
   bool feidaoRunningForTest() const;
   QString feidaoStatusForTest() const;
   bool openGibForTest(const QString& path);
+  void setLanguageForTest(const QString& code);
+  QString menuFileTextForTest() const;
   QString analysisSummaryForTest() const;
   QString pureSgfForTest() const;
   QString pureBranchForTest() const;

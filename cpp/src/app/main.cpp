@@ -11,6 +11,7 @@
 #include "ui/board_renderer.h"
 #include "app/app_config.h"
 #include "ui/sound.h"
+#include "ui/lang.h"
 #include "ui/main_window.h"
 #include "ui/theme.h"
 
@@ -57,6 +58,7 @@ int main(int argc, char** argv) {
     }
   }
   QApplication app(argc, argv);
+  lizzie::ui::Lang::installAutoLocalize();
 
   bool smoke = false;
   QString themeDir = QStringLiteral("theme");

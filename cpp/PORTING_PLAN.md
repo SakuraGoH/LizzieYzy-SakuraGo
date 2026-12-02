@@ -363,3 +363,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 分享替代：`File → Export analysis package...` 一键导出 `report.html + board.png + winrate.png + record.sgf + summary.txt`（本地替代 Java 的 Contribute/Share 上传）；`ui_smoke_test` 增加导出断言（47 项）。
 - 第 179 轮：版本 **0.5.3**（分析包导出）；22 套件全 PASS（47 项 smoke），打包与 drop-in 验证 PASS，发布目录 `--version` 显示 0.5.3。
 - 第 180 轮（收尾）：22 套件全 PASS、drop-in 验证 PASS（10 引擎）、发布目录 `--version` 0.5.3；`COMPLETION.md` 同步为 0.5.3 / 47 项断言。目标达成。
+- 界面语言：新增 `ui/lang`（默认中文，词典覆盖菜单/动作/按钮）；`View → Language` 可切中/英并记忆；`QDialog` 显示时自动本地化；`ui_smoke_test` 增加默认中文与切换断言（50 项）。
