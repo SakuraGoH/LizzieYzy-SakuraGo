@@ -144,6 +144,15 @@ int main(int argc, char** argv) {
   check(window.board()->moveNumber() == 5, "GIB moves applied");
   check(window.board()->at(3, 3) == lizzie::Stone::Black, "GIB stones on the board");
 
+  const int tryRecordBefore = window.recordMoveNumberForTest();
+  window.setTryPlayForTest(true);
+  window.playForTest(9, 9, lizzie::Stone::Black);
+  check(window.board()->at(9, 9) == lizzie::Stone::Black, "try-play places a stone");
+  check(window.recordMoveNumberForTest() == tryRecordBefore,
+        "try-play does not change the record");
+  window.setTryPlayForTest(false);
+  check(window.board()->at(9, 9) == lizzie::Stone::Empty,
+        "leaving try-play restores the position");
   check(window.menuFileTextForTest() == QString::fromUtf8("文件(&F)"),
         "menu bar defaults to Chinese");
   bool hasEnd = false;
@@ -173,6 +182,7 @@ int main(int argc, char** argv) {
   check(window.menuFileTextForTest() == QStringLiteral("&File"),
         "language can be switched to English");
   window.setLanguageForTest(QStringLiteral("zh"));
+
   check(window.menuFileTextForTest() == QString::fromUtf8("文件(&F)"),
         "language can be switched back to Chinese");
 

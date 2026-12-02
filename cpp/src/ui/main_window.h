@@ -93,6 +93,9 @@ class MainWindow : public QMainWindow {
   QString feidaoStatusForTest() const;
   bool openGibForTest(const QString& path);
   void setLanguageForTest(const QString& code);
+  void setTryPlayForTest(bool enabled);
+  int recordMoveNumberForTest() const { return tree_.moveNumber(); }
+  bool tryPlayForTest() const { return tryPlayMode_; }
   QString menuFileTextForTest() const;
   QString analysisSummaryForTest() const;
   QString pureSgfForTest() const;
@@ -237,6 +240,7 @@ class MainWindow : public QMainWindow {
   double winrateThreshold_ = 10.0;
   double scoreThreshold_ = 1.0;
   bool suppressCandidates_ = false;
+  bool tryPlayMode_ = false;
   QTimer* candidateDelayTimer_ = nullptr;
   int fontScalePercent_ = 100;
   int suggestionLimit_ = 5;

@@ -400,7 +400,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
       }
     }
   });
-  installShortcut(QKeySequence(Qt::Key_N), [this]() {
+  installShortcut(QKeySequence(Qt::Key_V), [this]() {
+    tryPlayMode_ = !tryPlayMode_;
+    if (!tryPlayMode_) {
+      applyTreeToBoard();
+      syncEnginePosition();
+    }
+    setStatus(tryPlayMode_ ? QStringLiteral("try-play mode") : QStringLiteral("try-play mode off"));
+  });  installShortcut(QKeySequence(Qt::Key_N), [this]() {
     for (QAction* action : findChildren<QAction*>()) {
       if (action->property("_lizzie_en").toString() == QStringLiteral("Play against engine")) {
         action->trigger();
@@ -2577,7 +2584,22 @@ void MainWindow::onEngineMove() {
   engine_->genmove(board_.blacksTurn() ? Stone::Black : Stone::White);
 }
 
+void MainWindow::setTryPlayForTest(bool enabled) {
+  tryPlayMode_ = enabled;
+  if (!enabled) {
+    applyTreeToBoard();
+    syncEnginePosition();
+  }
+}
+
 void MainWindow::onMovePlayed(int x, int y, Stone color) {
+  if (tryPlayMode_) {
+    if (board_.at(x, y) != Stone::Empty) return;
+    if (!board_.place(x, y, color)) return;
+    renderer_->update();
+    syncEnginePosition();
+    return;
+  }
   if (FeidaoMode::isRunning() && FeidaoMode::hasForcedColor()) {
     color = FeidaoMode::forcedColor();
   }
