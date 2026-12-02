@@ -240,6 +240,9 @@ class MainWindow : public QMainWindow {
   ReadBoardDialog* readBoardDialog_ = nullptr;
   QString autoSaveDir_;
   int marginPercent_ = 6;
+  double candidateDelaySeconds_ = 0.0;
+  bool suppressCandidates_ = false;
+  QTimer* candidateDelayTimer_ = nullptr;
   int fontScalePercent_ = 100;
   int suggestionLimit_ = 5;
   int autoPlayDelayMs_ = 800;

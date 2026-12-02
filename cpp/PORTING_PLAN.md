@@ -380,3 +380,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 术语与提示对齐：独立盘入口改为「新建浮动小棋盘…」（对应 IndependentSubBoard.title=浮动小棋盘）；改变棋盘尺寸的确认语改为「切换到 %1x%1？此操作将会清空棋盘和所有分析。」。
 - 回归稳定性：本轮全量回归出现一次瞬时失败（其余套件均 PASS），随后连续 3 次全量运行均 `ALL TEST SUITES PASSED`；判断为临时资源/时序波动，继续观察。
 - 新对局对话框对齐：`选择黑白（我）`、`执黑`/`执白`（对应 NewGameDialog.chooseBlackWhite/playBlack/playWhite），其余贴目/让子/棋盘尺寸沿用已有中文。
+- 选点延迟显示（原版 SetDelayShowCandidates）：Settings 新增「选点延迟（秒）」，落子/切局面后暂时隐藏选点列表与热图，延迟结束再显示；配置持久化，`ui_panels_test` 增加往返断言。后续只补原版已有功能，不再新增原版没有的入口。

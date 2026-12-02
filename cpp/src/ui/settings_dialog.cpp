@@ -7,6 +7,7 @@
 #include <QHBoxLayout>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QDoubleSpinBox>
 #include <QSpinBox>
 #include <QVBoxLayout>
 
@@ -50,6 +51,12 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   rankMoves_->setSpecialValueText(QStringLiteral("all"));
   rankMoves_->setValue(values.rankMoves);
 
+  candidateDelay_ = new QDoubleSpinBox(this);
+  candidateDelay_->setRange(0.0, 10.0);
+  candidateDelay_->setSingleStep(0.5);
+  candidateDelay_->setDecimals(1);
+  candidateDelay_->setValue(values.candidateDelaySeconds);
+
   autoPlayDelay_ = new QSpinBox(this);
   autoPlayDelay_->setRange(100, 10000);
   autoPlayDelay_->setSingleStep(100);
@@ -77,6 +84,7 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   form->addRow(QStringLiteral("Suggestion circles"), suggestions_);
   form->addRow(QStringLiteral("Quality marks (last N)"), rankMoves_);
   form->addRow(QStringLiteral("Auto-play delay"), autoPlayDelay_);
+  form->addRow(QStringLiteral("Candidate delay (s)"), candidateDelay_);
   form->addRow(QStringLiteral("Auto-save folder"), dirRow);
 
   auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -97,6 +105,7 @@ SettingsDialog::Values SettingsDialog::values() const {
   result.suggestionLimit = suggestions_->value();
   result.rankMoves = rankMoves_->value();
   result.autoPlayDelayMs = autoPlayDelay_->value();
+  result.candidateDelaySeconds = candidateDelay_->value();
   result.autoSaveDir = autoSaveDir_->text().trimmed();
   return result;
 }

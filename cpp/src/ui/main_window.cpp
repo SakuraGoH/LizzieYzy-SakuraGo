@@ -284,6 +284,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   fontScalePercent_ = settings.value(QStringLiteral("view/fontScalePercent"), 100).toInt();
   suggestionLimit_ = settings.value(QStringLiteral("view/suggestionLimit"), 5).toInt();
   autoPlayDelayMs_ = settings.value(QStringLiteral("engine/autoPlayDelay"), 800).toInt();
+  candidateDelaySeconds_ = settings.value(QStringLiteral("view/candidateDelay"), 0.0).toDouble();
   autoSaveDir_ = settings.value(QStringLiteral("save/dir"), QString()).toString();
   renderer_->setMarginFactor(marginPercent_ / 100.0);
   renderer_->setFontScale(fontScalePercent_ / 100.0);
@@ -292,6 +293,18 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   clockTimer_ = new QTimer(this);
   clockTimer_->setInterval(1000);
   connect(clockTimer_, &QTimer::timeout, this, &MainWindow::onClockTick);
+  candidateDelayTimer_ = new QTimer(this);
+  candidateDelayTimer_->setSingleShot(true);
+  connect(candidateDelayTimer_, &QTimer::timeout, this, [this]() {
+    suppressCandidates_ = false;
+    if (!lastAnalysis_.moves.empty()) {
+      renderer_->setAnalysis(lastAnalysis_);
+      if (candidates_) candidates_->setAnalysis(lastAnalysis_);
+      if (floatBoard_ && floatBoard_->isVisible()) {
+        floatBoard_->renderer()->setAnalysis(lastAnalysis_);
+      }
+    }
+  });
   // Keep the menu order of the original: File, Game, View, Engine, Help.
   {
     const QStringList order = {QStringLiteral("&File"), QStringLiteral("&Game"),
@@ -626,6 +639,7 @@ void MainWindow::createMenus() {
     values.marginPercent = marginPercent_;
     values.fontScalePercent = fontScalePercent_;
     values.suggestionLimit = suggestionLimit_;
+    values.candidateDelaySeconds = candidateDelaySeconds_;
     values.rankMoves = QSettings().value(QStringLiteral("view/rankMoves"), 0).toInt();
     values.autoSaveDir = autoSaveDir_;
     values.autoPlayDelayMs = autoPlayDelayMs_;
@@ -643,6 +657,8 @@ void MainWindow::createMenus() {
     QSettings().setValue(QStringLiteral("view/rankMoves"), result.rankMoves);
     autoSaveDir_ = result.autoSaveDir;
     autoPlayDelayMs_ = result.autoPlayDelayMs;
+    candidateDelaySeconds_ = result.candidateDelaySeconds;
+    QSettings().setValue(QStringLiteral("view/candidateDelay"), candidateDelaySeconds_);
     QSettings().setValue(QStringLiteral("engine/autoPlayDelay"), autoPlayDelayMs_);
     renderer_->setMarginFactor(marginPercent_ / 100.0);
     updateMoveRanks();

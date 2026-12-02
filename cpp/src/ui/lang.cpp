@@ -478,6 +478,7 @@ Lang::Lang() {
       // Form rows
       {QStringLiteral("Analysis interval"), QString::fromUtf8("分析间隔")},
       {QStringLiteral("Auto-play delay"), QString::fromUtf8("自动对弈间隔")},
+      {QStringLiteral("Candidate delay (s)"), QString::fromUtf8("选点延迟（秒）")},
       {QStringLiteral("Auto-save folder"), QString::fromUtf8("自动保存目录")},
       {QStringLiteral("Black"), QString::fromUtf8("黑")},
       {QStringLiteral("Black engine"), QString::fromUtf8("黑方引擎")},
