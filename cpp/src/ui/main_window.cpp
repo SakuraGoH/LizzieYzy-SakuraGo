@@ -36,6 +36,7 @@
 #include <QMessageBox>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QScreen>
 #include <QSettings>
 #include <QShortcut>
 #include <QSysInfo>
