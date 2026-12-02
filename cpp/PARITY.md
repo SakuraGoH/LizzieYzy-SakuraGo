@@ -37,6 +37,7 @@ not applicable (external service or platform specific), ❌ not ported.
 
 | Java area | Status | Notes |
 |---|---|---|
+| Variation preview | ✅ | hovering a candidate shows that candidate's PV (鼠标悬停显示变化图) |
 | BoardRenderer | ⏳ | freehand drawing, board/stones/coords/candidates/markups/territory/heatmap/hover with ghost stone and focus ring/PV/quality marks/flip, pass marker, player names, editor drag painting, moving stones and a gradient fallback for pure stones; remaining decorations are cosmetic |
 | LizzieFrame (main window) | ✅ | menus, docks, toolbars, shortcuts, drag&drop, recent files, geometry and dock layout persistence |
 | FloatBoard | ✅ | `ui/float_board` |

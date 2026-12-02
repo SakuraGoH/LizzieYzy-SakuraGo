@@ -361,7 +361,18 @@ void BoardRenderer::setShowPv(bool show) {
 
 void BoardRenderer::drawPv(QPainter& p) {
   if (!showPv_ || analysis_.moves.empty() || !board_) return;
-  const std::vector<QString>& pv = analysis_.moves.front().pv;
+  // Hovering a candidate shows that candidate's variation (原版：鼠标悬停显示变化图).
+  const MoveInfo* chosen = &analysis_.moves.front();
+  if (hover_) {
+    for (const MoveInfo& candidate : analysis_.moves) {
+      const auto point = lizzie::gtpToPoint(candidate.move, board_->width(), board_->height());
+      if (point && point->x() == hover_->x() && point->y() == hover_->y()) {
+        chosen = &candidate;
+        break;
+      }
+    }
+  }
+  const std::vector<QString>& pv = chosen->pv;
   if (pv.empty()) return;
   Stone color = board_->blacksTurn() ? Stone::Black : Stone::White;
   std::vector<std::pair<int, int>> placed;

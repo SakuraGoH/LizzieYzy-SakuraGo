@@ -1,0 +1,32 @@
+# 原版功能清单（对照用）
+
+范围：Java 版 `DisplayStrings_zh_CN.properties` 与 GUI 类中可本地复现的功能。
+只列**尚未完成**或**部分完成**的条目；已完成项见 `PARITY.md`。
+
+| 原版功能 | 原版入口/键 | C++ 状态 | 说明 |
+| --- | --- | --- | --- |
+| 闪电分析（全局 Ctrl+B / 部分 / 所有分支） | `Menu.flashAnalyzeAllGame` 等 | ❌ | 使用 KataGo analysis 引擎（非 GTP），需要独立连接与批量回填 |
+| 闪电分析设置 / 规则设置 | `AnalysisSettings`、`SetAnalysisRules` | ❌ | 引擎命令、单步计算量、规则、自动退出/预加载 |
+| 棋谱查询（野狐在线） / 公开棋谱查询 | `FoxKifuDownload`、`Menu.shareSearch` | ❌（在线） | 依赖野狐/作者服务；本地已有棋谱浏览器 |
+| 变化图回放间隔 | `Menu.setReplayInterval`、`ConfigDialog2.lblVariationReplayInterval` | ❌ | 原版按间隔逐手显示变化图 |
+| 鼠标悬停显示变化图（含不刷新） | `Menu.showVariationOnMouse`、`noRefreshOnMouse` | ⏳ | 已支持悬停时切换显示对应候选的 PV；回放/不刷新未做 |
+| 选点延迟显示 | `SetDelayShowCandidates` | ✅ | 本轮前已完成 |
+| 选点信息显示顺序自定义 | `SuggestionInfoOrderSettings`、`Menu.customInfoOrdr` | ❌ | 可调整候选列顺序 |
+| 统计阈值（胜率/目数波动） | `StatisticsThreshold` | ❌ | 目前质量标记阈值固定 10 |
+| 坐标样式（默认/含 I/野狐/纯数字） | `ConfigDialog2.SpecialCoords*` | ❌ | 目前仅默认（跳过 I） |
+| 显示变化图剩余计算量 / 最低值 | `lblShowPvVisits`、`lblPvVisitsLimit` | ❌ | 候选上显示 visits 已有，PV 剩余计算量未做 |
+| 显示胜率/目数曲线（胜率/目数/全部） | `lblShowWinRateOrScoreLeadLine` | ⏳ | 目前仅胜率曲线 |
+| 面板背景模糊程度 | `lblBackgroundFilter` | ❌ | 纯视觉 |
+| 引擎快速切换 | `lblEngineFastSwitch` | ⏳ | 下拉切换引擎，但需重启引擎 |
+| 多盘引擎对局数 | `Menu.changeEngineGameNumbers` | ❌ | 多盘/工作区未提供对局数设置 |
+| 顺序结束（延迟） | `ContributeSettings.lblEnableSlowShutdown` | ❌ | 分布式跑谱附属功能 |
+| 自由让子（KataGo） | `NewGameDialog.useFreeHandicap` | ⏳ | 引擎侧有 `setFreeHandicap`，新对局界面未暴露 |
+| 新对局时间设置（读秒/加秒/包干/每手增加） | `NewGameDialog.kataTime.*` | ⏳ | 时间设置对话框已支持基本项 |
+| 五子棋模式 | `ConfigDialog2.lblGomoku` | ❌ | 可选玩法，非围棋分析必需 |
+| 胜率图鼠标悬停信息 | `lblShowMouseOverWinrateGraph` | ❌ | 纯辅助信息 |
+| 变化图提取死子 | `lblVariationRemoveDeadChain` | ❌ | 变化图显示细节 |
+
+## 约定
+
+- 只新增上表（或 `PARITY.md`）中**原版存在**的功能，不再另造入口。
+- 在线服务类（跑谱贡献、分布式训练、野狐棋谱查询）保持 💬 说明，不引入私有服务依赖。
