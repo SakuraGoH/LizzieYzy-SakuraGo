@@ -28,6 +28,7 @@ TsumegoDialog::TsumegoDialog(const QString& directory, QWidget* parent)
   auto* layout = new QVBoxLayout(this);
   auto* row = new QHBoxLayout();
   dirEdit_ = new QLineEdit(directory_, this);
+  dirEdit_->setPlaceholderText(QStringLiteral("Problem folder (sgf or images)"));
   auto* browse = new QPushButton(QStringLiteral("Browse..."), this);
   auto* refresh = new QPushButton(QStringLiteral("Refresh"), this);
   row->addWidget(dirEdit_);
