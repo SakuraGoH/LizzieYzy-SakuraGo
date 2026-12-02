@@ -38,6 +38,7 @@ class SettingsDialog : public QDialog {
     bool removeDeadInPv = false;
     bool pvHoverFreeze = false;
     int backgroundBlur = 0;
+    bool gomoku = false;
     QString autoSaveDir;
   };
 
@@ -68,6 +69,7 @@ class SettingsDialog : public QDialog {
   QCheckBox* removeDeadInPv_ = nullptr;
   QCheckBox* pvHoverFreeze_ = nullptr;
   QSpinBox* backgroundBlur_ = nullptr;
+  QCheckBox* gomoku_ = nullptr;
   QLineEdit* autoSaveDir_ = nullptr;
 };
 

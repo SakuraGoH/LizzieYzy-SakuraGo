@@ -84,6 +84,9 @@ class Board {
   std::uint64_t hash() const { return data().hash; }
 
   bool place(int x, int y, Stone color);
+  /** Gomoku mode: placing never captures. */
+  void setNoCapture(bool noCapture) { noCapture_ = noCapture; }
+  bool noCapture() const { return noCapture_; }
   bool pass(Stone color);
   bool undo() { return history_.undo(); }
   bool redo() { return history_.redo(); }
@@ -109,6 +112,7 @@ class Board {
   int width_;
   int height_;
   BoardHistory history_;
+  bool noCapture_ = false;
 };
 
 }  // namespace lizzie

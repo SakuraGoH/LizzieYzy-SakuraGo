@@ -325,6 +325,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   pvHoverFreeze_ = settings.value(QStringLiteral("view/pvHoverFreeze"), false).toBool();
   renderer_->setPvHoverFreeze(pvHoverFreeze_);
   backgroundBlur_ = settings.value(QStringLiteral("view/backgroundBlur"), 0).toInt();
+  gomoku_ = settings.value(QStringLiteral("view/gomoku"), false).toBool();
   renderer_->setBackgroundBlur(backgroundBlur_);
   if (graph_) graph_->setShowHoverInfo(graphHoverInfo_);
   renderer_->setCoordinateStyle(static_cast<BoardRenderer::CoordinateStyle>(coordinateStyle_));
@@ -543,6 +544,7 @@ void MainWindow::applyTreeToBoard() {
     }
   }
   renderer_->setBoard(&board_);
+  board_.setNoCapture(gomoku_);
   renderer_->setMarkups(tree_.markups(tree_.currentId()));
   renderer_->setPassMove(tree_.node(tree_.currentId()).pass);
   renderer_->setPlayerNames(QString::fromStdString(info_.playerBlack),
@@ -828,6 +830,7 @@ void MainWindow::createMenus() {
     values.removeDeadInPv = removeDeadInPv_;
     values.pvHoverFreeze = pvHoverFreeze_;
     values.backgroundBlur = backgroundBlur_;
+    values.gomoku = gomoku_;
     values.rankMoves = QSettings().value(QStringLiteral("view/rankMoves"), 0).toInt();
     values.autoSaveDir = autoSaveDir_;
     values.autoPlayDelayMs = autoPlayDelayMs_;
@@ -873,6 +876,9 @@ void MainWindow::createMenus() {
     backgroundBlur_ = result.backgroundBlur;
     renderer_->setBackgroundBlur(backgroundBlur_);
     QSettings().setValue(QStringLiteral("view/backgroundBlur"), backgroundBlur_);
+    gomoku_ = result.gomoku;
+    QSettings().setValue(QStringLiteral("view/gomoku"), gomoku_);
+    applyTreeToBoard();
     QSettings().setValue(QStringLiteral("view/winrateThreshold"), winrateThreshold_);
     QSettings().setValue(QStringLiteral("view/scoreThreshold"), scoreThreshold_);
     updateMoveRanks();
@@ -2958,6 +2964,25 @@ void MainWindow::restartAnalysisIfNeeded() {
 
 void MainWindow::setStatus(const QString& english) {
   if (statusWinrate_) statusWinrate_->setText(Lang::instance().t(english));
+}
+
+bool MainWindow::isGomokuWin(int x, int y, Stone color) const {
+  if (!board_.isValid(x, y) || board_.at(x, y) != color) return false;
+  static const int dirs[4][2] = {{1, 0}, {0, 1}, {1, 1}, {1, -1}};
+  for (const auto& dir : dirs) {
+    int count = 1;
+    for (const int sign : {1, -1}) {
+      int cx = x + dir[0] * sign;
+      int cy = y + dir[1] * sign;
+      while (board_.isValid(cx, cy) && board_.at(cx, cy) == color) {
+        ++count;
+        cx += dir[0] * sign;
+        cy += dir[1] * sign;
+      }
+    }
+    if (count >= 5) return true;
+  }
+  return false;
 }
 
 void MainWindow::onCandidateOrder() {

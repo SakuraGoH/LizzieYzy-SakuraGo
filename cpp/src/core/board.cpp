@@ -176,7 +176,7 @@ bool Board::placeInternal(int x, int y, Stone color, bool dummy) {
   const int dx[4] = {1, -1, 0, 0};
   const int dy[4] = {0, 0, 1, -1};
   int captured = 0;
-  for (int d = 0; d < 4; ++d) {
+  for (int d = 0; d < 4 && !noCapture_; ++d) {
     const int nx = x + dx[d];
     const int ny = y + dy[d];
     if (!isValid(nx, ny)) continue;
@@ -184,7 +184,7 @@ bool Board::placeInternal(int x, int y, Stone color, bool dummy) {
   }
 
   // Suicide: own chain must still have a liberty after the captures.
-  if (countLiberties(x, y, stones) == 0) return false;
+  if (!noCapture_ && countLiberties(x, y, stones) == 0) return false;
 
   if (color == Stone::Black) next.blackCaptures += captured;
   else next.whiteCaptures += captured;

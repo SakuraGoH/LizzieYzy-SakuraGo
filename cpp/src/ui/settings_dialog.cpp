@@ -52,6 +52,9 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   rankMoves_->setSpecialValueText(QStringLiteral("all"));
   rankMoves_->setValue(values.rankMoves);
 
+  gomoku_ = new QCheckBox(QStringLiteral("Gomoku mode"), this);
+  gomoku_->setChecked(values.gomoku);
+
   backgroundBlur_ = new QSpinBox(this);
   backgroundBlur_->setRange(0, 24);
   backgroundBlur_->setValue(values.backgroundBlur);
@@ -149,6 +152,7 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   layout->addWidget(graphHoverInfo_);
   layout->addWidget(removeDeadInPv_);
   layout->addWidget(pvHoverFreeze_);
+  layout->addWidget(gomoku_);
   form->addRow(QStringLiteral("Auto-save folder"), dirRow);
 
   auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -181,6 +185,7 @@ SettingsDialog::Values SettingsDialog::values() const {
   result.removeDeadInPv = removeDeadInPv_->isChecked();
   result.pvHoverFreeze = pvHoverFreeze_->isChecked();
   result.backgroundBlur = backgroundBlur_->value();
+  result.gomoku = gomoku_->isChecked();
   result.autoSaveDir = autoSaveDir_->text().trimmed();
   return result;
 }

@@ -143,6 +143,16 @@ int main() {
     const TimeControl none;
     check(!none.enabled() && none.describe() == "none", "disabled time control");
 
+  Board gomoku(9, 9);
+  gomoku.setNoCapture(true);
+  gomoku.place(4, 4, Stone::White);
+  gomoku.place(3, 4, Stone::Black);
+  gomoku.place(5, 4, Stone::Black);
+  gomoku.place(4, 3, Stone::Black);
+  gomoku.place(4, 5, Stone::Black);
+  check(gomoku.at(4, 4) == Stone::White, "gomoku mode keeps captured stones");
+  check(gomoku.data().blackCaptures == 0, "gomoku mode records no captures");
+
   TimeControl absolute;
   absolute.system = TimeControl::System::Absolute;
   absolute.mainTimeSec = 600;
