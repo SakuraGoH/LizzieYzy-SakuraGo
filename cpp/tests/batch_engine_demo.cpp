@@ -71,7 +71,7 @@ int main(int argc, char** argv) {
   QObject::connect(&guard, &QTimer::timeout, []() { QCoreApplication::quit(); });
   guard.start(300000);
 
-  batch.start(400, true);
+  batch.start(1200, true);
   app.exec();
   batch.stop();
 
@@ -81,7 +81,30 @@ int main(int argc, char** argv) {
   }
   std::printf("analyzed=%d nodes-with-winrate=%d\n", analyzed, winrates);
   engine.stop();
-  const bool ok = analyzed > 0 && winrates >= 3;
+  // Second phase: create a variation and analyse every branch (startAll).
+  tree.goTo(tree.mainLine()[3]);
+  tree.play(8, 8, lizzie::Stone::Black);
+  int analyzedAll = -1;
+  lizzie::BatchAnalysis batchAll(&engine, &tree);
+  QObject::connect(&batchAll, &lizzie::BatchAnalysis::finished, [&](int count) {
+    analyzedAll = count;
+    QCoreApplication::quit();
+  });
+  QTimer guardAll;
+  guardAll.setSingleShot(true);
+  QObject::connect(&guardAll, &QTimer::timeout, []() { QCoreApplication::quit(); });
+  guardAll.start(300000);
+  batchAll.startAll(800);
+  app.exec();
+  batchAll.stop();
+  int allWinrates = 0;
+  for (int id = 0; id < tree.nodeCount(); ++id) {
+    if (tree.winrate(id) >= 0.0) ++allWinrates;
+  }
+  std::printf("all-branches analyzed=%d nodes-with-winrate=%d total-nodes=%d\n", analyzedAll,
+              allWinrates, tree.nodeCount());
+
+  const bool ok = analyzed > 0 && winrates >= 3 && analyzedAll == tree.nodeCount();
   std::printf(ok ? "BATCH ENGINE DEMO PASSED\n" : "BATCH ENGINE DEMO FAILED\n");
   return ok ? 0 : 5;
 }

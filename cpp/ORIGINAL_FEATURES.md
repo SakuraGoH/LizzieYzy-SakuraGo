@@ -18,8 +18,8 @@
 | 显示胜率/目数曲线（胜率/目数/全部） | `lblShowWinRateOrScoreLeadLine` | ✅ | 设置→曲线内容（胜率/目数/全部），目数曲线按黑方目差绘制 |
 | 面板背景模糊程度 | `lblBackgroundFilter` | ❌ | 纯视觉 |
 | 引擎快速切换 | `lblEngineFastSwitch` | ✅ | 工具条下拉切换引擎时自动停止旧引擎并启动所选引擎 |
-| 多盘引擎对局数 | `Menu.changeEngineGameNumbers` | ❌ | 多盘/工作区未提供对局数设置 |
-| 顺序结束（延迟） | `ContributeSettings.lblEnableSlowShutdown` | ❌ | 分布式跑谱附属功能 |
+| 多盘引擎对局数 | `Menu.changeEngineGameNumbers` | ➖ | 原版针对多盘引擎循环对局；本实现多盘为独立副盘、各自启停，不适用统一对局数 |
+| 顺序结束（延迟） | `ContributeSettings.lblEnableSlowShutdown` | ➖ | 分布式跑谱附属功能，未引入在线跑谱 |
 | 自由让子（KataGo） | `NewGameDialog.useFreeHandicap` | ✅ | 新对局对话框勾选后使用 set_free_handicap，否则 fixed_handicap |
 | 时间设置（读秒/加秒/包干/每手增加） | `NewGameDialog.kataTime.*`、`AdvanceTimeSettings` | ✅ | 新对局与 Game→时间设置均可选 读秒制/加秒制/包干制/不使用，含每手增加 |
 | 五子棋模式 | `ConfigDialog2.lblGomoku` | ❌ | 可选玩法，非围棋分析必需 |
