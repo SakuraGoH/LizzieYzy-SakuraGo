@@ -427,3 +427,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 打开在线链接：文件菜单新增「打开在线链接…」（Q 键），用 QtNetwork 下载 SGF 文本并走 applySgfText 载入，失败提示；补充快捷键说明与断言。
 - 文件菜单快捷键：O 打开、Ctrl+S/S 保存、Ctrl+Shift+S 纯净棋谱、Ctrl+Alt+S 纯净分支、Alt+S 棋盘截图、Shift+Alt+S 胜率图、Shift+C 复制棋盘、Ctrl+C/V 复制/粘贴棋谱；帮助列表与 smoke 断言同步。
 - 小棋盘截图/复制：文件菜单新增「保存小棋盘截图…」「复制小棋盘到剪贴板」，快捷键 Shift+S / Alt+C；浮动棋盘未显示时提示「当前没有显示小棋盘」（原版 saveSubBoardHint）。
+- 帮助菜单收尾：Manual 改为原版措辞（打开 README），关于对话框改为版本/GPL/源代码的中文说明，快捷键说明补齐 V/J/G/R/Alt+M/Alt+Z/Ctrl+W/Ctrl+Alt+↑↓/Enter/Ctrl+B/O/Q 等条目。

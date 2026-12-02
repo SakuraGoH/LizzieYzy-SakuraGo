@@ -1653,7 +1653,7 @@ void MainWindow::createMenus() {
   QMenu* helpMenu = menuBar()->addMenu(QStringLiteral("&Help"));
   helpMenu->addAction(QStringLiteral("KataGo website"), this, []() {
     QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/lightvector/KataGo")));
-  });  helpMenu->addAction(QStringLiteral("Manual (online)"), this, []() {
+  });  helpMenu->addAction(QStringLiteral("Manual"), this, []() {
     QDesktopServices::openUrl(
         QUrl(QStringLiteral("https://github.com/SakuraGoH/LizzieYzy-SakuraGo#readme")));
   });  helpMenu->addAction(QStringLiteral("Device info"), this, [this]() {
@@ -1674,21 +1674,33 @@ void MainWindow::createMenus() {
         QStringLiteral("End / Home   jump to the end / start"),
         QStringLiteral("Ctrl+Up / Ctrl+Down   forward / back 10 moves"),
         QStringLiteral("Space   start / pause the analysis"),
+        QStringLiteral("V   try a move"),
         QStringLiteral("P   pass"),
         QStringLiteral("C   show / hide coordinates"),
         QStringLiteral("M   show / hide move numbers"),
+        QStringLiteral("Alt+M   show all move numbers in the branch"),
         QStringLiteral("U   show / hide the suggestion list"),
         QStringLiteral("F   show / hide AI suggestions on the board"),
+        QStringLiteral("J   cycle the next-move hint"),
+        QStringLiteral("G   refresh the hovered variation"),
+        QStringLiteral("R   replay the hovered variation"),
+        QStringLiteral("Alt+Z   toggle the floating board"),
+        QStringLiteral("Ctrl+W   toggle the large winrate graph"),
+        QStringLiteral("Ctrl+Alt+Up / Down   flip horizontally / vertically"),
         QStringLiteral("I   edit the game information"),
         QStringLiteral("Ctrl+T   show / hide comment node colours"),
         QStringLiteral("E   GTP console"),
         QStringLiteral("N   play against the engine"),
+        QStringLiteral("Enter   play the best move"),
+        QStringLiteral("Ctrl+B   flash-analyse the whole game"),
         QStringLiteral("Alt+W   show / hide the winrate graph"),
         QStringLiteral("1-9   show the variation of the numbered candidate"),
         QStringLiteral("[ / ]   adjust the board margin"),
         QStringLiteral("Delete / Backspace   delete the current move"),
         QStringLiteral("Ctrl+Z   undo"),
+        QStringLiteral("O   open SGF"),
         QStringLiteral("Ctrl+N / O / S   new / open / save"),
+        QStringLiteral("Q   open an SGF URL"),
         QStringLiteral("Ctrl+Q   count score"),
     };
     QString text;
@@ -1702,9 +1714,11 @@ void MainWindow::createMenus() {
         QUrl(QStringLiteral("https://github.com/SakuraGoH/LizzieYzy-SakuraGo/releases")));
   });  helpMenu->addAction(QStringLiteral("About"), this, [this]() {
     const QString text =
-        QStringLiteral("LizzieYzy C++ port\nVersion ") + QStringLiteral(LIZZIE_VERSION) +
-        QStringLiteral("\nrules, game tree, SGF/GIB, GTP analysis, engine match/PK, "
-                       "Fox protocol, readboard, tsumego.");
+        Lang::instance().t(QStringLiteral("LizzieYzy C++ port")) + QLatin1Char('\n') +
+        Lang::instance().t(QStringLiteral("Version")) + QLatin1Char(' ') +
+        QStringLiteral(LIZZIE_VERSION) + QStringLiteral("\nGPL-3.0\n") +
+        Lang::instance().t(QStringLiteral("Source:")) + QLatin1Char(' ') +
+        QStringLiteral("https://github.com/SakuraGoH/LizzieYzy-SakuraGo");
     QMessageBox::about(this, QStringLiteral("About"), text);
   });
 }
