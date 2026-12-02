@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.12 — stability and verification
+
+- The candidate table now lists every engine candidate (up to 200) instead of five.
+- Tsumego dialog creates its problem folder and hints the accepted file types.
+- Restored windows that no longer intersect the primary screen are recentred.
+- Tests: Fox dialog screenshot, English dialog screenshots (--english) and a 300-move
+  navigation case in game_tree_test.
+
 ## 0.5.11 — menus and file shortcuts
 
 - File menu: open an SGF from a URL (Q), original shortcuts (O, Ctrl+S/S, Ctrl+C/V,
