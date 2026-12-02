@@ -7,7 +7,7 @@
 | --- | --- | --- | --- |
 | 闪电分析（全局 Ctrl+B / 当前分支 / 所有分支） | `Menu.flashAnalyzeAllGame` 等 | ✅ | 三个入口均用 GTP 批量分析实现（全局 Ctrl+B、当前分支、所有分支）；独立 analysis 引擎设置未做 |
 | 闪电分析设置 / 规则设置 | `AnalysisSettings`、`SetAnalysisRules` | ✅ | Game→闪电分析设置…：分析引擎命令（预加载用）、单步计算量、规则、自动退出、预加载、覆盖已有分析 |
-| 棋谱查询（野狐在线） / 公开棋谱查询 | `FoxKifuDownload`、`Menu.shareSearch` | ❌（在线） | 依赖野狐/作者服务；本地已有棋谱浏览器 |
+| 棋谱查询（野狐在线） / 公开棋谱查询 | `PrivateKifuSearch`、`PublicKifuSearch`、`Menu.shareSearch` | ➖ | 依赖 lizzieyzy.cn 服务与 Socket 查询协议，未引入外部服务 |
 | 变化图回放间隔 | `Menu.setReplayInterval`、`ConfigDialog2.lblVariationReplayInterval` | ✅ | 设置→变化图回放间隔（100–3000ms），R 键按该间隔逐手回放 |
 | 鼠标悬停显示变化图（含不刷新） | `Menu.showVariationOnMouse`、`noRefreshOnMouse` | ✅ | 悬停切换候选 PV；可选「不刷新」（G 刷新） |
 | 选点延迟显示 | `SetDelayShowCandidates` | ✅ | 本轮前已完成 |
