@@ -304,6 +304,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     restoreGeometry(settings.value(QStringLiteral("window/geometry")).toByteArray());
     restoreState(settings.value(QStringLiteral("window/state")).toByteArray());
   }
+  // Do not start off-screen when the saved layout referenced a monitor that is gone.
+  const QRect available = QGuiApplication::primaryScreen()
+                              ? QGuiApplication::primaryScreen()->availableGeometry()
+                              : QRect(0, 0, 1280, 800);
+  if (!available.isEmpty() && !geometry().intersects(available)) {
+    resize(available.size() * 0.85);
+    move(available.center() - rect().center());
+  }
   renderer_->setZoom(settings.value(QStringLiteral("view/zoom"), 1.0).toDouble());
   if (settings.value(QStringLiteral("view/onTop"), false).toBool()) {
     setWindowFlag(Qt::WindowStaysOnTopHint, true);
