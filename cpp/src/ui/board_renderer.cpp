@@ -718,7 +718,7 @@ void BoardRenderer::drawSuggestions(QPainter& p) {
   if (!board_ || analysis_.moves.empty()) return;
 
   QFont font = p.font();
-  font.setPointSizeF(std::max(7.0, cell_ * 0.3 * fontScale_));
+  font.setPointSizeF(std::max(6.5, cell_ * 0.17 * fontScale_));
   font.setBold(true);
   if (!Theme::instance().fontName.isEmpty()) font.setFamily(Theme::instance().fontName);
 
@@ -730,33 +730,41 @@ void BoardRenderer::drawSuggestions(QPainter& p) {
     if (board_->at(coord->x(), coord->y()) != Stone::Empty) continue;
 
     const QPointF c = pointFromCoord(coord->x(), coord->y());
-    const double radius = cell_ * (i == 0 ? 0.42 : 0.34);
-    const int alpha = i == 0 ? 210 : std::max(70, 150 - i * 22);
-    QColor fill = (i == 0) ? QColor(0, 200, 255, alpha) : QColor(20, 160, 210, alpha);
+    const double radius = cell_ * (i == 0 ? 0.48 : 0.40);
+    const int alpha = i == 0 ? 220 : std::max(90, 170 - i * 20);
+    QColor fill = (i == 0) ? QColor(0, 160, 230, alpha) : QColor(20, 140, 200, alpha);
     p.setPen(Qt::NoPen);
     p.setBrush(fill);
     p.drawEllipse(c, radius, radius);
 
+    // Winrate / visits / score lead, stacked inside the circle.
     p.setFont(font);
-    p.setPen(QColor(255, 255, 255, 235));
-    // Candidate number inside the circle.
-    p.drawText(QRectF(c.x() - radius, c.y() - radius, radius * 2, radius * 2), Qt::AlignCenter,
-               QString::number(i + 1));
+    p.setPen(QColor(255, 255, 255, 245));
+    const QString winrate = QStringLiteral("%1%").arg(m.winrate * 100.0, 0, 'f', 2);
+    const QString visits = QString::number(m.visits);
+    const QString score = QStringLiteral("%1").arg(m.scoreMean, 0, 'f', 2);
+    const double lineHeight = radius * 2.0 / 3.2;
+    const double top = c.y() - radius;
+    p.drawText(QRectF(c.x() - radius, top + lineHeight * 0.15, radius * 2, lineHeight),
+               Qt::AlignCenter, winrate);
+    p.drawText(QRectF(c.x() - radius, top + lineHeight * 1.15, radius * 2, lineHeight),
+               Qt::AlignCenter, visits);
+    p.drawText(QRectF(c.x() - radius, top + lineHeight * 2.15, radius * 2, lineHeight),
+               Qt::AlignCenter, score);
 
-    // Two-decimal winrate and score lead below the circle.
-    QFont infoFont = font;
-    infoFont.setBold(false);
-    infoFont.setPointSizeF(std::max(6.0, cell_ * 0.18 * fontScale_));
-    p.setFont(infoFont);
-    p.setPen(QColor(25, 25, 25));
-    const double winrate = m.winrate * 100.0;
-    const QString winrateText = QStringLiteral("%1%").arg(winrate, 0, 'f', 2);
-    const QString scoreText = QStringLiteral("%1").arg(m.scoreMean, 0, 'f', 2);
-    const double lineHeight = std::max(9.0, cell_ * 0.2);
-    p.drawText(QRectF(c.x() - cell_ * 0.5, c.y() + radius + 1, cell_, lineHeight),
-               Qt::AlignHCenter | Qt::AlignTop, winrateText);
-    p.drawText(QRectF(c.x() - cell_ * 0.5, c.y() + radius + 1 + lineHeight, cell_, lineHeight),
-               Qt::AlignHCenter | Qt::AlignTop, scoreText);
+    // Candidate number at the top-right corner of the circle.
+    const double badgeRadius = std::max(6.0, cell_ * 0.13);
+    const QPointF badge(c.x() + radius * 0.78, c.y() - radius * 0.78);
+    p.setPen(Qt::NoPen);
+    p.setBrush(QColor(240, 140, 0, 240));
+    p.drawEllipse(badge, badgeRadius, badgeRadius);
+    QFont badgeFont = font;
+    badgeFont.setPointSizeF(std::max(6.0, cell_ * 0.15 * fontScale_));
+    p.setFont(badgeFont);
+    p.setPen(QColor(255, 255, 255));
+    p.drawText(QRectF(badge.x() - badgeRadius, badge.y() - badgeRadius, badgeRadius * 2,
+                      badgeRadius * 2),
+               Qt::AlignCenter, QString::number(i + 1));
   }
 }
 

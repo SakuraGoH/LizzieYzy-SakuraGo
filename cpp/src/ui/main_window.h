@@ -124,6 +124,8 @@ class MainWindow : public QMainWindow {
   void onClearBoard();
   void onLoadEngine();
   void onStopEngine();
+  void onBoardSizeDialog();
+  void appendEngineLog(const QString& line);
   void onStartSelectedEngine();
   void onNewGameDialog();
   void onEngineMatch();
@@ -212,6 +214,7 @@ class MainWindow : public QMainWindow {
   VariationTreeWidget* variation_ = nullptr;
   FloatBoardDialog* floatBoard_ = nullptr;
   GtpConsoleDialog* consoleDialog_ = nullptr;
+  QStringList engineLog_;
   QString sgfPath_;
   QMenu* recentMenu_ = nullptr;
   QLabel* statusEngine_ = nullptr;

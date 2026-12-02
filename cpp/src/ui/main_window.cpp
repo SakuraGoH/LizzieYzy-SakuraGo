@@ -1915,6 +1915,8 @@ void MainWindow::createMenus() {
     add(setupMenu, QStringLiteral("Theme settings..."));
     add(setupMenu, QStringLiteral("Engine parameters..."));
     add(setupMenu, QStringLiteral("Time settings..."));
+    setupMenu->addAction(QStringLiteral("Board size..."), this,
+                         &MainWindow::onBoardSizeDialog);
   }
   analysisMenu->setEnabled(true);
   analysisMenu->menuAction()->setEnabled(true);
@@ -2040,6 +2042,17 @@ void MainWindow::createBottomBar() {
   add(QStringLiteral("Coordinates"), [&click]() { click(QStringLiteral("Show coordinates")); });
   add(QStringLiteral("Auto play"), [&click]() { click(QStringLiteral("Auto play")); });
 }
+class DropDownComboBox : public QComboBox {
+ public:
+  using QComboBox::QComboBox;
+  void showPopup() override {
+    QComboBox::showPopup();
+    if (QWidget* popup = view()->window()) {
+      popup->move(mapToGlobal(QPoint(0, height())));
+    }
+  }
+};
+
 void MainWindow::createToolBar() {
   QToolBar* toolbar = addToolBar(QStringLiteral("Main"));
   toolbar->setObjectName(QStringLiteral("mainToolBar"));
@@ -2058,7 +2071,7 @@ void MainWindow::createToolBar() {
                      &MainWindow::onForward);
   toolbar->addAction(QStringLiteral("Resign"), this, [this]() { onResign(); });
   toolbar->addSeparator();
-  engineCombo_ = new QComboBox(toolbar);
+  engineCombo_ = new DropDownComboBox(toolbar);
   engineCombo_->setMinimumWidth(160);
   toolbar->addWidget(engineCombo_);
   toolbar->addAction(icon(QStringLiteral("open.png")), QStringLiteral("Open SGF"), this,
@@ -2264,6 +2277,12 @@ void MainWindow::onClearBoard() {
   updateStatus();
 }
 
+void MainWindow::appendEngineLog(const QString& line) {
+  engineLog_ << line;
+  while (engineLog_.size() > 4000) engineLog_.removeFirst();
+  if (consoleDialog_) consoleDialog_->appendLine(line);
+}
+
 void MainWindow::onStopEngine() {
   analyzing_ = false;
   if (analyzeAction_) analyzeAction_->setChecked(false);
@@ -2274,6 +2293,40 @@ void MainWindow::onStopEngine() {
   if (consoleDialog_) consoleDialog_->setEngine(nullptr);
   if (statusEngine_) statusEngine_->setText(QStringLiteral("no engine"));
   setStatus(QStringLiteral("engine stopped"));
+}
+
+void MainWindow::onBoardSizeDialog() {
+  QDialog dialog(this);
+  dialog.setWindowTitle(QStringLiteral("Board size"));
+  auto* layout = new QVBoxLayout(&dialog);
+  auto* form = new QFormLayout();
+  layout->addLayout(form);
+  auto* width = new QSpinBox(&dialog);
+  width->setRange(3, 25);
+  width->setValue(tree_.width());
+  auto* height = new QSpinBox(&dialog);
+  height->setRange(3, 25);
+  height->setValue(tree_.height());
+  form->addRow(QStringLiteral("Width"), width);
+  form->addRow(QStringLiteral("Height"), height);
+  auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+  layout->addWidget(buttons);
+  connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+  connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+  if (dialog.exec() != QDialog::Accepted) return;
+  const int w = width->value();
+  const int h = height->value();
+  if (w < 3 || h < 3) return;
+  if (engine_) engine_->stop();
+  tree_.setSize(w, h);
+  applyTreeToBoard();
+  if (graph_) graph_->clear();
+  if (candidates_) candidates_->clear();
+  renderer_->clearAnalysis();
+  syncEnginePosition();
+  restartAnalysisIfNeeded();
+  updateStatus();
+  setStatus(QStringLiteral("board size: %1 x %2").arg(w).arg(h));
 }
 
 void MainWindow::onLoadEngine() {

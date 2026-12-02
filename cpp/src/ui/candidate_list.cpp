@@ -91,6 +91,7 @@ void CandidateList::setColumnOrder(const QVector<int>& order) {
 
 void CandidateList::setAnalysis(const AnalysisInfo& info) {
   const int count = std::min<int>(60, static_cast<int>(info.moves.size()));
+  table_->setUpdatesEnabled(false);
   table_->setRowCount(count);
   for (int row = 0; row < count; ++row) {
     const MoveInfo& move = info.moves[static_cast<std::size_t>(row)];
@@ -106,9 +107,15 @@ void CandidateList::setAnalysis(const AnalysisInfo& info) {
     }
     cells << pvText;
     for (int column = 0; column < 5; ++column) {
-      table_->setItem(row, column, new QTableWidgetItem(cells.at(order_.at(column))));
+      const QString text = cells.at(order_.at(column));
+      if (QTableWidgetItem* item = table_->item(row, column)) {
+        item->setText(text);
+      } else {
+        table_->setItem(row, column, new QTableWidgetItem(text));
+      }
     }
   }
+  table_->setUpdatesEnabled(true);
 }
 
 }  // namespace lizzie::ui
