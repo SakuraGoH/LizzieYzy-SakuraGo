@@ -400,6 +400,34 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
       }
     }
   });
+  installShortcut(QKeySequence(Qt::Key_N), [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == QStringLiteral("Play against engine")) {
+        action->trigger();
+        return;
+      }
+    }
+  });
+  installShortcut(QKeySequence(Qt::ALT | Qt::Key_W), [this]() {
+    if (auto* dock = findChild<QDockWidget*>(QStringLiteral("winrateDock"))) {
+      dock->setVisible(!dock->isVisible());
+    }
+  });
+  for (int n = 1; n <= 9; ++n) {
+    installShortcut(QKeySequence(Qt::Key_0 + n), [this, n]() {
+      renderer_->setPvCandidateIndex(renderer_->pvCandidateIndex() == n - 1 ? -1 : n - 1);
+    });
+  }
+  installShortcut(QKeySequence(Qt::Key_BracketLeft), [this]() {
+    marginPercent_ = std::max(2, marginPercent_ - 1);
+    renderer_->setMarginFactor(marginPercent_ / 100.0);
+    QSettings().setValue(QStringLiteral("view/marginPercent"), marginPercent_);
+  });
+  installShortcut(QKeySequence(Qt::Key_BracketRight), [this]() {
+    marginPercent_ = std::min(12, marginPercent_ + 1);
+    renderer_->setMarginFactor(marginPercent_ / 100.0);
+    QSettings().setValue(QStringLiteral("view/marginPercent"), marginPercent_);
+  });
   Lang::instance().localize(this);
 }
 
@@ -1328,6 +1356,10 @@ void MainWindow::createMenus() {
         QStringLiteral("F   show / hide AI suggestions on the board"),
         QStringLiteral("I   edit the game information"),
         QStringLiteral("E   GTP console"),
+        QStringLiteral("N   play against the engine"),
+        QStringLiteral("Alt+W   show / hide the winrate graph"),
+        QStringLiteral("1-9   show the variation of the numbered candidate"),
+        QStringLiteral("[ / ]   adjust the board margin"),
         QStringLiteral("Delete / Backspace   delete the current move"),
         QStringLiteral("Ctrl+Z   undo"),
         QStringLiteral("Ctrl+N / O / S   new / open / save"),

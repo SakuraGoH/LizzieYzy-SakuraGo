@@ -50,6 +50,8 @@ class BoardRenderer : public QWidget {
   void setShowPlayerNames(bool show);
   void setPlayerNames(const QString& black, const QString& white);
   void setShowPv(bool show);
+  void setPvCandidateIndex(int index);
+  int pvCandidateIndex() const { return pvIndex_; }
   void setFlipped(bool flipped);
   bool isFlipped() const { return flipped_; }
   void setShowMoveRanks(bool show);
@@ -128,6 +130,7 @@ class BoardRenderer : public QWidget {
   bool showOwnershipHeatmap_ = false;
   std::optional<QPoint> hint_;
   bool showPv_ = false;
+  int pvIndex_ = -1;
   bool showPlayerNames_ = false;
   QString playerBlack_;
   QString playerWhite_;

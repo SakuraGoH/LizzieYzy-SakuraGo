@@ -200,6 +200,11 @@ void BoardRenderer::drawStarPoints(QPainter& p) {
   }
 }
 
+void BoardRenderer::setPvCandidateIndex(int index) {
+  pvIndex_ = index;
+  update();
+}
+
 void BoardRenderer::setShowSuggestions(bool show) {
   showSuggestions_ = show;
   update();
