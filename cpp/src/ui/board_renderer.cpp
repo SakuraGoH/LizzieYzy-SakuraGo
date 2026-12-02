@@ -287,23 +287,25 @@ void BoardRenderer::drawCoordinates(QPainter& p) {
   const int n = board_->width();
   const int m = board_->height();
   QFont font = p.font();
-  font.setPointSizeF(std::max(7.0, margin_ * 0.42 * fontScale_));
+  font.setPointSizeF(std::max(6.0, cell_ * 0.12 * fontScale_));
   if (!Theme::instance().fontName.isEmpty()) font.setFamily(Theme::instance().fontName);
   p.setFont(font);
   p.setPen(QColor(30, 30, 30, 220));
 
   const double band = margin_;
-  const double topBandY = boardRect_.y() + band * 0.05;
-  const double bottomBandY = boardRect_.y() + boardRect_.height() - band * 0.55;
-  const double leftBandX = boardRect_.x() + band * 0.03;
-  const double rightBandX = boardRect_.x() + boardRect_.width() - band * 0.52;
+  const double topBandY = boardRect_.y() + band * 0.02;
+  const double bottomBandY = boardRect_.y() + boardRect_.height() - band * 0.52;
+  const double leftBandX = boardRect_.x() - band * 0.02;
+  const double rightBandX = boardRect_.x() + boardRect_.width() - band * 0.48;
 
   for (int i = 0; i < n; ++i) {
     const int column = flipX() ? n - 1 - i : i;
     const QString letter = columnLabel(column, coordinateStyle_);
     const QPointF t = pointFromCoord(column, 0);
-    p.drawText(QRectF(t.x() - cell_ / 2, topBandY, cell_, band * 0.5), Qt::AlignCenter, letter);
-    p.drawText(QRectF(t.x() - cell_ / 2, bottomBandY, cell_, band * 0.5), Qt::AlignCenter, letter);
+    p.drawText(QRectF(t.x() - cell_ / 2, topBandY, cell_, band * 0.48), Qt::AlignCenter,
+               letter);
+    p.drawText(QRectF(t.x() - cell_ / 2, bottomBandY, cell_, band * 0.48), Qt::AlignCenter,
+               letter);
   }
   for (int j = 0; j < m; ++j) {
     const int row = flipY() ? m - 1 - j : j;
@@ -311,8 +313,10 @@ void BoardRenderer::drawCoordinates(QPainter& p) {
                             coordinateStyle_ == CoordinateStyle::NumberFromTop;
     const QString number = QString::number(rowFromTop ? row + 1 : m - row);
     const QPointF t = pointFromCoord(0, row);
-    p.drawText(QRectF(leftBandX, t.y() - cell_ / 2, band * 0.5, cell_), Qt::AlignCenter, number);
-    p.drawText(QRectF(rightBandX, t.y() - cell_ / 2, band * 0.5, cell_), Qt::AlignCenter, number);
+    p.drawText(QRectF(leftBandX, t.y() - cell_ / 2, band * 0.48, cell_), Qt::AlignRight,
+               number);
+    p.drawText(QRectF(rightBandX, t.y() - cell_ / 2, band * 0.48, cell_), Qt::AlignLeft,
+               number);
   }
 }
 
@@ -731,11 +735,13 @@ void BoardRenderer::drawSuggestions(QPainter& p) {
 
     const QPointF c = pointFromCoord(coord->x(), coord->y());
     const double radius = cell_ * (i == 0 ? 0.48 : 0.40);
-    const int alpha = i == 0 ? 220 : std::max(90, 170 - i * 20);
-    QColor fill = (i == 0) ? QColor(0, 160, 230, alpha) : QColor(20, 140, 200, alpha);
-    p.setPen(Qt::NoPen);
+    // Original look: the best move is a strong blue disc, alternatives fade out.
+    const QColor fill = (i == 0) ? QColor(0, 110, 220, 240)
+                                 : QColor(90, 170, 230, std::max(80, 200 - i * 24));
+    p.setPen(QPen(QColor(255, 255, 255, 200), std::max(1.0, cell_ * 0.02)));
     p.setBrush(fill);
     p.drawEllipse(c, radius, radius);
+    p.setPen(Qt::NoPen);
 
     // Winrate / visits / score lead, stacked inside the circle.
     p.setFont(font);

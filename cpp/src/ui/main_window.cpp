@@ -1532,10 +1532,7 @@ void MainWindow::createMenus() {
       consoleDialog_ = new GtpConsoleDialog(engine_.get(), this);
     }
     consoleDialog_->setEngine(engine_.get());
-    if (engine_) {
-      connect(engine_.get(), &Leelaz::logLine, consoleDialog_, &GtpConsoleDialog::appendLine,
-              Qt::UniqueConnection);
-    }
+    for (const QString& line : engineLog_) consoleDialog_->appendLine(line);
     consoleDialog_->show();
     consoleDialog_->raise();
     consoleDialog_->activateWindow();
@@ -3299,11 +3296,9 @@ bool MainWindow::startEngine(const QString& command, int width, int height, doub
   if (command.trimmed().isEmpty()) return false;
   engine_ = std::make_unique<Leelaz>(this);
   engine_->setAnalyzeOwnership(heatmapEnabled_);
-  if (consoleDialog_) {
-    consoleDialog_->setEngine(engine_.get());
-    connect(engine_.get(), &Leelaz::logLine, consoleDialog_, &GtpConsoleDialog::appendLine,
-            Qt::UniqueConnection);
-  }
+  connect(engine_.get(), &Leelaz::logLine, this,
+          [this](const QString& line) { appendEngineLog(line); });
+  if (consoleDialog_) consoleDialog_->setEngine(engine_.get());
   connect(engine_.get(), &Leelaz::analysis, this, &MainWindow::onAnalysis);
   connect(engine_.get(), &Leelaz::genmoveReady, this, &MainWindow::onGenmove);
   connect(engine_.get(), &Leelaz::stopped, this, [this]() {

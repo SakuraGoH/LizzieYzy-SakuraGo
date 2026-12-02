@@ -192,6 +192,8 @@ Lang::Lang() {
       {QStringLiteral("&Analysis"), QString::fromUtf8("分析(&A)")},
       {QStringLiteral("&Edit"), QString::fromUtf8("编辑(&E)")},
       {QStringLiteral("&Sync"), QString::fromUtf8("同步(&S)")},
+      {QStringLiteral("Sub-board"), QString::fromUtf8("小棋盘")},
+      {QStringLiteral("Enlarge sub-board"), QString::fromUtf8("放大小棋盘")},
       {QStringLiteral("&Setup"), QString::fromUtf8("设置(&T)")},
       {QStringLiteral("Delete current move"), QString::fromUtf8("删除当前手")},
       {QStringLiteral("Game info..."), QString::fromUtf8("棋局信息…")},
