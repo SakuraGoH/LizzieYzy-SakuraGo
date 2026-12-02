@@ -317,6 +317,7 @@ Lang::Lang() {
       {QStringLiteral("Move quality marks"), QString::fromUtf8("落子评价标记")},
       {QStringLiteral("Always"), QString::fromUtf8("是")},
       {QStringLiteral("Only while playing"), QString::fromUtf8("仅对局时")},
+      {QStringLiteral("Last move only"), QString::fromUtf8("显示最后一手")},
       {QStringLiteral("Never"), QString::fromUtf8("否")},
       {QStringLiteral("New game..."), QString::fromUtf8("新对局…")},
       {QStringLiteral("New independent board..."), QString::fromUtf8("新建浮动小棋盘…")},

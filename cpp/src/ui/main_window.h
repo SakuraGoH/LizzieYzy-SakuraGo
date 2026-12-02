@@ -235,7 +235,7 @@ class MainWindow : public QMainWindow {
   bool branchNumbersFromOne_ = false;
   bool showAllBranchNumbers_ = false;
   bool showMoveRanks_ = false;
-  int moveRanksMode_ = 2;
+  int moveRanksMode_ = 3;
   bool playAgainstEngine_ = false;
   Stone engineColor_ = Stone::White;
   std::unique_ptr<ReadBoardClient> readBoard_;

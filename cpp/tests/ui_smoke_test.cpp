@@ -54,6 +54,8 @@ int main(int argc, char** argv) {
       }
     }
     check(foundCoordsAction, "show coordinates action localised");
+
+
   }
 
   if (auto* toolbar = window.findChild<QToolBar*>()) {

@@ -1454,7 +1454,7 @@ void MainWindow::createMenus() {
   ranksGroup->setExclusive(true);
   const QStringList rankLabels = {QStringLiteral("Always"), QStringLiteral("Only while playing"),
                                   QStringLiteral("Never")};
-  moveRanksMode_ = QSettings().value(QStringLiteral("view/moveRanksMode"), 2).toInt();
+  moveRanksMode_ = QSettings().value(QStringLiteral("view/moveRanksMode"), 3).toInt();
   for (int i = 0; i < rankLabels.size(); ++i) {
     auto* rankAction = ranksMenu->addAction(rankLabels.at(i));
     rankAction->setCheckable(true);
@@ -1678,7 +1678,7 @@ void MainWindow::onNewGame() {
 
 void MainWindow::updateMoveRanks() {
   std::map<std::pair<int, int>, std::pair<QString, QColor>> ranks;
-  showMoveRanks_ = moveRanksMode_ == 0 ||
+  showMoveRanks_ = moveRanksMode_ == 0 || moveRanksMode_ == 2 ||
                      (moveRanksMode_ == 1 && (playAgainstEngine_ || autoPlayMode_));
   if (showMoveRanks_) {
     const std::vector<int> path = tree_.pathTo(tree_.currentId());
