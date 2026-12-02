@@ -90,7 +90,7 @@ void CandidateList::setColumnOrder(const QVector<int>& order) {
 }
 
 void CandidateList::setAnalysis(const AnalysisInfo& info) {
-  const int count = std::min<int>(5, static_cast<int>(info.moves.size()));
+  const int count = std::min<int>(200, static_cast<int>(info.moves.size()));
   table_->setRowCount(count);
   for (int row = 0; row < count; ++row) {
     const MoveInfo& move = info.moves[static_cast<std::size_t>(row)];
