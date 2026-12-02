@@ -67,3 +67,25 @@ readboard protocol, GTP transport, Leelaz wrapper, UI panels, UI engine round
 trip, Fox UI, teardown, record browser, smoke (45 assertions), plus a feidao end-to-end demo.
 Real-engine runs (`engine_analyze`, `engine_options`, `ui_real_engine_demo`,
 `feidao_engine_demo`) are executed manually against KataGo.
+
+## Java GUI class coverage
+
+The 132 Java GUI classes are either ported directly or replaced by a Qt equivalent.
+The main mappings for classes that do not have a one-to-one C++ file:
+
+| Java GUI classes | C++ equivalent | Status |
+|---|---|---|
+| LizzieFrame, Menu, Controller, BottomToolbar | `ui/main_window` | ✅ |
+| BoardRenderer, FloatBoard(Renderer), BoardToast | `ui/board_renderer`, `ui/float_board`, status bar | ✅ |
+| MoveListFrame, AnalysisPartGame, PVTable, WinrateGraph, EstimateResults | `ui/move_list`, `ui/candidate_list`, `ui/winrate_graph`, score dialog | ✅ |
+| ConfigDialog2, AnalysisSettings, EngineParameter, LoadEngine, MoreEngines, ChooseMoreEngine | settings / engine manager / parameters dialogs | ✅ |
+| EnginePkConfig, NewEngineGameDialog, NewGameDialog, GameInfoDialog, MovenumberDialog, Input* | game info, go-to-move and new-game dialogs | ✅ |
+| CaptureTsumeGoFrame/Settings, BrowserFrame (tsumego) | tsumego dialog with capture and browser | ✅ |
+| ReadBoard*, GtpConsolePane, CommandHistoryDialog | readboard and GTP console dialogs | ✅ |
+| DeviceInfoDialog, FirstUseSettings, CheckVersion, Manual, EngineFailedMessage | system information, first-use, update link, online manual, engine failure dialog | ✅ |
+| DrawPainting | freehand drawing (View -> Draw on board) | ✅ |
+| IndependentMainBoard, IndependentSubBoard, InputIndependent* | independent boards + tabbed board workspace | ✅ |
+| FoxDirectWindow, FoxSgfsLauncher, BrowserFrame, OnlineDialog, AnalysisFrame, AnalysisTable | record browser, batch analysis dialog, release page | ⏳/➖ |
+| Contribute*, EditShareFrame, BatchShareFrame, JIMSendTextPane, JPaintTextPane | local HTML/image/CSV exports | ➖ external server |
+| AwareScaled, DemoScrollBarUI, ModifiedFlowLayout, JFont* | Qt layout/fonts/DPI handling | ✅ (toolkit replacement) |
+| DoubleDocument, IntDocument, KomiDocument, Discribe, AutoPlay, GetEngineLine, Loggin | Qt widgets / `ui/game_tree` / logging | ✅ |
