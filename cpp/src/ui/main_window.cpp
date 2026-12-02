@@ -107,7 +107,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
                                           .arg(QDateTime::currentDateTime().toString(
                                               QStringLiteral("yyyyMMdd_hhmmss"))));
     if (shot.copy(clipped).save(path, "PNG")) {
-      statusWinrate_->setText(QStringLiteral("saved %1").arg(QFileInfo(path).fileName()));
+      statusWinrate_->setText(Lang::instance().t(QStringLiteral("saved %1")).arg(QFileInfo(path).fileName()));
     }
   });
 
@@ -254,7 +254,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         engine_->clearBoard();
       }
     }
-    statusWinrate_->setText(QStringLiteral("fox: %1x%1, komi %2").arg(size).arg(komi));
+    statusWinrate_->setText(Lang::instance().t(QStringLiteral("fox: %1x%1, komi %2")).arg(size).arg(komi));
   });
   connect(fox_, &FoxBridge::aiTurn, this, &MainWindow::onFoxAiTurn);
   connect(fox_, &FoxBridge::gameEnded, this, [this]() {
@@ -481,7 +481,7 @@ void MainWindow::createMenus() {
         QStringLiteral("PNG image (*.png)"));
     if (path.isEmpty()) return;
     if (renderer_->grab().save(path, "PNG")) {
-      statusWinrate_->setText(QStringLiteral("saved %1").arg(QFileInfo(path).fileName()));
+      statusWinrate_->setText(Lang::instance().t(QStringLiteral("saved %1")).arg(QFileInfo(path).fileName()));
     }
   });
   fileMenu->addAction(QStringLiteral("Copy board image"), this,
@@ -493,7 +493,7 @@ void MainWindow::createMenus() {
         QStringLiteral("PNG image (*.png)"));
     if (path.isEmpty()) return;
     if (graph_->grab().save(path, "PNG")) {
-      statusWinrate_->setText(QStringLiteral("saved %1").arg(QFileInfo(path).fileName()));
+      statusWinrate_->setText(Lang::instance().t(QStringLiteral("saved %1")).arg(QFileInfo(path).fileName()));
     }
   });
   fileMenu->addAction(QStringLiteral("Open save folder"), this, [this]() {
@@ -555,7 +555,7 @@ void MainWindow::createMenus() {
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
     file.write(sgfTextPureForPath(tree_.pathTo(tree_.currentId())).toUtf8());
-    statusWinrate_->setText(QStringLiteral("saved %1 (branch)").arg(QFileInfo(path).fileName()));
+    statusWinrate_->setText(Lang::instance().t(QStringLiteral("saved %1 (branch)")).arg(QFileInfo(path).fileName()));
   })->setShortcut(QKeySequence(QStringLiteral("Ctrl+Alt+S")));
   fileMenu->addAction(QStringLiteral("Save pure SGF (no comments)..."), this, [this]() {
     const QString path = QFileDialog::getSaveFileName(
@@ -565,7 +565,7 @@ void MainWindow::createMenus() {
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
     file.write(sgfTextPure().toUtf8());
-    statusWinrate_->setText(QStringLiteral("saved %1 (pure)").arg(QFileInfo(path).fileName()));
+    statusWinrate_->setText(Lang::instance().t(QStringLiteral("saved %1 (pure)")).arg(QFileInfo(path).fileName()));
   })->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+S")));
   fileMenu->addAction(QStringLiteral("Save SGF..."), this, &MainWindow::onSaveSgf)
       ->setShortcut(QKeySequence::Save);
@@ -868,7 +868,7 @@ void MainWindow::createMenus() {
       const auto point = lizzie::gtpToPoint(best.move, tree_.width(), tree_.height());
       if (point) {
         renderer_->setHint(point);
-        statusWinrate_->setText(QStringLiteral("hint: %1 (%2%)")
+        statusWinrate_->setText(Lang::instance().t(QStringLiteral("hint: %1 (%2%)"))
                                     .arg(best.move)
                                     .arg(best.winrate * 100.0, 0, 'f', 1));
       }
@@ -1821,7 +1821,7 @@ void MainWindow::onBatchAnalysis() {
   if (!ok) return;
   batch_ = std::make_unique<BatchAnalysis>(engine_.get(), &tree_, this);
   connect(batch_.get(), &BatchAnalysis::progress, this, [this](int index, int total) {
-    statusWinrate_->setText(QStringLiteral("batch analysis %1/%2").arg(index).arg(total));
+    statusWinrate_->setText(Lang::instance().t(QStringLiteral("batch analysis %1/%2")).arg(index).arg(total));
   });
   connect(batch_.get(), &BatchAnalysis::finished, this, [this](int analyzed) {
     statusWinrate_->setText(
@@ -1853,7 +1853,7 @@ void MainWindow::onExportReport() {
       QStringLiteral("HTML (*.html)"));
   if (path.isEmpty()) return;
   if (exportReportTo(path)) {
-    statusWinrate_->setText(QStringLiteral("report saved to %1").arg(QFileInfo(path).fileName()));
+    statusWinrate_->setText(Lang::instance().t(QStringLiteral("report saved to %1")).arg(QFileInfo(path).fileName()));
   }
 }
 
@@ -1929,7 +1929,7 @@ QString MainWindow::saveAutoSgf() {
   QFile file(path);
   if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return QString();
   file.write(sgfText().toUtf8());
-  statusWinrate_->setText(QStringLiteral("auto-saved %1").arg(QFileInfo(path).fileName()));
+  statusWinrate_->setText(Lang::instance().t(QStringLiteral("auto-saved %1")).arg(QFileInfo(path).fileName()));
   return path;
 }
 
@@ -2055,7 +2055,7 @@ void MainWindow::onManageEngines() {
     engineCombo_->setCurrentIndex(config_.defaultEngineIndex());
     engineCombo_->setEnabled(!config_.engines.isEmpty());
   }
-  statusWinrate_->setText(QStringLiteral("saved %1 engines").arg(config_.engines.size()));
+  statusWinrate_->setText(Lang::instance().t(QStringLiteral("saved %1 engines")).arg(config_.engines.size()));
 }
 
 void MainWindow::openSgfFile(const QString& path) {
@@ -2129,7 +2129,7 @@ void MainWindow::onChooseTheme() {
     qApp->setFont(QFont(uiFont, qApp->font().pointSize()));
   }
   renderer_->update();
-  statusWinrate_->setText(QStringLiteral("theme: %1").arg(choice));
+  statusWinrate_->setText(Lang::instance().t(QStringLiteral("theme: %1")).arg(choice));
 }
 
 void MainWindow::onOpenSgf() {
@@ -2191,7 +2191,7 @@ void MainWindow::openGibPath(const QString& path) {
   renderer_->clearAnalysis();
   if (candidates_) candidates_->clear();
   if (graph_) graph_->clear();
-  statusWinrate_->setText(QStringLiteral("loaded GIB: %1 moves").arg(tree_.moveNumber()));
+  statusWinrate_->setText(Lang::instance().t(QStringLiteral("loaded GIB: %1 moves")).arg(tree_.moveNumber()));
   setWindowTitle(QStringLiteral("LizzieYzy C++ - %1").arg(QFileInfo(path).fileName()));
   rememberRecent(path);
 }
@@ -2268,7 +2268,7 @@ bool MainWindow::applySgfText(const QString& text) {
   renderer_->clearAnalysis();
   if (candidates_) candidates_->clear();
   if (graph_) graph_->clear();
-  statusWinrate_->setText(QStringLiteral("loaded %1 moves").arg(board_.moveNumber()));
+  statusWinrate_->setText(Lang::instance().t(QStringLiteral("loaded %1 moves")).arg(board_.moveNumber()));
   return true;
 }
 
@@ -2349,7 +2349,7 @@ void MainWindow::onSaveSgf() {
   file.write(QByteArray::fromStdString(text));
   sgfPath_ = path;
   rememberRecent(path);
-  statusWinrate_->setText(QStringLiteral("saved %1").arg(QFileInfo(path).fileName()));
+  statusWinrate_->setText(Lang::instance().t(QStringLiteral("saved %1")).arg(QFileInfo(path).fileName()));
 }
 
 void MainWindow::onMatchMove(int number, Stone color, const QString& move) {
@@ -2360,7 +2360,7 @@ void MainWindow::onMatchMove(int number, Stone color, const QString& move) {
   }
   applyTreeToBoard();
   updateStatus();
-  statusWinrate_->setText(QStringLiteral("move %1  %2 %3")
+  statusWinrate_->setText(Lang::instance().t(QStringLiteral("move %1  %2 %3"))
                               .arg(number)
                               .arg(color == Stone::Black ? QStringLiteral("B") : QStringLiteral("W"))
                               .arg(move));
@@ -2591,7 +2591,7 @@ void MainWindow::onAnalysis(const AnalysisInfo& info) {
         if (variation_) variation_->refresh();
       }
     }
-    statusWinrate_->setText(QStringLiteral("%1 %2%  visits %3")
+    statusWinrate_->setText(Lang::instance().t(QStringLiteral("%1 %2%  visits %3"))
                                 .arg(best.move)
                                 .arg(best.winrate * 100.0, 0, 'f', 1)
                                 .arg(best.visits));
@@ -2749,7 +2749,7 @@ void MainWindow::setBoardSize(int size) {
   syncEnginePosition();
   restartAnalysisIfNeeded();
   updateStatus();
-  statusWinrate_->setText(QStringLiteral("board size %1x%1").arg(size));
+  statusWinrate_->setText(Lang::instance().t(QStringLiteral("board size %1x%1")).arg(size));
 }
 
 QString MainWindow::gameStatisticsForTest() const { return gameStatistics(); }
@@ -2965,7 +2965,7 @@ void MainWindow::setFakeAnalysisForTest() {
   if (commentView_) {
     commentView_->setPlainText(QString::fromStdString(tree_.comment(tree_.currentId())));
   }
-  statusWinrate_->setText(QStringLiteral("Q16 61.2%  visits 2681 (sample)"));
+  statusWinrate_->setText(Lang::instance().t(QStringLiteral("Q16 61.2%  visits 2681 (sample)")));
   if (statusLead_) statusLead_->setText(QStringLiteral("B+3.4"));
   if (graph_) {
     const double values[] = {50.0, 52.5, 51.0, 55.0, 58.0, 60.0, 59.0, 61.2};

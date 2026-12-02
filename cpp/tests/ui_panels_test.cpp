@@ -13,6 +13,7 @@
 #include "ui/engine_parameters_dialog.h"
 #include "ui/move_list.h"
 #include "ui/settings_dialog.h"
+#include "ui/lang.h"
 #include "ui/variation_tree.h"
 #include "ui/winrate_graph.h"
 
@@ -105,6 +106,16 @@ int main(int argc, char** argv) {
   lizzie::ui::EngineParametersDialog parametersDialog(parameters);
   check(parametersDialog.values().maxVisits == 500, "engine parameters round trip");
   check(!parametersDialog.values().pondering, "engine parameters pondering");
+
+  lizzie::ui::CandidateList candidateTable;
+  lizzie::ui::Lang::instance().localize(&candidateTable);
+  if (auto* table = candidateTable.findChild<QTableWidget*>()) {
+    check(table->columnCount() >= 2 && table->horizontalHeaderItem(0) &&
+              table->horizontalHeaderItem(0)->text() == QString::fromUtf8("手"),
+          "table headers are translated");
+  } else {
+    check(false, "candidate table present for header check");
+  }
 
   std::printf(failures == 0 ? "ALL TESTS PASSED\n" : "SOME TESTS FAILED\n");
   return failures == 0 ? 0 : 1;

@@ -12,6 +12,8 @@
 #include <QRadioButton>
 #include <QSettings>
 #include <QTabWidget>
+#include <QTableWidget>
+#include <QTableWidgetItem>
 #include <QTranslator>
 #include <QLibraryInfo>
 #include <QWidget>
@@ -67,6 +69,30 @@ void translateGroupBox(QGroupBox* group, const QHash<QString, QString>& map, boo
     group->setProperty(kEnglishProperty, source);
   }
   group->setTitle(chinese ? map.value(source, source) : source);
+}
+
+void translateTableHeaders(QTableWidget* table, const QHash<QString, QString>& map, bool chinese) {
+  if (!table) return;
+  const QString key = QString::fromLatin1(kEnglishProperty) + QStringLiteral("_headers");
+  QStringList source = table->property(key.toUtf8().constData()).toStringList();
+  if (source.size() != table->columnCount()) {
+    source.clear();
+    for (int column = 0; column < table->columnCount(); ++column) {
+      const QTableWidgetItem* item = table->horizontalHeaderItem(column);
+      source << (item ? item->text() : QString());
+    }
+    table->setProperty(key.toUtf8().constData(), source);
+  }
+  for (int column = 0; column < table->columnCount() && column < source.size(); ++column) {
+    if (source.at(column).isEmpty()) continue;
+    const QString text = chinese ? map.value(source.at(column), source.at(column))
+                                 : source.at(column);
+    if (table->horizontalHeaderItem(column)) {
+      table->horizontalHeaderItem(column)->setText(text);
+    } else {
+      table->setHorizontalHeaderItem(column, new QTableWidgetItem(text));
+    }
+  }
 }
 
 void translateDock(QDockWidget* dock, const QHash<QString, QString>& map, bool chinese) {
@@ -269,6 +295,33 @@ Lang::Lang() {
       {QStringLiteral("set a time control first"), QString::fromUtf8("请先设置时间规则")},
       {QStringLiteral("SGF copied to clipboard"), QString::fromUtf8("SGF 已复制到剪贴板")},
       {QStringLiteral("time out"), QString::fromUtf8("超时")},
+      {QStringLiteral("auto-saved %1"), QString::fromUtf8("已自动保存 %1")},
+      {QStringLiteral("batch analysis %1/%2"), QString::fromUtf8("批量分析 %1/%2")},
+      {QStringLiteral("board size %1x%1"), QString::fromUtf8("棋盘尺寸 %1x%1")},
+      {QStringLiteral("fox: %1x%1, komi %2"), QString::fromUtf8("野狐：%1x%1，贴目 %2")},
+      {QStringLiteral("hint: %1 (%2%)"), QString::fromUtf8("提示：%1（%2%）")},
+      {QStringLiteral("loaded %1 moves"), QString::fromUtf8("已载入 %1 手")},
+      {QStringLiteral("loaded GIB: %1 moves"), QString::fromUtf8("已载入 GIB：%1 手")},
+      {QStringLiteral("move %1  %2 %3"), QString::fromUtf8("第 %1 手  %2 %3")},
+      {QStringLiteral("report saved to %1"), QString::fromUtf8("报告已保存到 %1")},
+      {QStringLiteral("saved %1"), QString::fromUtf8("已保存 %1")},
+      {QStringLiteral("saved %1 (branch)"), QString::fromUtf8("已保存 %1（分支）")},
+      {QStringLiteral("saved %1 (pure)"), QString::fromUtf8("已保存 %1（纯净）")},
+      {QStringLiteral("saved %1 engines"), QString::fromUtf8("已保存 %1 个引擎")},
+      {QStringLiteral("theme: %1"), QString::fromUtf8("主题：%1")},
+      {QStringLiteral("%1 %2%  visits %3"), QString::fromUtf8("%1 %2%  访问 %3")},
+
+      // Table headers
+      {QStringLiteral("File"), QString::fromUtf8("文件")},
+      {QStringLiteral("Analyzed"), QString::fromUtf8("已分析")},
+      {QStringLiteral("Avg winrate"), QString::fromUtf8("平均胜率")},
+      {QStringLiteral("Move"), QString::fromUtf8("手")},
+      {QStringLiteral("Score"), QString::fromUtf8("得分")},
+      {QStringLiteral("Visits"), QString::fromUtf8("访问数")},
+      {QStringLiteral("PV"), QString::fromUtf8("主要变化")},
+      {QStringLiteral("Name"), QString::fromUtf8("名称")},
+      {QStringLiteral("Command"), QString::fromUtf8("命令")},
+      {QStringLiteral("Default"), QString::fromUtf8("默认")},
 
       // Dialog titles
       {QStringLiteral("Batch analysis (multiple SGF)"), QString::fromUtf8("批量分析（多个 SGF）")},
@@ -403,6 +456,9 @@ void Lang::localize(QWidget* root) const {
     translateTextWidget(button, zh_, chinese);
   }
   for (QLabel* label : root->findChildren<QLabel*>()) translateTextWidget(label, zh_, chinese);
+  for (QTableWidget* table : root->findChildren<QTableWidget*>()) {
+    translateTableHeaders(table, zh_, chinese);
+  }
   for (QTabWidget* tabs : root->findChildren<QTabWidget*>()) {
     for (int i = 0; i < tabs->count(); ++i) {
       const QString tab = tabs->tabText(i);
