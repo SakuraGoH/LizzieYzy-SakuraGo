@@ -396,3 +396,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 第 30 轮：版本 **0.5.7**（原版快捷键全套、试下、回放、曲线切换、PV 计算量、坐标样式、统计阈值等）；20 套件全 PASS（52 项 smoke），打包与 drop-in 验证 PASS，发布目录 `--version` 0.5.7。
 - 自由让子：新对局对话框新增「自由让子（仅支持 KataGo）」复选框；勾选时引擎收到 `set_free_handicap <点位>`，未勾选时按让子数发送 `fixed_handicap N`。
 - 引擎快速切换：工具条引擎下拉在已加载引擎时改选其他引擎，会立即停止旧引擎并启动所选引擎（原版 lblEngineFastSwitch）。
+- 时间制式：TimeControl 新增 System（读秒/加秒/包干/无），时间设置对话框可选择制式并显示对应字段；加秒使用 `kata-time_settings fischer`；`rules_test` 增加包干/加秒命令断言。

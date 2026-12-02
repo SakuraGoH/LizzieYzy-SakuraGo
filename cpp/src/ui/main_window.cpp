@@ -1827,6 +1827,14 @@ void MainWindow::onTimeSettings() {
   auto* form = new QFormLayout();
   layout->addLayout(form);
 
+  auto* systemBox = new QComboBox(&dialog);
+  systemBox->addItem(QStringLiteral("No time control"), 0);
+  systemBox->addItem(QStringLiteral("Byo-yomi"), 1);
+  systemBox->addItem(QStringLiteral("Fischer"), 2);
+  systemBox->addItem(QStringLiteral("Absolute"), 3);
+  systemBox->setCurrentIndex(
+      std::clamp(static_cast<int>(timeControl_.effectiveSystem()), 0, 3));
+
   auto* mainMinutes = new QSpinBox(&dialog);
   mainMinutes->setRange(0, 600);
   mainMinutes->setSuffix(QStringLiteral(" min"));
@@ -1841,9 +1849,25 @@ void MainWindow::onTimeSettings() {
   byoCount->setRange(0, 20);
   byoCount->setValue(timeControl_.byoCount);
 
+  auto* incrementSeconds = new QSpinBox(&dialog);
+  incrementSeconds->setRange(0, 600);
+  incrementSeconds->setSuffix(QStringLiteral(" s"));
+  incrementSeconds->setValue(timeControl_.incrementSec);
+
+  form->addRow(QStringLiteral("Time control"), systemBox);
   form->addRow(QStringLiteral("Main time"), mainMinutes);
   form->addRow(QStringLiteral("Byo-yomi time"), byoSeconds);
   form->addRow(QStringLiteral("Byo-yomi periods"), byoCount);
+  form->addRow(QStringLiteral("Increment"), incrementSeconds);
+
+  const auto syncEnabled = [=](int index) {
+    mainMinutes->setEnabled(index != 0);
+    byoSeconds->setEnabled(index == 1);
+    byoCount->setEnabled(index == 1);
+    incrementSeconds->setEnabled(index == 2);
+  };
+  connect(systemBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, syncEnabled);
+  syncEnabled(systemBox->currentIndex());
 
   auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
   layout->addWidget(buttons);
@@ -1851,9 +1875,21 @@ void MainWindow::onTimeSettings() {
   connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
 
   if (dialog.exec() != QDialog::Accepted) return;
-  timeControl_.mainTimeSec = mainMinutes->value() * 60;
-  timeControl_.byoTimeSec = byoSeconds->value();
-  timeControl_.byoCount = byoCount->value();
+  timeControl_ = TimeControl{};
+  const int system = systemBox->currentIndex();
+  if (system == 1) {
+    timeControl_.system = TimeControl::System::ByoYomi;
+    timeControl_.mainTimeSec = mainMinutes->value() * 60;
+    timeControl_.byoTimeSec = byoSeconds->value();
+    timeControl_.byoCount = byoCount->value();
+  } else if (system == 2) {
+    timeControl_.system = TimeControl::System::Fischer;
+    timeControl_.mainTimeSec = mainMinutes->value() * 60;
+    timeControl_.incrementSec = incrementSeconds->value();
+  } else if (system == 3) {
+    timeControl_.system = TimeControl::System::Absolute;
+    timeControl_.mainTimeSec = mainMinutes->value() * 60;
+  }
   if (engine_ && engine_->isLoaded()) engine_->setTimeSettings(timeControl_);
   blackSeconds_ = timeControl_.mainTimeSec;
   whiteSeconds_ = timeControl_.mainTimeSec;

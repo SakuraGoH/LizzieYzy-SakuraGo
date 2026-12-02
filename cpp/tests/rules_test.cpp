@@ -142,6 +142,19 @@ int main() {
     check(tc.describe() == "30:00 + 5x30s", "time control description");
     const TimeControl none;
     check(!none.enabled() && none.describe() == "none", "disabled time control");
+
+  TimeControl absolute;
+  absolute.system = TimeControl::System::Absolute;
+  absolute.mainTimeSec = 600;
+  check(absolute.toGtpSettings() == "time_settings 600 0 0", "absolute time command");
+
+  TimeControl fischer;
+  fischer.system = TimeControl::System::Fischer;
+  fischer.mainTimeSec = 300;
+  fischer.incrementSec = 10;
+  check(fischer.toGtpSettings() == "kata-time_settings fischer 300 10",
+        "fischer time command");
+  check(fischer.describe() == "05:00 + 10s/move", "fischer description");
   }
 
   // ---- territory map ----

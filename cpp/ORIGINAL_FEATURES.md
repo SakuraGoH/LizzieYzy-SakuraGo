@@ -21,7 +21,7 @@
 | 多盘引擎对局数 | `Menu.changeEngineGameNumbers` | ❌ | 多盘/工作区未提供对局数设置 |
 | 顺序结束（延迟） | `ContributeSettings.lblEnableSlowShutdown` | ❌ | 分布式跑谱附属功能 |
 | 自由让子（KataGo） | `NewGameDialog.useFreeHandicap` | ✅ | 新对局对话框勾选后使用 set_free_handicap，否则 fixed_handicap |
-| 新对局时间设置（读秒/加秒/包干/每手增加） | `NewGameDialog.kataTime.*` | ⏳ | 时间设置对话框已支持基本项 |
+| 时间设置（读秒/加秒/包干/每手增加） | `NewGameDialog.kataTime.*`、`AdvanceTimeSettings` | ✅ | Game→时间设置可选 读秒制/加秒制/包干制/不使用，含每手增加 |
 | 五子棋模式 | `ConfigDialog2.lblGomoku` | ❌ | 可选玩法，非围棋分析必需 |
 | 胜率图鼠标悬停信息 | `lblShowMouseOverWinrateGraph` | ❌ | 纯辅助信息 |
 | 变化图提取死子 | `lblVariationRemoveDeadChain` | ❌ | 变化图显示细节 |
