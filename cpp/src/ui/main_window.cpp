@@ -2759,7 +2759,7 @@ void MainWindow::setBoardSize(int size) {
   if (tree_.moveNumber() > 0) {
     const auto answer = QMessageBox::question(
         this, QStringLiteral("Board size"),
-        QStringLiteral("Changing to %1x%1 clears the current game. Continue?").arg(size));
+        QStringLiteral("Change to %1x%1? This clears the board and all analysis.").arg(size));
     if (answer != QMessageBox::Yes) return;
   }
   FeidaoMode::stopGame();
