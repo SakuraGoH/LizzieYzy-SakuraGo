@@ -1903,9 +1903,49 @@ void MainWindow::createMenus() {
     editMenu->addAction(QStringLiteral("Edit comment..."), this,
                         [this]() { onEditNodeComment(tree_.currentId()); });
     editMenu->addAction(QStringLiteral("Game info..."), this, &MainWindow::onGameInfo);
+    add(syncMenu, QStringLiteral("Floating board"));
+    syncMenu->addAction(QStringLiteral("Sub-board"), this, &MainWindow::onToggleFloatBoard);
+    syncMenu->addAction(QStringLiteral("Enlarge sub-board"), this, [this]() {
+      if (floatBoard_ && floatBoard_->isVisible()) {
+        floatBoard_->resize(floatBoard_->size() * 1.4);
+      }
+    });
+    syncMenu->addAction(QStringLiteral("Sub-board settings..."), this, [this]() {
+      QDialog dialog(this);
+      dialog.setWindowTitle(QStringLiteral("Sub-board settings"));
+      auto* layout = new QVBoxLayout(&dialog);
+      auto* variations = new QCheckBox(QStringLiteral("Show variations"), &dialog);
+      variations->setChecked(
+          QSettings().value(QStringLiteral("view/subVariations"), true).toBool());
+      auto* suggestions = new QCheckBox(QStringLiteral("Show suggestions"), &dialog);
+      suggestions->setChecked(
+          QSettings().value(QStringLiteral("view/subSuggestions"), true).toBool());
+      layout->addWidget(variations);
+      layout->addWidget(suggestions);
+      auto* buttons =
+          new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+      layout->addWidget(buttons);
+      connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+      connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+      if (dialog.exec() != QDialog::Accepted) return;
+      QSettings().setValue(QStringLiteral("view/subVariations"), variations->isChecked());
+      QSettings().setValue(QStringLiteral("view/subSuggestions"), suggestions->isChecked());
+      if (floatBoard_ && floatBoard_->renderer()) {
+        floatBoard_->renderer()->setShowPv(variations->isChecked());
+        floatBoard_->renderer()->setShowSuggestions(suggestions->isChecked());
+      }
+    });
     add(syncMenu, QStringLiteral("Sync position to sub-boards"));
     add(syncMenu, QStringLiteral("Auto-sync sub-boards"));
     add(syncMenu, QStringLiteral("Read board..."));
+    syncMenu->addAction(QStringLiteral("Read board (simple)"), this, [this]() {
+      for (QAction* action : findChildren<QAction*>()) {
+        if (action->property("_lizzie_en").toString() == QStringLiteral("Read board...")) {
+          action->trigger();
+          return;
+        }
+      }
+    });
     add(syncMenu, QStringLiteral("Fox direct..."));
     add(setupMenu, QStringLiteral("Settings..."));
     add(setupMenu, QStringLiteral("Theme..."));
@@ -3550,7 +3590,7 @@ void MainWindow::onAnalysis(const AnalysisInfo& info) {
   pendingAnalysis_ = info;
   if (analysisPending_) return;
   analysisPending_ = true;
-  QTimer::singleShot(100, this, [this]() {
+  QTimer::singleShot(30, this, [this]() {
     analysisPending_ = false;
     applyAnalysis(pendingAnalysis_);
   });
