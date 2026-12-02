@@ -597,6 +597,32 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     }
   });
   installShortcut(QKeySequence(Qt::Key_I), [this]() { onGameInfo(); });
+  installShortcut(QKeySequence(Qt::ALT | Qt::Key_N), [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() ==
+          QStringLiteral("Human vs engine (analyse mode)")) {
+        action->trigger();
+        return;
+      }
+    }
+  });
+  installShortcut(QKeySequence(Qt::Key_N), [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() ==
+          QStringLiteral("Human vs engine (genmove mode)")) {
+        action->trigger();
+        return;
+      }
+    }
+  });
+  installShortcut(QKeySequence(Qt::ALT | Qt::Key_E), [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == QStringLiteral("Engine vs engine")) {
+        action->trigger();
+        return;
+      }
+    }
+  });
   installShortcut(QKeySequence(Qt::ALT | Qt::Key_T), [this]() {
     for (QAction* action : findChildren<QAction*>()) {
       if (action->property("_lizzie_en").toString() == QStringLiteral("Comment panel")) {
@@ -1198,6 +1224,35 @@ void MainWindow::createMenus() {
           QStringLiteral("rules: %1").arg(QString::fromStdString(rules.name)));
     });
   }
+  QMenu* newGameMenu = gameMenu->addMenu(QStringLiteral("New game"));
+  newGameMenu->addAction(QStringLiteral("New game..."), this, &MainWindow::onNewGameDialog);
+  newGameMenu->addAction(QStringLiteral("Human vs engine (analyse mode)"), this, [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->text() == QStringLiteral("Play against engine")) {
+        action->setChecked(true);
+        emit action->triggered(true);
+        return;
+      }
+    }
+  });
+  newGameMenu->addAction(QStringLiteral("Human vs engine (genmove mode)"), this, [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->text() == QStringLiteral("Play against engine")) {
+        action->setChecked(true);
+        emit action->triggered(true);
+        return;
+      }
+    }
+  });
+  newGameMenu->addAction(QStringLiteral("Engine vs engine"), this, [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->text() == QStringLiteral("Auto play (engine vs engine)")) {
+        action->setChecked(true);
+        emit action->triggered(true);
+        return;
+      }
+    }
+  });
   auto* playAction = gameMenu->addAction(QStringLiteral("Play against engine"));
   playAction->setCheckable(true);
   connect(playAction, &QAction::triggered, this, [this](bool enabled) {
@@ -1465,7 +1520,13 @@ void MainWindow::createMenus() {
                               QStringLiteral(" "), QStringLiteral(" "),
                               QStringLiteral("0"), QStringLiteral("zh_CN"),
                               QString::number(port)};
-    readBoardProcess_->start(exe, args);
+    if (exe.endsWith(QStringLiteral(".bat"), Qt::CaseInsensitive)) {
+      QStringList batArgs = {QStringLiteral("/c"), exe};
+      batArgs += args;
+      readBoardProcess_->start(QStringLiteral("cmd.exe"), batArgs);
+    } else {
+      readBoardProcess_->start(exe, args);
+    }
     setStatus(QStringLiteral("readboard started (port %1)").arg(port));
   });
   engineMenu->addAction(QStringLiteral("Engine parameters..."), this, [this]() {
