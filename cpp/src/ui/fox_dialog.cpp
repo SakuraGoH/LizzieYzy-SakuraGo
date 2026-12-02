@@ -1,5 +1,7 @@
 #include "ui/fox_dialog.h"
 
+#include "ui/lang.h"
+
 #include <QCheckBox>
 #include <QFormLayout>
 #include <QLabel>

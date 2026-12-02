@@ -1,5 +1,7 @@
 #include "ui/readboard_dialog.h"
 
+#include "ui/lang.h"
+
 #include <QFormLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -50,9 +52,10 @@ ReadBoardDialog::ReadBoardDialog(ReadBoardClient* client, QWidget* parent)
 void ReadBoardDialog::appendLog(const QString& line) { log_->appendPlainText(line); }
 
 void ReadBoardDialog::setStatus(const QString& text) {
-  status_->setText(text);
-  toggle_->setText(client_ && client_->isConnected() ? QStringLiteral("Disconnect")
-                                                     : QStringLiteral("Connect"));
+  status_->setText(Lang::instance().t(text));
+  toggle_->setText(Lang::instance().t(client_ && client_->isConnected()
+                                          ? QStringLiteral("Disconnect")
+                                          : QStringLiteral("Connect")));
 }
 
 }  // namespace lizzie::ui

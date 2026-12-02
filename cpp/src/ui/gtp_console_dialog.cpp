@@ -1,5 +1,7 @@
 #include "ui/gtp_console_dialog.h"
 
+#include "ui/lang.h"
+
 #include <QHBoxLayout>
 #include <QLineEdit>
 #include <QPlainTextEdit>
@@ -42,7 +44,7 @@ void GtpConsoleDialog::sendCommand() {
     log_->appendPlainText(QStringLiteral("> ") + command);
     engine_->sendRaw(command);
   } else {
-    log_->appendPlainText(QStringLiteral("! engine is not running"));
+    log_->appendPlainText(Lang::instance().t(QStringLiteral("! engine is not running")));
   }
   input_->clear();
 }
