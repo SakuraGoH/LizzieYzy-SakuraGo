@@ -42,6 +42,7 @@ int main(int argc, char** argv) {
   bool cleared = false;
   int syncedStones = -1;
   lizzie::Stone firstStone = lizzie::Stone::Empty;
+  lizzie::Stone lastStone = lizzie::Stone::Empty;
 
   QObject::connect(&client, &lizzie::ReadBoardClient::ready, [&]() { ready = true; });
   QObject::connect(&client, &lizzie::ReadBoardClient::versionReceived,
@@ -56,6 +57,7 @@ int main(int argc, char** argv) {
                    [&](const std::vector<lizzie::Stone>& stones, int, int) {
                      syncedStones = static_cast<int>(stones.size());
                      if (!stones.empty()) firstStone = stones.front();
+                     if (!stones.empty()) lastStone = stones.back();
                    });
 
   client.connectToTool(QStringLiteral("127.0.0.1"), server.serverPort());
@@ -78,13 +80,15 @@ int main(int argc, char** argv) {
     QString line = QStringLiteral("re=");
     for (int column = 0; column < 9; ++column) {
       if (column > 0) line += QLatin1Char(',');
-      line += (row == 0 && column == 0) ? QStringLiteral("1") : QStringLiteral("0");
+      const bool stone = (row == 0 && column == 0) || (row == 8 && column == 8);
+      line += stone ? QStringLiteral("1") : QString();
     }
     tool->write((line + QLatin1Char('\n')).toUtf8());
   }
   tool->write("end\n");
   check(waitFor([&]() { return syncedStones == 81; }), "81 stones synced");
   check(firstStone == lizzie::Stone::Black, "first stone recognised as black");
+  check(lastStone == lizzie::Stone::Black, "last stone kept after trailing empties");
 
   tool->disconnectFromHost();
   client.disconnectFromTool();

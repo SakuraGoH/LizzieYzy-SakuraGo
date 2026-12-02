@@ -109,13 +109,13 @@ void ReadBoardClient::handleLine(const QString& line) {
     pending_.clear();
     emit cleared();
   } else if (line.startsWith(QLatin1String("re="))) {
-    const QStringList cells = line.mid(3).split(QLatin1Char(','), Qt::SkipEmptyParts);
+    // Keep empty cells: the tool may omit trailing empties, which used to drop the
+    // last stone of a row (and therefore the newest move) from the position.
+    const QStringList cells = line.mid(3).split(QLatin1Char(','));
+    const std::size_t rowStart = pending_.size();
     for (const QString& cell : cells) {
-      if (cell.isEmpty()) {
-        pending_.push_back(Stone::Empty);
-        continue;
-      }
-      switch (cell.at(0).unicode()) {
+      const QChar ch = cell.isEmpty() ? QChar('0') : cell.at(0);
+      switch (ch.unicode()) {
         case '1':
           pending_.push_back(Stone::Black);
           break;
@@ -127,10 +127,16 @@ void ReadBoardClient::handleLine(const QString& line) {
           break;
       }
     }
+    if (width_ > 0) {
+      while (pending_.size() - rowStart < static_cast<std::size_t>(width_)) {
+        pending_.push_back(Stone::Empty);
+      }
+    }
   } else if (line.startsWith(QLatin1String("end"))) {
     if (!pending_.empty()) {
       const std::size_t expected = static_cast<std::size_t>(width_ * height_);
-      if (pending_.size() >= expected) pending_.resize(expected);
+      if (pending_.size() < expected) pending_.resize(expected, Stone::Empty);
+      if (pending_.size() > expected) pending_.resize(expected);
       emit boardSynced(pending_, width_, height_);
     }
     pending_.clear();
