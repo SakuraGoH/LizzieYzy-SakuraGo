@@ -470,9 +470,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   });
   // Keep the menu order of the original: File, View, Game, Help.
   {
-    const QStringList order = {QStringLiteral("&File"), QStringLiteral("&Game"),
-                               QStringLiteral("&View"), QStringLiteral("&Engine"),
-                               QStringLiteral("&Help")};
+    const QStringList order = {QStringLiteral("&File"), QStringLiteral("&View"),
+                               QStringLiteral("&Game"), QStringLiteral("&Help")};
     const QList<QAction*> menuActions = menuBar()->actions();
     QList<QAction*> ordered;
     for (const QString& key : order) {
