@@ -232,6 +232,8 @@ class MainWindow : public QMainWindow {
   bool autoPlayMode_ = false;
   bool showEstimate_ = false;
   bool showMoveNumbers_ = false;
+  bool branchNumbersFromOne_ = false;
+  bool showAllBranchNumbers_ = false;
   bool showMoveRanks_ = false;
   bool playAgainstEngine_ = false;
   Stone engineColor_ = Stone::White;

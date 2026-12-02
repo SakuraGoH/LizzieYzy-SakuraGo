@@ -415,3 +415,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 在线棋谱查询（PrivateKifuSearch/PublicKifuSearch）确认为 lizziey.cn 服务 + Socket 协议依赖，标记为不适用（➖）；至此 ORIGINAL_FEATURES 中已无 ❌ 项，剩余为三项外部服务/工作流差异。
 - 中文界面细节：底部状态栏的「%1 %2% visits %3」与烟测示例提示改为「访问」，避免英文 visits 泄漏；真机复测 ui_real_engine_demo（分析→落子）与 match_engine_demo（4 手）均通过。
 - 工具条提示中文化：QAction 文本翻译时同步翻译 toolTip（保存英文原文），smoke 增加「toolbar tooltips localised」断言（53 项）。
+- 分支手数显示：视图菜单新增「分支内从 1 开始显示手数」「分支内总是显示所有手数」（Alt+M），并在编号时按最近分支点重算基数；`ui_smoke_test` 增加 Alt+M 断言。

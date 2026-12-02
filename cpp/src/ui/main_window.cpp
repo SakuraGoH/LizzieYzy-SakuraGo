@@ -438,6 +438,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     if (analyzeAction_) analyzeAction_->trigger();
   });
   installShortcut(QKeySequence(Qt::CTRL | Qt::Key_B), [this]() { startFlashAnalysis(1); });
+  installShortcut(QKeySequence(Qt::ALT | Qt::Key_M), [this]() {
+    showAllBranchNumbers_ = !showAllBranchNumbers_;
+    QSettings().setValue(QStringLiteral("view/allBranchNumbers"), showAllBranchNumbers_);
+    updateMoveNumbers();
+  });
   installShortcut(QKeySequence(Qt::CTRL | Qt::Key_T), [this]() {
     commentColor_ = !commentColor_;
     if (variation_) variation_->setShowCommentColor(commentColor_);
@@ -1423,7 +1428,27 @@ void MainWindow::createMenus() {
   numbersAction->setCheckable(true);
   numbersAction->setChecked(QSettings().value(QStringLiteral("view/moveNumbers"), false).toBool());
   showMoveNumbers_ = numbersAction->isChecked();
-  connect(numbersAction, &QAction::toggled, this, [this](bool enabled) {
+  auto* fromOneAction =
+      viewMenu->addAction(QStringLiteral("Move numbers from 1 in branches"));
+  fromOneAction->setCheckable(true);
+  fromOneAction->setChecked(
+      QSettings().value(QStringLiteral("view/moveNumbersFromOne"), false).toBool());
+  branchNumbersFromOne_ = fromOneAction->isChecked();
+  connect(fromOneAction, &QAction::toggled, this, [this](bool enabled) {
+    branchNumbersFromOne_ = enabled;
+    QSettings().setValue(QStringLiteral("view/moveNumbersFromOne"), enabled);
+    updateMoveNumbers();
+  });
+  auto* allBranchAction = viewMenu->addAction(QStringLiteral("Show all move numbers in branch"));
+  allBranchAction->setCheckable(true);
+  allBranchAction->setChecked(
+      QSettings().value(QStringLiteral("view/allBranchNumbers"), false).toBool());
+  showAllBranchNumbers_ = allBranchAction->isChecked();
+  connect(allBranchAction, &QAction::toggled, this, [this](bool enabled) {
+    showAllBranchNumbers_ = enabled;
+    QSettings().setValue(QStringLiteral("view/allBranchNumbers"), enabled);
+    updateMoveNumbers();
+  });  connect(numbersAction, &QAction::toggled, this, [this](bool enabled) {
     showMoveNumbers_ = enabled;
     QSettings().setValue(QStringLiteral("view/moveNumbers"), enabled);
     updateMoveNumbers();
