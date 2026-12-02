@@ -16,7 +16,7 @@
 | 坐标样式（默认/含 I/野狐/纯数字） | `ConfigDialog2.SpecialCoords*` | ✅ | 设置→坐标样式：默认/使用I/野狐/纯数字（左上/左下） |
 | 显示变化图剩余计算量 / 最低值 | `lblShowPvVisits`、`lblPvVisitsLimit` | ✅ | 设置开关+最低值，变化图石头上显示对应 pvVisits |
 | 显示胜率/目数曲线（胜率/目数/全部） | `lblShowWinRateOrScoreLeadLine` | ✅ | 设置→曲线内容（胜率/目数/全部），目数曲线按黑方目差绘制 |
-| 面板背景模糊程度 | `lblBackgroundFilter` | ❌ | 纯视觉 |
+| 面板背景模糊程度 | `lblBackgroundFilter` | ✅ | 设置→面板背景模糊程度；棋盘背景图按强度降采样近似模糊 |
 | 引擎快速切换 | `lblEngineFastSwitch` | ✅ | 工具条下拉切换引擎时自动停止旧引擎并启动所选引擎 |
 | 多盘引擎对局数 | `Menu.changeEngineGameNumbers` | ➖ | 原版针对多盘引擎循环对局；本实现多盘为独立副盘、各自启停，不适用统一对局数 |
 | 顺序结束（延迟） | `ContributeSettings.lblEnableSlowShutdown` | ➖ | 分布式跑谱附属功能，未引入在线跑谱 |

@@ -52,6 +52,10 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   rankMoves_->setSpecialValueText(QStringLiteral("all"));
   rankMoves_->setValue(values.rankMoves);
 
+  backgroundBlur_ = new QSpinBox(this);
+  backgroundBlur_->setRange(0, 24);
+  backgroundBlur_->setValue(values.backgroundBlur);
+
   pvHoverFreeze_ = new QCheckBox(QStringLiteral("Don't refresh variation on hover"), this);
   pvHoverFreeze_->setChecked(values.pvHoverFreeze);
 
@@ -140,6 +144,7 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   form->addRow(QStringLiteral("Variation replay interval"), replayInterval_);
   form->addRow(QStringLiteral("Graph line"), graphLine_);
   form->addRow(QStringLiteral("PV visits minimum"), pvVisitsMin_);
+  form->addRow(QStringLiteral("Background blur"), backgroundBlur_);
   layout->addWidget(showPvVisits_);
   layout->addWidget(graphHoverInfo_);
   layout->addWidget(removeDeadInPv_);
@@ -175,6 +180,7 @@ SettingsDialog::Values SettingsDialog::values() const {
   result.graphHoverInfo = graphHoverInfo_->isChecked();
   result.removeDeadInPv = removeDeadInPv_->isChecked();
   result.pvHoverFreeze = pvHoverFreeze_->isChecked();
+  result.backgroundBlur = backgroundBlur_->value();
   result.autoSaveDir = autoSaveDir_->text().trimmed();
   return result;
 }

@@ -47,6 +47,10 @@ class BoardRenderer : public QWidget {
   void cancelCapture();
   bool isCapturing() const { return capturing_; }
   void setShowOwnershipHeatmap(bool show);
+  void setBackgroundBlur(int blur) {
+    backgroundBlur_ = std::max(0, blur);
+    update();
+  }
   void setShowPlayerNames(bool show);
   void setPlayerNames(const QString& black, const QString& white);
   void setShowPv(bool show);
@@ -161,6 +165,7 @@ class BoardRenderer : public QWidget {
   int pvReplayTotal_ = 0;
   QTimer* pvReplayTimer_ = nullptr;
   bool showPlayerNames_ = false;
+  int backgroundBlur_ = 0;
   QString playerBlack_;
   QString playerWhite_;
   bool flipped_ = false;

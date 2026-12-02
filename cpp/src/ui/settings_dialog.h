@@ -37,6 +37,7 @@ class SettingsDialog : public QDialog {
     bool graphHoverInfo = true;
     bool removeDeadInPv = false;
     bool pvHoverFreeze = false;
+    int backgroundBlur = 0;
     QString autoSaveDir;
   };
 
@@ -66,6 +67,7 @@ class SettingsDialog : public QDialog {
   QCheckBox* graphHoverInfo_ = nullptr;
   QCheckBox* removeDeadInPv_ = nullptr;
   QCheckBox* pvHoverFreeze_ = nullptr;
+  QSpinBox* backgroundBlur_ = nullptr;
   QLineEdit* autoSaveDir_ = nullptr;
 };
 

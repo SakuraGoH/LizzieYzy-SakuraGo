@@ -324,6 +324,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   renderer_->setRemoveDeadStonesInPv(removeDeadInPv_);
   pvHoverFreeze_ = settings.value(QStringLiteral("view/pvHoverFreeze"), false).toBool();
   renderer_->setPvHoverFreeze(pvHoverFreeze_);
+  backgroundBlur_ = settings.value(QStringLiteral("view/backgroundBlur"), 0).toInt();
+  renderer_->setBackgroundBlur(backgroundBlur_);
   if (graph_) graph_->setShowHoverInfo(graphHoverInfo_);
   renderer_->setCoordinateStyle(static_cast<BoardRenderer::CoordinateStyle>(coordinateStyle_));
   autoSaveDir_ = settings.value(QStringLiteral("save/dir"), QString()).toString();
@@ -825,6 +827,7 @@ void MainWindow::createMenus() {
     values.graphHoverInfo = graphHoverInfo_;
     values.removeDeadInPv = removeDeadInPv_;
     values.pvHoverFreeze = pvHoverFreeze_;
+    values.backgroundBlur = backgroundBlur_;
     values.rankMoves = QSettings().value(QStringLiteral("view/rankMoves"), 0).toInt();
     values.autoSaveDir = autoSaveDir_;
     values.autoPlayDelayMs = autoPlayDelayMs_;
@@ -867,6 +870,9 @@ void MainWindow::createMenus() {
     pvHoverFreeze_ = result.pvHoverFreeze;
     renderer_->setPvHoverFreeze(pvHoverFreeze_);
     QSettings().setValue(QStringLiteral("view/pvHoverFreeze"), pvHoverFreeze_);
+    backgroundBlur_ = result.backgroundBlur;
+    renderer_->setBackgroundBlur(backgroundBlur_);
+    QSettings().setValue(QStringLiteral("view/backgroundBlur"), backgroundBlur_);
     QSettings().setValue(QStringLiteral("view/winrateThreshold"), winrateThreshold_);
     QSettings().setValue(QStringLiteral("view/scoreThreshold"), scoreThreshold_);
     updateMoveRanks();

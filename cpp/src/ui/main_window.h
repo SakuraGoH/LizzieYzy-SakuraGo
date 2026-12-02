@@ -248,6 +248,7 @@ class MainWindow : public QMainWindow {
   bool graphHoverInfo_ = true;
   bool removeDeadInPv_ = false;
   bool pvHoverFreeze_ = false;
+  int backgroundBlur_ = 0;
   bool commentColor_ = false;
   bool suppressCandidates_ = false;
   bool tryPlayMode_ = false;

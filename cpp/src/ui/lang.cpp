@@ -543,6 +543,7 @@ Lang::Lang() {
       {QStringLiteral("Absolute"), QString::fromUtf8("包干制")},
       {QStringLiteral("Increment"), QString::fromUtf8("每手增加")},
       {QStringLiteral("PV visits minimum"), QString::fromUtf8("剩余计算量最低值")},
+      {QStringLiteral("Background blur"), QString::fromUtf8("面板背景模糊程度")},
       {QStringLiteral("Winrate"), QString::fromUtf8("胜率")},
       {QStringLiteral("Score"), QString::fromUtf8("目数")},
       {QStringLiteral("Both"), QString::fromUtf8("全部")},
