@@ -48,6 +48,11 @@ GtpConsoleDialog::GtpConsoleDialog(Leelaz* engine, QWidget* parent)
 }
 
 void GtpConsoleDialog::appendLine(const QString& line) {
+  // Keep the log readable: drop engine diagnostics that are not GTP traffic.
+  if (line.startsWith(QStringLiteral("LOG ")) || line.contains(QStringLiteral("finishing,")) ||
+      line.contains(QStringLiteral("processed ")) || line.contains(QStringLiteral("batches"))) {
+    return;
+  }
   // Batch the engine traffic: appending every line synchronously stalls the UI.
   if (line.size() > 500) {
     pending_ += line.left(500) + QStringLiteral(" ...\n");

@@ -103,7 +103,7 @@ QIcon tintedIcon(const QString& assets, const QString& name) {
     for (int x = 0; x < image.width(); ++x) {
       const int alpha = qAlpha(line[x]);
       if (alpha == 0) continue;
-      line[x] = qRgba(232, 232, 232, alpha);
+      line[x] = qRgba(25, 25, 25, alpha);
     }
   }
   return QIcon(QPixmap::fromImage(image));
@@ -2071,6 +2071,7 @@ void MainWindow::createToolBar() {
   toolbar->addAction(analyzeAction_);
   toolbar->addAction(icon(QStringLiteral("toplay.png")), QStringLiteral("Engine move"), this,
                      &MainWindow::onEngineMove);
+  toolbar->addAction(QStringLiteral("Stop engine"), this, &MainWindow::onStopEngine);
   toolbar->addAction(icon(QStringLiteral("settings.png")), QStringLiteral("Theme"), this,
                      &MainWindow::onChooseTheme);
 }
@@ -3501,7 +3502,7 @@ void MainWindow::onAnalysis(const AnalysisInfo& info) {
   pendingAnalysis_ = info;
   if (analysisPending_) return;
   analysisPending_ = true;
-  QTimer::singleShot(30, this, [this]() {
+  QTimer::singleShot(100, this, [this]() {
     analysisPending_ = false;
     applyAnalysis(pendingAnalysis_);
   });
