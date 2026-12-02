@@ -101,6 +101,7 @@ int main(int argc, char** argv) {
   settings.winrateThreshold = 12.5;
   settings.scoreThreshold = 2.5;
   settings.replayIntervalMs = 800;
+  settings.graphLine = 2;
   lizzie::ui::SettingsDialog settingsDialog(settings);
   check(settingsDialog.values().suggestionLimit == 4, "settings round trip");
   check(settingsDialog.values().rankMoves == 12, "settings rank range");
@@ -109,6 +110,7 @@ int main(int argc, char** argv) {
   check(settingsDialog.values().winrateThreshold == 12.5, "settings winrate threshold");
   check(settingsDialog.values().scoreThreshold == 2.5, "settings score threshold");
   check(settingsDialog.values().replayIntervalMs == 800, "settings replay interval");
+  check(settingsDialog.values().graphLine == 2, "settings graph line");
 
   lizzie::ui::EngineParametersDialog::Values parameters;
   parameters.maxVisits = 500;

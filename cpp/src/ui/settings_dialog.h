@@ -31,6 +31,7 @@ class SettingsDialog : public QDialog {
     double winrateThreshold = 10.0;
     double scoreThreshold = 1.0;
     int replayIntervalMs = 500;
+    int graphLine = 0;
     QString autoSaveDir;
   };
 
@@ -54,6 +55,7 @@ class SettingsDialog : public QDialog {
   QDoubleSpinBox* winrateThreshold_ = nullptr;
   QDoubleSpinBox* scoreThreshold_ = nullptr;
   QSpinBox* replayInterval_ = nullptr;
+  QComboBox* graphLine_ = nullptr;
   QLineEdit* autoSaveDir_ = nullptr;
 };
 

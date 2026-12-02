@@ -52,6 +52,12 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   rankMoves_->setSpecialValueText(QStringLiteral("all"));
   rankMoves_->setValue(values.rankMoves);
 
+  graphLine_ = new QComboBox(this);
+  graphLine_->addItem(QStringLiteral("Winrate"), 0);
+  graphLine_->addItem(QStringLiteral("Score"), 1);
+  graphLine_->addItem(QStringLiteral("Both"), 2);
+  graphLine_->setCurrentIndex(std::clamp(values.graphLine, 0, 2));
+
   replayInterval_ = new QSpinBox(this);
   replayInterval_->setRange(100, 3000);
   replayInterval_->setSingleStep(100);
@@ -116,6 +122,7 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   form->addRow(QStringLiteral("Winrate threshold (%)"), winrateThreshold_);
   form->addRow(QStringLiteral("Score threshold"), scoreThreshold_);
   form->addRow(QStringLiteral("Variation replay interval"), replayInterval_);
+  form->addRow(QStringLiteral("Graph line"), graphLine_);
   form->addRow(QStringLiteral("Auto-save folder"), dirRow);
 
   auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -141,6 +148,7 @@ SettingsDialog::Values SettingsDialog::values() const {
   result.winrateThreshold = winrateThreshold_->value();
   result.scoreThreshold = scoreThreshold_->value();
   result.replayIntervalMs = replayInterval_->value();
+  result.graphLine = graphLine_->currentData().toInt();
   result.autoSaveDir = autoSaveDir_->text().trimmed();
   return result;
 }

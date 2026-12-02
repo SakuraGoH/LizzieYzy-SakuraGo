@@ -240,6 +240,7 @@ class MainWindow : public QMainWindow {
   double winrateThreshold_ = 10.0;
   double scoreThreshold_ = 1.0;
   int replayIntervalMs_ = 500;
+  int graphLine_ = 0;
   bool suppressCandidates_ = false;
   bool tryPlayMode_ = false;
   int hintModeIndex_ = 2;
