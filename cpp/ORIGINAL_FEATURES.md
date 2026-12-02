@@ -14,7 +14,7 @@
 | 选点信息显示顺序自定义 | `SuggestionInfoOrderSettings`、`Menu.customInfoOrdr` | ❌ | 可调整候选列顺序 |
 | 统计阈值（胜率/目数波动） | `StatisticsThreshold` | ✅ | 设置→胜率阈值/目数阈值，用于落子评价与失误统计 |
 | 坐标样式（默认/含 I/野狐/纯数字） | `ConfigDialog2.SpecialCoords*` | ✅ | 设置→坐标样式：默认/使用I/野狐/纯数字（左上/左下） |
-| 显示变化图剩余计算量 / 最低值 | `lblShowPvVisits`、`lblPvVisitsLimit` | ❌ | 候选上显示 visits 已有，PV 剩余计算量未做 |
+| 显示变化图剩余计算量 / 最低值 | `lblShowPvVisits`、`lblPvVisitsLimit` | ✅ | 设置开关+最低值，变化图石头上显示对应 pvVisits |
 | 显示胜率/目数曲线（胜率/目数/全部） | `lblShowWinRateOrScoreLeadLine` | ✅ | 设置→曲线内容（胜率/目数/全部），目数曲线按黑方目差绘制 |
 | 面板背景模糊程度 | `lblBackgroundFilter` | ❌ | 纯视觉 |
 | 引擎快速切换 | `lblEngineFastSwitch` | ⏳ | 下拉切换引擎，但需重启引擎 |

@@ -102,6 +102,8 @@ int main(int argc, char** argv) {
   settings.scoreThreshold = 2.5;
   settings.replayIntervalMs = 800;
   settings.graphLine = 2;
+  settings.showPvVisits = true;
+  settings.pvVisitsMin = 300;
   lizzie::ui::SettingsDialog settingsDialog(settings);
   check(settingsDialog.values().suggestionLimit == 4, "settings round trip");
   check(settingsDialog.values().rankMoves == 12, "settings rank range");
@@ -111,6 +113,8 @@ int main(int argc, char** argv) {
   check(settingsDialog.values().scoreThreshold == 2.5, "settings score threshold");
   check(settingsDialog.values().replayIntervalMs == 800, "settings replay interval");
   check(settingsDialog.values().graphLine == 2, "settings graph line");
+  check(settingsDialog.values().showPvVisits, "settings show PV visits");
+  check(settingsDialog.values().pvVisitsMin == 300, "settings PV visits minimum");
 
   lizzie::ui::EngineParametersDialog::Values parameters;
   parameters.maxVisits = 500;

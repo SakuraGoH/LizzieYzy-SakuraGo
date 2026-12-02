@@ -245,6 +245,12 @@ void BoardRenderer::stopPvReplay() {
   update();
 }
 
+void BoardRenderer::setShowPvVisits(bool show, int minimumVisits) {
+  showPvVisits_ = show;
+  pvVisitsMin_ = minimumVisits;
+  update();
+}
+
 void BoardRenderer::setPvCandidateIndex(int index) {
   pvIndex_ = index;
   update();

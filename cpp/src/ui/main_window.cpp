@@ -292,6 +292,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   replayIntervalMs_ = settings.value(QStringLiteral("view/replayInterval"), 500).toInt();
   graphLine_ = std::clamp(settings.value(QStringLiteral("view/graphLine"), 0).toInt(), 0, 2);
   if (graph_) graph_->setMode(static_cast<WinrateGraph::Mode>(graphLine_));
+  showPvVisits_ = settings.value(QStringLiteral("view/showPvVisits"), false).toBool();
+  pvVisitsMin_ = settings.value(QStringLiteral("view/pvVisitsMin"), 0).toInt();
+  renderer_->setShowPvVisits(showPvVisits_, pvVisitsMin_);
   renderer_->setCoordinateStyle(static_cast<BoardRenderer::CoordinateStyle>(coordinateStyle_));
   autoSaveDir_ = settings.value(QStringLiteral("save/dir"), QString()).toString();
   renderer_->setMarginFactor(marginPercent_ / 100.0);
@@ -757,6 +760,8 @@ void MainWindow::createMenus() {
     values.scoreThreshold = scoreThreshold_;
     values.replayIntervalMs = replayIntervalMs_;
     values.graphLine = graphLine_;
+    values.showPvVisits = showPvVisits_;
+    values.pvVisitsMin = pvVisitsMin_;
     values.rankMoves = QSettings().value(QStringLiteral("view/rankMoves"), 0).toInt();
     values.autoSaveDir = autoSaveDir_;
     values.autoPlayDelayMs = autoPlayDelayMs_;
@@ -785,6 +790,11 @@ void MainWindow::createMenus() {
     graphLine_ = result.graphLine;
     if (graph_) graph_->setMode(static_cast<WinrateGraph::Mode>(graphLine_));
     QSettings().setValue(QStringLiteral("view/graphLine"), graphLine_);
+    showPvVisits_ = result.showPvVisits;
+    pvVisitsMin_ = result.pvVisitsMin;
+    renderer_->setShowPvVisits(showPvVisits_, pvVisitsMin_);
+    QSettings().setValue(QStringLiteral("view/showPvVisits"), showPvVisits_);
+    QSettings().setValue(QStringLiteral("view/pvVisitsMin"), pvVisitsMin_);
     QSettings().setValue(QStringLiteral("view/winrateThreshold"), winrateThreshold_);
     QSettings().setValue(QStringLiteral("view/scoreThreshold"), scoreThreshold_);
     updateMoveRanks();

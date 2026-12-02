@@ -50,6 +50,7 @@ class BoardRenderer : public QWidget {
   void setShowPlayerNames(bool show);
   void setPlayerNames(const QString& black, const QString& white);
   void setShowPv(bool show);
+  void setShowPvVisits(bool show, int minimumVisits = 0);
   void setPvCandidateIndex(int index);
   void startPvReplay();
   void stopPvReplay();
@@ -137,6 +138,8 @@ class BoardRenderer : public QWidget {
   std::optional<QPoint> hint_;
   HintMode hintMode_ = HintMode::Full;
   bool showPv_ = false;
+  bool showPvVisits_ = false;
+  int pvVisitsMin_ = 0;
   int pvIndex_ = -1;
   bool pvReplaying_ = false;
   int pvReplayCount_ = 0;

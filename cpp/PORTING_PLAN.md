@@ -392,3 +392,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 变化图回放：新增 `R` 逐手回放悬停/固定候选的变化图（间隔读 `view/replayInterval`，默认 500ms），`BoardRenderer::startPvReplay/stopPvReplay`；快捷键说明补充。
 - 变化图回放间隔设置：Settings 新增「变化图回放间隔」（100–3000ms，默认 500），持久化 `view/replayInterval`，R 键回放使用该间隔；`ui_panels_test` 增加往返断言。
 - 胜率/目数曲线：Settings 新增「曲线内容」（胜率/目数/全部，默认胜率），胜率图可按黑方目差绘制，引擎分析时同步写入目数曲线；`ui_panels_test` 增加往返断言。
+- 变化图剩余计算量：Settings 新增「显示变化图剩余计算量」开关与「剩余计算量最低值」，变化图逐手显示该候选的 pvVisits；持久化 `view/showPvVisits`、`view/pvVisitsMin`。

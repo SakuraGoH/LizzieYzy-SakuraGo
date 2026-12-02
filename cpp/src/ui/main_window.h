@@ -241,6 +241,8 @@ class MainWindow : public QMainWindow {
   double scoreThreshold_ = 1.0;
   int replayIntervalMs_ = 500;
   int graphLine_ = 0;
+  bool showPvVisits_ = false;
+  int pvVisitsMin_ = 0;
   bool suppressCandidates_ = false;
   bool tryPlayMode_ = false;
   int hintModeIndex_ = 2;

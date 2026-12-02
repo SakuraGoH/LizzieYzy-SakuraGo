@@ -52,6 +52,13 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   rankMoves_->setSpecialValueText(QStringLiteral("all"));
   rankMoves_->setValue(values.rankMoves);
 
+  showPvVisits_ = new QCheckBox(QStringLiteral("Show PV visits"), this);
+  showPvVisits_->setChecked(values.showPvVisits);
+  pvVisitsMin_ = new QSpinBox(this);
+  pvVisitsMin_->setRange(0, 100000);
+  pvVisitsMin_->setSingleStep(100);
+  pvVisitsMin_->setValue(values.pvVisitsMin);
+
   graphLine_ = new QComboBox(this);
   graphLine_->addItem(QStringLiteral("Winrate"), 0);
   graphLine_->addItem(QStringLiteral("Score"), 1);
@@ -123,6 +130,8 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   form->addRow(QStringLiteral("Score threshold"), scoreThreshold_);
   form->addRow(QStringLiteral("Variation replay interval"), replayInterval_);
   form->addRow(QStringLiteral("Graph line"), graphLine_);
+  form->addRow(QStringLiteral("PV visits minimum"), pvVisitsMin_);
+  layout->addWidget(showPvVisits_);
   form->addRow(QStringLiteral("Auto-save folder"), dirRow);
 
   auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -149,6 +158,8 @@ SettingsDialog::Values SettingsDialog::values() const {
   result.scoreThreshold = scoreThreshold_->value();
   result.replayIntervalMs = replayInterval_->value();
   result.graphLine = graphLine_->currentData().toInt();
+  result.showPvVisits = showPvVisits_->isChecked();
+  result.pvVisitsMin = pvVisitsMin_->value();
   result.autoSaveDir = autoSaveDir_->text().trimmed();
   return result;
 }

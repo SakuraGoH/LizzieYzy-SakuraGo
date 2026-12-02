@@ -32,6 +32,8 @@ class SettingsDialog : public QDialog {
     double scoreThreshold = 1.0;
     int replayIntervalMs = 500;
     int graphLine = 0;
+    bool showPvVisits = false;
+    int pvVisitsMin = 0;
     QString autoSaveDir;
   };
 
@@ -56,6 +58,8 @@ class SettingsDialog : public QDialog {
   QDoubleSpinBox* scoreThreshold_ = nullptr;
   QSpinBox* replayInterval_ = nullptr;
   QComboBox* graphLine_ = nullptr;
+  QCheckBox* showPvVisits_ = nullptr;
+  QSpinBox* pvVisitsMin_ = nullptr;
   QLineEdit* autoSaveDir_ = nullptr;
 };
 
