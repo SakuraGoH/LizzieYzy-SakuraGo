@@ -285,6 +285,7 @@ Lang::Lang() {
        QString::fromUtf8("Alt+M  分支内显示所有手数")},
       {QStringLiteral("Ctrl+Alt+Up   flip horizontally"), QString::fromUtf8("Ctrl+Alt+↑  水平翻转")},
       {QStringLiteral("Ctrl+Alt+Down   flip vertically"), QString::fromUtf8("Ctrl+Alt+↓  垂直翻转")},
+      {QStringLiteral("Show coordinates"), QString::fromUtf8("显示坐标")},
       {QStringLiteral("Show last move"), QString::fromUtf8("显示最后一手")},
       {QStringLiteral("Flip horizontally"), QString::fromUtf8("水平翻转")},
       {QStringLiteral("Flip vertically"), QString::fromUtf8("垂直翻转")},

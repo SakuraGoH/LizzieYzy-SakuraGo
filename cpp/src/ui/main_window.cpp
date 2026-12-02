@@ -338,6 +338,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   renderer_->setMirrorX(settings.value(QStringLiteral("view/mirrorX"), false).toBool());
   renderer_->setMirrorY(settings.value(QStringLiteral("view/mirrorY"), false).toBool());
   renderer_->setShowLastMove(settings.value(QStringLiteral("view/showLastMove"), true).toBool());
+  renderer_->setShowCoordinates(settings.value(QStringLiteral("view/coordinates"), true).toBool());
   autoSaveDir_ = settings.value(QStringLiteral("save/dir"), QString()).toString();
   renderer_->setMarginFactor(marginPercent_ / 100.0);
   renderer_->setFontScale(fontScalePercent_ / 100.0);
@@ -420,7 +421,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     updateStatus();
   });
   installShortcut(QKeySequence(Qt::Key_C), [this]() {
-    renderer_->setShowCoordinates(!renderer_->showCoordinates());
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == QStringLiteral("Show coordinates")) {
+        action->trigger();
+        return;
+      }
+    }
   });
   installShortcut(QKeySequence(Qt::Key_F), [this]() {
     renderer_->setShowSuggestions(!renderer_->showSuggestions());
@@ -871,6 +877,7 @@ void MainWindow::createMenus() {
     soundEnabled_ = result.sound;
     autoSave_ = result.autoSave;
     renderer_->setShowCoordinates(result.showCoordinates);
+    QSettings().setValue(QStringLiteral("view/coordinates"), result.showCoordinates);
     analyzeIntervalMs_ = result.analyzeIntervalMs;
     marginPercent_ = result.marginPercent;
     fontScalePercent_ = result.fontScalePercent;
@@ -1398,7 +1405,14 @@ void MainWindow::createMenus() {
       showNormal();
     }
   });
-  auto* lastMoveAction = viewMenu->addAction(QStringLiteral("Show last move"));
+  auto* coordsAction = viewMenu->addAction(QStringLiteral("Show coordinates"));
+  coordsAction->setCheckable(true);
+  coordsAction->setChecked(
+      QSettings().value(QStringLiteral("view/coordinates"), true).toBool());
+  connect(coordsAction, &QAction::toggled, this, [this](bool enabled) {
+    renderer_->setShowCoordinates(enabled);
+    QSettings().setValue(QStringLiteral("view/coordinates"), enabled);
+  });  auto* lastMoveAction = viewMenu->addAction(QStringLiteral("Show last move"));
   lastMoveAction->setCheckable(true);
   lastMoveAction->setChecked(
       QSettings().value(QStringLiteral("view/showLastMove"), true).toBool());

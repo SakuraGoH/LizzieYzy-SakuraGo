@@ -44,6 +44,16 @@ int main(int argc, char** argv) {
       }
     }
     check(foundLastMoveAction, "show last move action localised");
+
+    bool foundCoordsAction = false;
+    for (QAction* action : window.findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == QStringLiteral("Show coordinates")) {
+        foundCoordsAction = action->text() == QString::fromUtf8("显示坐标") &&
+                            action->isCheckable();
+        break;
+      }
+    }
+    check(foundCoordsAction, "show coordinates action localised");
   }
 
   if (auto* toolbar = window.findChild<QToolBar*>()) {
