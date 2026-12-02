@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.8 — options and shortcuts polish
+
+- More original shortcuts: V (try-play), J (hint cycle), G (refresh), R (variation
+  replay), N/Enter (play against the engine), Alt+W/Alt+Z, [ ], Ctrl+T (comment node
+  colours), 1-9 (pin a candidate's variation).
+- Settings: variation replay interval, graph line (winrate/score/both), PV visits
+  display, hover info on the winrate graph, dead-stone extraction, hover freeze,
+  time-control systems (byo-yomi/Fischer/absolute) in both time dialogs.
+- Engine: fast switching from the toolbar and free handicap in the new-game dialog.
+- Tests: twenty suites, ui_smoke_test at 52 assertions.
+
 ## 0.5.7 — original shortcuts and options
 
 - Original keyboard commands: End/Home, Ctrl+Up/Down (10 moves), Space, C, F, U, M,
