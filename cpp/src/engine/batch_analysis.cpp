@@ -26,16 +26,28 @@ void collectSubtree(const GameTree& tree, int id, std::vector<int>& out) {
 
 void BatchAnalysis::start(int timePerMoveMs, bool wholeTree) {
   if (!engine_ || !tree_ || running_) return;
+  std::vector<int> nodes;
+  if (wholeTree) {
+    nodes = tree_->mainLine();
+  } else {
+    collectSubtree(*tree_, tree_->currentId(), nodes);
+  }
+  beginWithLine(std::move(nodes), timePerMoveMs);
+}
+
+void BatchAnalysis::startAll(int timePerMoveMs) {
+  if (!engine_ || !tree_ || running_) return;
+  std::vector<int> nodes;
+  collectSubtree(*tree_, tree_->rootId(), nodes);
+  beginWithLine(std::move(nodes), timePerMoveMs);
+}
+
+void BatchAnalysis::beginWithLine(std::vector<int> nodes, int timePerMoveMs) {
   stop();
   running_ = true;
   analyzed_ = 0;
   index_ = 0;
-  line_.clear();
-  if (wholeTree) {
-    line_ = tree_->mainLine();
-  } else {
-    collectSubtree(*tree_, tree_->currentId(), line_);
-  }
+  line_ = std::move(nodes);
   timePerMoveMs_ = timePerMoveMs;
   timer_.setInterval(timePerMoveMs);
   analysisConnection_ = connect(engine_, &Leelaz::analysis, this, &BatchAnalysis::onAnalysis);

@@ -22,6 +22,7 @@ class BatchAnalysis : public QObject {
   ~BatchAnalysis() override;
 
   void start(int timePerMoveMs, bool wholeTree = false);
+  void startAll(int timePerMoveMs);
   void stop();
   bool isRunning() const { return running_; }
 
@@ -30,6 +31,7 @@ class BatchAnalysis : public QObject {
   void finished(int analyzed);
 
  private:
+  void beginWithLine(std::vector<int> line, int timePerMoveMs);
   void beginPosition();
   void finishPosition();
   void onAnalysis(const lizzie::AnalysisInfo& info);

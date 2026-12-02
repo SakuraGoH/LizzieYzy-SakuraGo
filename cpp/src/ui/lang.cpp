@@ -205,6 +205,7 @@ Lang::Lang() {
       {QStringLiteral("Batch analysis..."), QString::fromUtf8("批量分析…")},
       {QStringLiteral("Flash analyse whole game"), QString::fromUtf8("闪电分析（全局）")},
       {QStringLiteral("Flash analyse current branch"), QString::fromUtf8("闪电分析（当前分支）")},
+      {QStringLiteral("Flash analyse all branches"), QString::fromUtf8("闪电分析（所有分支）")},
       {QStringLiteral("flash analysis needs a loaded engine"), QString::fromUtf8("闪电分析需要先加载引擎")},
       {QStringLiteral("nothing to analyse"), QString::fromUtf8("没有可分析的着法")},
       {QStringLiteral("flash analysis %1/%2"), QString::fromUtf8("闪电分析 %1/%2")},
