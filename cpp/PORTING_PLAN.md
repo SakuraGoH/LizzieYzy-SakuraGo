@@ -429,3 +429,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 小棋盘截图/复制：文件菜单新增「保存小棋盘截图…」「复制小棋盘到剪贴板」，快捷键 Shift+S / Alt+C；浮动棋盘未显示时提示「当前没有显示小棋盘」（原版 saveSubBoardHint）。
 - 帮助菜单收尾：Manual 改为原版措辞（打开 README），关于对话框改为版本/GPL/源代码的中文说明，快捷键说明补齐 V/J/G/R/Alt+M/Alt+Z/Ctrl+W/Ctrl+Alt+↑↓/Enter/Ctrl+B/O/Q 等条目。
 - 更多保存：纯净棋谱归入「保存纯净棋谱」子菜单（不含评论/含评论/纯净分支），新增「保存纯净棋谱（含评论）」；移除重复 QAction 快捷键，统一由 QShortcut 触发。
+- 评论面板：视图菜单新增「评论面板」勾选项（Alt+T 切换），显示状态持久化 view/commentPanel；帮助列表与 smoke 断言同步。

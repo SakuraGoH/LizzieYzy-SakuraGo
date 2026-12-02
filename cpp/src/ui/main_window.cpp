@@ -489,6 +489,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     }
   });
   installShortcut(QKeySequence(Qt::Key_I), [this]() { onGameInfo(); });
+  installShortcut(QKeySequence(Qt::ALT | Qt::Key_T), [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == QStringLiteral("Comment panel")) {
+        action->trigger();
+        return;
+      }
+    }
+  });
   installShortcut(QKeySequence(Qt::Key_Delete), [this]() { onDeleteNode(tree_.currentId()); });
   installShortcut(QKeySequence(Qt::Key_Backspace), [this]() { onDeleteNode(tree_.currentId()); });
   installShortcut(QKeySequence(Qt::Key_Space), [this]() {
@@ -1580,7 +1588,21 @@ void MainWindow::createMenus() {
     renderer_->clearDrawings();
   });  viewMenu->addAction(QStringLiteral("Candidate info order..."), this,
                       &MainWindow::onCandidateOrder);
-  auto* namesAction = viewMenu->addAction(QStringLiteral("Show player names"));
+  auto* commentAction = viewMenu->addAction(QStringLiteral("Comment panel"));
+  commentAction->setCheckable(true);
+  {
+    auto* commentDock = findChild<QDockWidget*>(QStringLiteral("commentDock"));
+    const bool visible =
+        QSettings().value(QStringLiteral("view/commentPanel"), true).toBool();
+    if (commentDock) commentDock->setVisible(visible);
+    commentAction->setChecked(visible);
+  }
+  connect(commentAction, &QAction::toggled, this, [this](bool enabled) {
+    if (auto* commentDock = findChild<QDockWidget*>(QStringLiteral("commentDock"))) {
+      commentDock->setVisible(enabled);
+    }
+    QSettings().setValue(QStringLiteral("view/commentPanel"), enabled);
+  });  auto* namesAction = viewMenu->addAction(QStringLiteral("Show player names"));
   namesAction->setCheckable(true);
   namesAction->setChecked(QSettings().value(QStringLiteral("view/playerNames"), false).toBool());
   renderer_->setShowPlayerNames(namesAction->isChecked());
@@ -1698,6 +1720,7 @@ void MainWindow::createMenus() {
         QStringLiteral("Ctrl+W   toggle the large winrate graph"),
         QStringLiteral("Ctrl+Alt+Up / Down   flip horizontally / vertically"),
         QStringLiteral("I   edit the game information"),
+        QStringLiteral("Alt+T   show / hide the comment panel"),
         QStringLiteral("Ctrl+T   show / hide comment node colours"),
         QStringLiteral("E   GTP console"),
         QStringLiteral("N   play against the engine"),
