@@ -15,9 +15,7 @@ CandidateList::CandidateList(QWidget* parent) : QWidget(parent) {
   auto* layout = new QVBoxLayout(this);
   layout->setContentsMargins(0, 0, 0, 0);
   table_ = new QTableWidget(0, 5, this);
-  table_->setHorizontalHeaderLabels(
-      {QStringLiteral("Move"), QStringLiteral("Winrate"), QStringLiteral("Score"),
-       QStringLiteral("Visits"), QStringLiteral("PV")});
+  rebuildTable();
   table_->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
   table_->horizontalHeader()->setStretchLastSection(true);
   table_->verticalHeader()->setVisible(false);
@@ -37,38 +35,79 @@ CandidateList::CandidateList(QWidget* parent) : QWidget(parent) {
     QAction* play = menu.addAction(QStringLiteral("Play move"));
     QAction* chosen = menu.exec(table_->viewport()->mapToGlobal(pos));
     if (!chosen) return;
-    const QString move = table_->item(row, 0)->text();
-    const QString pv = table_->item(row, 4)->text();
+    const int moveColumn = order_.indexOf(0);
+    const int pvColumn = order_.indexOf(4);
+    const QString move = table_->item(row, moveColumn)->text();
+    const QString pv = table_->item(row, pvColumn)->text();
     if (chosen == copyMove) QApplication::clipboard()->setText(move);
     if (chosen == copyPv) QApplication::clipboard()->setText(pv);
     if (chosen == play) emit moveActivated(move);
   });
   connect(table_, &QTableWidget::cellDoubleClicked, this, [this](int row, int) {
     if (row < 0 || row >= table_->rowCount()) return;
-    if (QTableWidgetItem* item = table_->item(row, 0)) emit moveActivated(item->text());
+    if (QTableWidgetItem* item = table_->item(row, order_.indexOf(0))) {
+      emit moveActivated(item->text());
+    }
   });
 }
 
 void CandidateList::clear() { table_->setRowCount(0); }
+
+void CandidateList::rebuildTable() {
+  table_->setColumnCount(5);
+  QStringList headers;
+  for (const int column : order_) {
+    switch (column) {
+      case 0:
+        headers << QStringLiteral("Move");
+        break;
+      case 1:
+        headers << QStringLiteral("Winrate");
+        break;
+      case 2:
+        headers << QStringLiteral("Score");
+        break;
+      case 3:
+        headers << QStringLiteral("Visits");
+        break;
+      default:
+        headers << QStringLiteral("PV");
+        break;
+    }
+  }
+  table_->setHorizontalHeaderLabels(headers);
+}
+
+void CandidateList::setColumnOrder(const QVector<int>& order) {
+  if (order.size() != 5) return;
+  QVector<int> sorted = order;
+  std::sort(sorted.begin(), sorted.end());
+  if (sorted != QVector<int>{0, 1, 2, 3, 4}) return;
+  order_ = order;
+  rebuildTable();
+  table_->clearContents();
+  table_->setRowCount(0);
+}
 
 void CandidateList::setAnalysis(const AnalysisInfo& info) {
   const int count = std::min<int>(5, static_cast<int>(info.moves.size()));
   table_->setRowCount(count);
   for (int row = 0; row < count; ++row) {
     const MoveInfo& move = info.moves[static_cast<std::size_t>(row)];
-    table_->setItem(row, 0, new QTableWidgetItem(move.move));
-    table_->setItem(row, 1,
-                    new QTableWidgetItem(
-                        QStringLiteral("%1%").arg(move.winrate * 100.0, 0, 'f', 1)));
-    table_->setItem(row, 2,
-                    new QTableWidgetItem(QStringLiteral("%1").arg(move.scoreMean, 0, 'f', 1)));
-    table_->setItem(row, 3, new QTableWidgetItem(QString::number(move.visits)));
+    QStringList cells;
+    cells << move.move
+          << QStringLiteral("%1%").arg(move.winrate * 100.0, 0, 'f', 1)
+          << QStringLiteral("%1").arg(move.scoreMean, 0, 'f', 1)
+          << QString::number(move.visits);
     QString pvText;
     for (const QString& token : move.pv) {
       if (!pvText.isEmpty()) pvText += QLatin1Char(' ');
       pvText += token;
     }
-    table_->setItem(row, 4, new QTableWidgetItem(pvText));
+    cells << pvText;
+    for (int column = 0; column < 5; ++column) {
+      table_->setItem(row, column, new QTableWidgetItem(cells.at(order_.at(column))));
+    }
   }
 }
 

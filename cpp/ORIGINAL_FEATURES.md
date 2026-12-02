@@ -11,7 +11,7 @@
 | 变化图回放间隔 | `Menu.setReplayInterval`、`ConfigDialog2.lblVariationReplayInterval` | ✅ | 设置→变化图回放间隔（100–3000ms），R 键按该间隔逐手回放 |
 | 鼠标悬停显示变化图（含不刷新） | `Menu.showVariationOnMouse`、`noRefreshOnMouse` | ✅ | 悬停切换候选 PV；可选「不刷新」（G 刷新） |
 | 选点延迟显示 | `SetDelayShowCandidates` | ✅ | 本轮前已完成 |
-| 选点信息显示顺序自定义 | `SuggestionInfoOrderSettings`、`Menu.customInfoOrdr` | ❌ | 可调整候选列顺序 |
+| 选点信息显示顺序自定义 | `SuggestionInfoOrderSettings`、`Menu.customInfoOrdr` | ✅ | 视图→选点信息顺序…，上下移动五列并持久化 |
 | 统计阈值（胜率/目数波动） | `StatisticsThreshold` | ✅ | 设置→胜率阈值/目数阈值，用于落子评价与失误统计 |
 | 坐标样式（默认/含 I/野狐/纯数字） | `ConfigDialog2.SpecialCoords*` | ✅ | 设置→坐标样式：默认/使用I/野狐/纯数字（左上/左下） |
 | 显示变化图剩余计算量 / 最低值 | `lblShowPvVisits`、`lblPvVisitsLimit` | ✅ | 设置开关+最低值，变化图石头上显示对应 pvVisits |

@@ -136,6 +136,16 @@ int main(int argc, char** argv) {
           "variation tree root translated");
   }
 
+  lizzie::ui::CandidateList orderedCandidates;
+  orderedCandidates.setColumnOrder({4, 0, 1, 2, 3});
+  if (auto* table = orderedCandidates.findChild<QTableWidget*>()) {
+    check(table->horizontalHeaderItem(0) &&
+              table->horizontalHeaderItem(0)->text() == QStringLiteral("PV"),
+          "candidate column order applied");
+  } else {
+    check(false, "candidate table present for order check");
+  }
+
   lizzie::ui::CandidateList candidateTable;
   lizzie::ui::Lang::instance().localize(&candidateTable);
   if (auto* table = candidateTable.findChild<QTableWidget*>()) {

@@ -28,8 +28,10 @@
 #include <QKeySequence>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QMenuBar>
 #include <QPlainTextEdit>
+#include <QPushButton>
 #include <QMimeData>
 #include <QMessageBox>
 #include <QSettings>
@@ -243,7 +245,16 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   candidates_ = new CandidateList(candidateDock);
   candidateDock->setWidget(candidates_);
   addDockWidget(Qt::RightDockWidgetArea, candidateDock);
-  connect(candidates_, &CandidateList::moveActivated, this, [this](const QString& move) {
+  {
+    const QString stored =
+        QSettings().value(QStringLiteral("view/candidateOrder"), QStringLiteral("0,1,2,3,4"))
+            .toString();
+    QVector<int> order;
+    for (const QString& part : stored.split(QLatin1Char(','))) {
+      order << part.toInt();
+    }
+    if (order.size() == 5) candidates_->setColumnOrder(order);
+  }  connect(candidates_, &CandidateList::moveActivated, this, [this](const QString& move) {
     const auto point = lizzie::gtpToPoint(move, tree_.width(), tree_.height());
     if (!point) return;
     if (board_.at(point->x(), point->y()) != Stone::Empty) return;
@@ -1365,7 +1376,9 @@ void MainWindow::createMenus() {
   });
   viewMenu->addAction(QStringLiteral("Clear drawing"), this, [this]() {
     renderer_->clearDrawings();
-  });  auto* namesAction = viewMenu->addAction(QStringLiteral("Show player names"));
+  });  viewMenu->addAction(QStringLiteral("Candidate info order..."), this,
+                      &MainWindow::onCandidateOrder);
+  auto* namesAction = viewMenu->addAction(QStringLiteral("Show player names"));
   namesAction->setCheckable(true);
   namesAction->setChecked(QSettings().value(QStringLiteral("view/playerNames"), false).toBool());
   renderer_->setShowPlayerNames(namesAction->isChecked());
@@ -2924,6 +2937,54 @@ void MainWindow::restartAnalysisIfNeeded() {
 
 void MainWindow::setStatus(const QString& english) {
   if (statusWinrate_) statusWinrate_->setText(Lang::instance().t(english));
+}
+
+void MainWindow::onCandidateOrder() {
+  QDialog dialog(this);
+  dialog.setWindowTitle(QStringLiteral("Candidate info order"));
+  auto* layout = new QVBoxLayout(&dialog);
+  auto* list = new QListWidget(&dialog);
+  const QStringList names = {QStringLiteral("Move"), QStringLiteral("Winrate"),
+                             QStringLiteral("Score"), QStringLiteral("Visits"),
+                             QStringLiteral("PV")};
+  QVector<int> order = candidates_ ? candidates_->columnOrder() : QVector<int>{0, 1, 2, 3, 4};
+  for (const int column : order) list->addItem(names.at(column));
+  layout->addWidget(list);
+  auto* row = new QHBoxLayout();
+  auto* up = new QPushButton(QStringLiteral("Move up"), &dialog);
+  auto* down = new QPushButton(QStringLiteral("Move down"), &dialog);
+  row->addWidget(up);
+  row->addWidget(down);
+  layout->addLayout(row);
+  auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+  layout->addWidget(buttons);
+  connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+  connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+  connect(up, &QPushButton::clicked, &dialog, [list]() {
+    const int rowIndex = list->currentRow();
+    if (rowIndex <= 0) return;
+    QListWidgetItem* item = list->takeItem(rowIndex);
+    list->insertItem(rowIndex - 1, item);
+    list->setCurrentRow(rowIndex - 1);
+  });
+  connect(down, &QPushButton::clicked, &dialog, [list]() {
+    const int rowIndex = list->currentRow();
+    if (rowIndex < 0 || rowIndex >= list->count() - 1) return;
+    QListWidgetItem* item = list->takeItem(rowIndex);
+    list->insertItem(rowIndex + 1, item);
+    list->setCurrentRow(rowIndex + 1);
+  });
+  if (dialog.exec() != QDialog::Accepted) return;
+  QVector<int> newOrder;
+  for (int i = 0; i < list->count(); ++i) {
+    const int index = names.indexOf(list->item(i)->text());
+    if (index >= 0) newOrder << index;
+  }
+  if (newOrder.size() != 5) return;
+  if (candidates_) candidates_->setColumnOrder(newOrder);
+  QStringList stored;
+  for (const int column : newOrder) stored << QString::number(column);
+  QSettings().setValue(QStringLiteral("view/candidateOrder"), stored.join(QLatin1Char(',')));
 }
 
 void MainWindow::updateStatus() {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QVector>
 #include <QWidget>
 
 #include "engine/analysis.h"
@@ -16,6 +17,8 @@ class CandidateList : public QWidget {
   explicit CandidateList(QWidget* parent = nullptr);
 
   void setAnalysis(const AnalysisInfo& info);
+  void setColumnOrder(const QVector<int>& order);
+  QVector<int> columnOrder() const { return order_; }
   void clear();
 
  signals:
@@ -23,6 +26,8 @@ class CandidateList : public QWidget {
 
  private:
   QTableWidget* table_ = nullptr;
+  QVector<int> order_ = {0, 1, 2, 3, 4};
+  void rebuildTable();
 };
 
 }  // namespace lizzie::ui
