@@ -1440,51 +1440,33 @@ void MainWindow::createMenus() {
                 syncEnginePosition();
                 setStatus(QStringLiteral("board synchronised from readboard"));
               });
+      connect(readBoard_.get(), &ReadBoardClient::ready, this,
+              [this]() { setStatus(QStringLiteral("readboard ready")); });
     }
-    if (!readBoardDialog_) {
-      readBoardDialog_ = new ReadBoardDialog(readBoard_.get(), this);
-      connect(readBoardDialog_, &QObject::destroyed, this,
-              [this]() { readBoardDialog_ = nullptr; });
-      connect(readBoardDialog_, &ReadBoardDialog::connectRequested, this,
-              [this](const QString&, quint16) {
-                if (readBoard_->listen(0)) {
-                  const quint16 port = readBoard_->listeningPort();
-                  if (readBoardDialog_) readBoardDialog_->setServerMode(port);
-                  const QString dir =
-                      QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("readboard"));
-                  if (readBoardProcess_) {
-                    readBoardProcess_->kill();
-                    readBoardProcess_->deleteLater();
-                  }
-                  readBoardProcess_ = new QProcess(this);
-                  readBoardProcess_->setWorkingDirectory(dir);
-                  QString exe = QDir(dir).filePath(QStringLiteral("readboard.exe"));
-                  if (!QFileInfo::exists(exe)) exe = QDir(dir).filePath(QStringLiteral("readboard.bat"));
-                  const QStringList args = {QStringLiteral("yzy"), QStringLiteral(" "),
-                                            QStringLiteral(" "), QStringLiteral(" "),
-                                            QStringLiteral("0"), QStringLiteral("zh_CN"),
-                                            QString::number(port)};
-                  readBoardProcess_->start(exe, args);
-                }
-              });
-      connect(readBoardDialog_, &ReadBoardDialog::disconnectRequested, this, [this]() {
-        readBoard_->disconnectFromTool();
-        if (readBoardProcess_) {
-          readBoardProcess_->kill();
-          readBoardProcess_->deleteLater();
-          readBoardProcess_ = nullptr;
-        }
-        if (readBoardDialog_) readBoardDialog_->setStatus(QStringLiteral("stopped"));
-      });
-      connect(readBoard_.get(), &ReadBoardClient::logLine, this, [this](const QString& line) {
-        if (readBoardDialog_) readBoardDialog_->appendLog(line);
-      });
-      connect(readBoard_.get(), &ReadBoardClient::ready, this, [this]() {
-        if (readBoardDialog_) readBoardDialog_->setStatus(QStringLiteral("ready"));
-      });
+    readBoard_->disconnectFromTool();
+    if (readBoardProcess_) {
+      readBoardProcess_->kill();
+      readBoardProcess_->waitForFinished(500);
+      readBoardProcess_->deleteLater();
+      readBoardProcess_ = nullptr;
     }
-    readBoardDialog_->show();
-    readBoardDialog_->raise();
+    if (!readBoard_->listen(0)) {
+      setStatus(QStringLiteral("cannot start the readboard tool"));
+      return;
+    }
+    const quint16 port = readBoard_->listeningPort();
+    const QString dir =
+        QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("readboard"));
+    readBoardProcess_ = new QProcess(this);
+    readBoardProcess_->setWorkingDirectory(dir);
+    QString exe = QDir(dir).filePath(QStringLiteral("readboard.exe"));
+    if (!QFileInfo::exists(exe)) exe = QDir(dir).filePath(QStringLiteral("readboard.bat"));
+    const QStringList args = {QStringLiteral("yzy"), QStringLiteral(" "),
+                              QStringLiteral(" "), QStringLiteral(" "),
+                              QStringLiteral("0"), QStringLiteral("zh_CN"),
+                              QString::number(port)};
+    readBoardProcess_->start(exe, args);
+    setStatus(QStringLiteral("readboard started (port %1)").arg(port));
   });
   engineMenu->addAction(QStringLiteral("Engine parameters..."), this, [this]() {
     if (!engine_ || !engine_->isLoaded()) {
@@ -1926,50 +1908,7 @@ void MainWindow::createMenus() {
     editMenu->addAction(QStringLiteral("Edit comment..."), this,
                         [this]() { onEditNodeComment(tree_.currentId()); });
     editMenu->addAction(QStringLiteral("Game info..."), this, &MainWindow::onGameInfo);
-    add(syncMenu, QStringLiteral("Floating board"));
-    syncMenu->addAction(QStringLiteral("Sub-board"), this, &MainWindow::onToggleFloatBoard);
-    syncMenu->addAction(QStringLiteral("Enlarge sub-board"), this, [this]() {
-      if (floatBoard_ && floatBoard_->isVisible()) {
-        floatBoard_->resize(floatBoard_->size() * 1.4);
-      }
-    });
-    syncMenu->addAction(QStringLiteral("Sub-board settings..."), this, [this]() {
-      QDialog dialog(this);
-      dialog.setWindowTitle(QStringLiteral("Sub-board settings"));
-      auto* layout = new QVBoxLayout(&dialog);
-      auto* variations = new QCheckBox(QStringLiteral("Show variations"), &dialog);
-      variations->setChecked(
-          QSettings().value(QStringLiteral("view/subVariations"), true).toBool());
-      auto* suggestions = new QCheckBox(QStringLiteral("Show suggestions"), &dialog);
-      suggestions->setChecked(
-          QSettings().value(QStringLiteral("view/subSuggestions"), true).toBool());
-      layout->addWidget(variations);
-      layout->addWidget(suggestions);
-      auto* buttons =
-          new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
-      layout->addWidget(buttons);
-      connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-      connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-      if (dialog.exec() != QDialog::Accepted) return;
-      QSettings().setValue(QStringLiteral("view/subVariations"), variations->isChecked());
-      QSettings().setValue(QStringLiteral("view/subSuggestions"), suggestions->isChecked());
-      if (floatBoard_ && floatBoard_->renderer()) {
-        floatBoard_->renderer()->setShowPv(variations->isChecked());
-        floatBoard_->renderer()->setShowSuggestions(suggestions->isChecked());
-      }
-    });
-    add(syncMenu, QStringLiteral("Sync position to sub-boards"));
-    add(syncMenu, QStringLiteral("Auto-sync sub-boards"));
     add(syncMenu, QStringLiteral("Read board..."));
-    syncMenu->addAction(QStringLiteral("Read board (simple)"), this, [this]() {
-      for (QAction* action : findChildren<QAction*>()) {
-        if (action->property("_lizzie_en").toString() == QStringLiteral("Read board...")) {
-          action->trigger();
-          return;
-        }
-      }
-    });
-    add(syncMenu, QStringLiteral("Fox direct..."));
     add(setupMenu, QStringLiteral("Settings..."));
     add(setupMenu, QStringLiteral("Theme..."));
     add(setupMenu, QStringLiteral("Theme settings..."));
