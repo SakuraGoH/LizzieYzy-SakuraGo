@@ -339,6 +339,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   renderer_->setMirrorY(settings.value(QStringLiteral("view/mirrorY"), false).toBool());
   renderer_->setShowLastMove(settings.value(QStringLiteral("view/showLastMove"), true).toBool());
   renderer_->setShowCoordinates(settings.value(QStringLiteral("view/coordinates"), true).toBool());
+  renderer_->setShowSuggestions(settings.value(QStringLiteral("view/suggestions"), true).toBool());
   autoSaveDir_ = settings.value(QStringLiteral("save/dir"), QString()).toString();
   renderer_->setMarginFactor(marginPercent_ / 100.0);
   renderer_->setFontScale(fontScalePercent_ / 100.0);
