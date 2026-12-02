@@ -4,6 +4,7 @@
 #include <QShortcut>
 #include <QFile>
 #include <QFileInfo>
+#include <QToolBar>
 
 #include <cstdio>
 #include <string>
@@ -32,6 +33,20 @@ int main(int argc, char** argv) {
   check(window.board()->at(3, 3) == lizzie::Stone::Black, "first stone placed");
   check(window.board()->at(15, 15) == lizzie::Stone::White, "second stone placed");
   check(window.board()->moveNumber() == 4, "four moves recorded");
+
+  if (auto* toolbar = window.findChild<QToolBar*>()) {
+    bool localisedTip = false;
+    for (QAction* action : toolbar->actions()) {
+      for (const QChar ch : action->toolTip()) {
+        if (ch.unicode() >= 0x4E00 && ch.unicode() <= 0x9FFF) {
+          localisedTip = true;
+          break;
+        }
+      }
+      if (localisedTip) break;
+    }
+    check(localisedTip, "toolbar tooltips localised");
+  }
 
   window.undoForTest();
   check(window.board()->moveNumber() == 3, "undo removes a move");

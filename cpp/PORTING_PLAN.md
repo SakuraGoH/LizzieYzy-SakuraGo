@@ -414,3 +414,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 第 49 轮：版本 **0.5.9**（闪电分析全局/分支/所有分支与设置、五子棋模式、背景模糊、选点顺序、胜率图悬停、提取死子、悬停冻结、形势判断/大胜率图快捷键）；20 套件全 PASS，打包与 drop-in 验证 PASS，发布目录 `--version` 0.5.9。
 - 在线棋谱查询（PrivateKifuSearch/PublicKifuSearch）确认为 lizziey.cn 服务 + Socket 协议依赖，标记为不适用（➖）；至此 ORIGINAL_FEATURES 中已无 ❌ 项，剩余为三项外部服务/工作流差异。
 - 中文界面细节：底部状态栏的「%1 %2% visits %3」与烟测示例提示改为「访问」，避免英文 visits 泄漏；真机复测 ui_real_engine_demo（分析→落子）与 match_engine_demo（4 手）均通过。
+- 工具条提示中文化：QAction 文本翻译时同步翻译 toolTip（保存英文原文），smoke 增加「toolbar tooltips localised」断言（53 项）。

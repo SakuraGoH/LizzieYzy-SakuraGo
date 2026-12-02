@@ -38,6 +38,14 @@ void translateAction(QAction* action, const QHash<QString, QString>& map, bool c
     action->setProperty(kEnglishProperty, source);
   }
   action->setText(chinese ? map.value(source, source) : source);
+  if (!action->toolTip().isEmpty()) {
+    QString tipSource = action->property("_lizzie_en_tip").toString();
+    if (tipSource.isEmpty()) {
+      tipSource = action->toolTip();
+      action->setProperty("_lizzie_en_tip", tipSource);
+    }
+    action->setToolTip(chinese ? map.value(tipSource, tipSource) : tipSource);
+  }
 }
 
 template <typename T>
