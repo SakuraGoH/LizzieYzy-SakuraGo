@@ -41,6 +41,18 @@ if (Test-Path $qtTranslations) {
   Write-Host "Qt Chinese translation copied"
 }
 
+$readboardSources = @(
+  (Join-Path (Split-Path $cpp -Parent) "readboard"),
+  (Join-Path ([Environment]::GetFolderPath("Desktop")) "LizzieYzy-FoxDist\readboard")
+)
+foreach ($readboardSource in $readboardSources) {
+  if (Test-Path (Join-Path $readboardSource "readboard.exe")) {
+    Copy-Item $readboardSource (Join-Path $OutDir "readboard") -Recurse -Force
+    Write-Host "readboard tool copied"
+    break
+  }
+}
+
 $assets = Join-Path (Split-Path $cpp -Parent) "src\main\resources\assets"
 $themeDest = Join-Path $OutDir "assets"
 New-Item -ItemType Directory -Force -Path $themeDest | Out-Null
