@@ -3,10 +3,8 @@
 #include <QDialog>
 
 class QLabel;
-class QLineEdit;
 class QPlainTextEdit;
 class QPushButton;
-class QSpinBox;
 
 namespace lizzie {
 class ReadBoardClient;
@@ -14,7 +12,7 @@ class ReadBoardClient;
 
 namespace lizzie::ui {
 
-/** Connect to the external readboard tool and show its protocol log. */
+/** Control window for the external readboard tool (started automatically). */
 class ReadBoardDialog : public QDialog {
   Q_OBJECT
 
@@ -31,8 +29,6 @@ class ReadBoardDialog : public QDialog {
 
  private:
   lizzie::ReadBoardClient* client_ = nullptr;
-  QLineEdit* host_ = nullptr;
-  QSpinBox* port_ = nullptr;
   QPushButton* toggle_ = nullptr;
   QLabel* status_ = nullptr;
   QPlainTextEdit* log_ = nullptr;

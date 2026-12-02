@@ -1469,7 +1469,12 @@ void MainWindow::createMenus() {
               });
       connect(readBoardDialog_, &ReadBoardDialog::disconnectRequested, this, [this]() {
         readBoard_->disconnectFromTool();
-        if (readBoardDialog_) readBoardDialog_->setStatus(QStringLiteral("disconnected"));
+        if (readBoardProcess_) {
+          readBoardProcess_->kill();
+          readBoardProcess_->deleteLater();
+          readBoardProcess_ = nullptr;
+        }
+        if (readBoardDialog_) readBoardDialog_->setStatus(QStringLiteral("stopped"));
       });
       connect(readBoard_.get(), &ReadBoardClient::logLine, this, [this](const QString& line) {
         if (readBoardDialog_) readBoardDialog_->appendLog(line);
