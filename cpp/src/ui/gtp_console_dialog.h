@@ -5,6 +5,8 @@
 class QLineEdit;
 class QPlainTextEdit;
 class QPushButton;
+class QTimer;
+class QCloseEvent;
 
 namespace lizzie {
 class Leelaz;
@@ -22,6 +24,9 @@ class GtpConsoleDialog : public QDialog {
   void appendLine(const QString& line);
   void setEngine(Leelaz* engine) { engine_ = engine; }
 
+ protected:
+  void closeEvent(QCloseEvent* event) override;
+
  private:
   void sendCommand();
 
@@ -29,6 +34,8 @@ class GtpConsoleDialog : public QDialog {
   QPlainTextEdit* log_ = nullptr;
   QLineEdit* input_ = nullptr;
   QPushButton* send_ = nullptr;
+  QTimer* flushTimer_ = nullptr;
+  QString pending_;
 };
 
 }  // namespace lizzie::ui

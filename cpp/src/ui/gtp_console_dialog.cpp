@@ -6,6 +6,8 @@
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QCloseEvent>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include "engine/leelaz.h"
@@ -33,9 +35,34 @@ GtpConsoleDialog::GtpConsoleDialog(Leelaz* engine, QWidget* parent)
 
   connect(send_, &QPushButton::clicked, this, &GtpConsoleDialog::sendCommand);
   connect(input_, &QLineEdit::returnPressed, this, &GtpConsoleDialog::sendCommand);
+
+  flushTimer_ = new QTimer(this);
+  flushTimer_->setSingleShot(true);
+  flushTimer_->setInterval(120);
+  connect(flushTimer_, &QTimer::timeout, this, [this]() {
+    if (pending_.isEmpty()) return;
+    const QString text = pending_;
+    pending_.clear();
+    log_->appendPlainText(text);
+  });
 }
 
-void GtpConsoleDialog::appendLine(const QString& line) { log_->appendPlainText(line); }
+void GtpConsoleDialog::appendLine(const QString& line) {
+  // Batch the engine traffic: appending every line synchronously stalls the UI.
+  if (line.size() > 500) {
+    pending_ += line.left(500) + QStringLiteral(" ...\n");
+  } else {
+    pending_ += line + QLatin1Char('\n');
+  }
+  if (pending_.size() > 65536) pending_ = pending_.right(32768);
+  if (flushTimer_ && !flushTimer_->isActive()) flushTimer_->start();
+}
+
+void GtpConsoleDialog::closeEvent(QCloseEvent* event) {
+  // Keep the dialog (and its history) alive; closing only hides it.
+  event->ignore();
+  hide();
+}
 
 void GtpConsoleDialog::sendCommand() {
   const QString command = input_->text().trimmed();

@@ -1530,8 +1530,6 @@ void MainWindow::createMenus() {
   engineMenu->addAction(QStringLiteral("GTP console..."), this, [this]() {
     if (!consoleDialog_) {
       consoleDialog_ = new GtpConsoleDialog(engine_.get(), this);
-      consoleDialog_->setAttribute(Qt::WA_DeleteOnClose, true);
-      connect(consoleDialog_, &QObject::destroyed, this, [this]() { consoleDialog_ = nullptr; });
     }
     consoleDialog_->setEngine(engine_.get());
     if (engine_) {
@@ -3503,7 +3501,7 @@ void MainWindow::onAnalysis(const AnalysisInfo& info) {
   pendingAnalysis_ = info;
   if (analysisPending_) return;
   analysisPending_ = true;
-  QTimer::singleShot(80, this, [this]() {
+  QTimer::singleShot(30, this, [this]() {
     analysisPending_ = false;
     applyAnalysis(pendingAnalysis_);
   });

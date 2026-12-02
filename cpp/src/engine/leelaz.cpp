@@ -139,7 +139,7 @@ void Leelaz::onLine(const QString& line) {
   pendingAnalysisLine_ = line;
   if (analysisParsePending_) return;
   analysisParsePending_ = true;
-  QTimer::singleShot(50, this, [this]() {
+  QTimer::singleShot(30, this, [this]() {
     analysisParsePending_ = false;
     if (pendingAnalysisLine_.isEmpty()) return;
     const QString line = pendingAnalysisLine_;

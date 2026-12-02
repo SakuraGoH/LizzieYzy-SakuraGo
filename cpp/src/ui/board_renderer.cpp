@@ -739,9 +739,24 @@ void BoardRenderer::drawSuggestions(QPainter& p) {
 
     p.setFont(font);
     p.setPen(QColor(255, 255, 255, 235));
-    QString text = QString::number(m.winrate * 100.0, 'f', 0);
+    // Candidate number inside the circle.
     p.drawText(QRectF(c.x() - radius, c.y() - radius, radius * 2, radius * 2), Qt::AlignCenter,
-               text);
+               QString::number(i + 1));
+
+    // Two-decimal winrate and score lead below the circle.
+    QFont infoFont = font;
+    infoFont.setBold(false);
+    infoFont.setPointSizeF(std::max(6.0, cell_ * 0.18 * fontScale_));
+    p.setFont(infoFont);
+    p.setPen(QColor(25, 25, 25));
+    const double winrate = m.winrate * 100.0;
+    const QString winrateText = QStringLiteral("%1%").arg(winrate, 0, 'f', 2);
+    const QString scoreText = QStringLiteral("%1").arg(m.scoreMean, 0, 'f', 2);
+    const double lineHeight = std::max(9.0, cell_ * 0.2);
+    p.drawText(QRectF(c.x() - cell_ * 0.5, c.y() + radius + 1, cell_, lineHeight),
+               Qt::AlignHCenter | Qt::AlignTop, winrateText);
+    p.drawText(QRectF(c.x() - cell_ * 0.5, c.y() + radius + 1 + lineHeight, cell_, lineHeight),
+               Qt::AlignHCenter | Qt::AlignTop, scoreText);
   }
 }
 
