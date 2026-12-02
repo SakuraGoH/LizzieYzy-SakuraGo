@@ -309,6 +309,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   pvVisitsMin_ = settings.value(QStringLiteral("view/pvVisitsMin"), 0).toInt();
   renderer_->setShowPvVisits(showPvVisits_, pvVisitsMin_);
   graphHoverInfo_ = settings.value(QStringLiteral("view/graphHover"), true).toBool();
+  removeDeadInPv_ = settings.value(QStringLiteral("view/removeDeadInPv"), false).toBool();
+  renderer_->setRemoveDeadStonesInPv(removeDeadInPv_);
   if (graph_) graph_->setShowHoverInfo(graphHoverInfo_);
   renderer_->setCoordinateStyle(static_cast<BoardRenderer::CoordinateStyle>(coordinateStyle_));
   autoSaveDir_ = settings.value(QStringLiteral("save/dir"), QString()).toString();
@@ -784,6 +786,7 @@ void MainWindow::createMenus() {
     values.showPvVisits = showPvVisits_;
     values.pvVisitsMin = pvVisitsMin_;
     values.graphHoverInfo = graphHoverInfo_;
+    values.removeDeadInPv = removeDeadInPv_;
     values.rankMoves = QSettings().value(QStringLiteral("view/rankMoves"), 0).toInt();
     values.autoSaveDir = autoSaveDir_;
     values.autoPlayDelayMs = autoPlayDelayMs_;
@@ -820,6 +823,9 @@ void MainWindow::createMenus() {
     graphHoverInfo_ = result.graphHoverInfo;
     if (graph_) graph_->setShowHoverInfo(graphHoverInfo_);
     QSettings().setValue(QStringLiteral("view/graphHover"), graphHoverInfo_);
+    removeDeadInPv_ = result.removeDeadInPv;
+    renderer_->setRemoveDeadStonesInPv(removeDeadInPv_);
+    QSettings().setValue(QStringLiteral("view/removeDeadInPv"), removeDeadInPv_);
     QSettings().setValue(QStringLiteral("view/winrateThreshold"), winrateThreshold_);
     QSettings().setValue(QStringLiteral("view/scoreThreshold"), scoreThreshold_);
     updateMoveRanks();

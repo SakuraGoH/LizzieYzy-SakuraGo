@@ -52,6 +52,9 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   rankMoves_->setSpecialValueText(QStringLiteral("all"));
   rankMoves_->setValue(values.rankMoves);
 
+  removeDeadInPv_ = new QCheckBox(QStringLiteral("Remove dead stones in variations"), this);
+  removeDeadInPv_->setChecked(values.removeDeadInPv);
+
   graphHoverInfo_ = new QCheckBox(QStringLiteral("Show winrate on hover"), this);
   graphHoverInfo_->setChecked(values.graphHoverInfo);
 
@@ -136,6 +139,7 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   form->addRow(QStringLiteral("PV visits minimum"), pvVisitsMin_);
   layout->addWidget(showPvVisits_);
   layout->addWidget(graphHoverInfo_);
+  layout->addWidget(removeDeadInPv_);
   form->addRow(QStringLiteral("Auto-save folder"), dirRow);
 
   auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -165,6 +169,7 @@ SettingsDialog::Values SettingsDialog::values() const {
   result.showPvVisits = showPvVisits_->isChecked();
   result.pvVisitsMin = pvVisitsMin_->value();
   result.graphHoverInfo = graphHoverInfo_->isChecked();
+  result.removeDeadInPv = removeDeadInPv_->isChecked();
   result.autoSaveDir = autoSaveDir_->text().trimmed();
   return result;
 }

@@ -24,7 +24,7 @@
 | 时间设置（读秒/加秒/包干/每手增加） | `NewGameDialog.kataTime.*`、`AdvanceTimeSettings` | ✅ | 新对局与 Game→时间设置均可选 读秒制/加秒制/包干制/不使用，含每手增加 |
 | 五子棋模式 | `ConfigDialog2.lblGomoku` | ❌ | 可选玩法，非围棋分析必需 |
 | 胜率图鼠标悬停信息 | `lblShowMouseOverWinrateGraph` | ✅ | 悬停显示手数/胜率/目数虚线指引，可在设置关闭 |
-| 变化图提取死子 | `lblVariationRemoveDeadChain` | ❌ | 变化图显示细节 |
+| 变化图提取死子 | `lblVariationRemoveDeadChain` | ✅ | 设置开关；变化图在棋盘副本上模拟 PV，被提掉的位置不再显示 |
 
 ## 约定
 
