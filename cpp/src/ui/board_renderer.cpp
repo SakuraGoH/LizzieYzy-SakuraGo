@@ -7,6 +7,8 @@
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QTimer>
+#include <QSettings>
 #include <QPainterPath>
 #include <cmath>
 
@@ -198,6 +200,49 @@ void BoardRenderer::drawStarPoints(QPainter& p) {
   if (center) {
     p.drawEllipse(pointFromCoord(w / 2, h / 2), radius, radius);
   }
+}
+
+void BoardRenderer::startPvReplay() {
+  if (analysis_.moves.empty()) return;
+  const MoveInfo* chosen = &analysis_.moves.front();
+  if (pvIndex_ >= 0 && pvIndex_ < static_cast<int>(analysis_.moves.size())) {
+    chosen = &analysis_.moves[static_cast<std::size_t>(pvIndex_)];
+  } else if (hover_) {
+    for (const MoveInfo& candidate : analysis_.moves) {
+      const auto point = lizzie::gtpToPoint(candidate.move, board_->width(), board_->height());
+      if (point && point->x() == hover_->x() && point->y() == hover_->y()) {
+        chosen = &candidate;
+        break;
+      }
+    }
+  }
+  if (chosen->pv.empty()) return;
+  if (!pvReplayTimer_) {
+    pvReplayTimer_ = new QTimer(this);
+    pvReplayTimer_->setSingleShot(false);
+    connect(pvReplayTimer_, &QTimer::timeout, this, [this]() {
+      if (!pvReplaying_) return;
+      ++pvReplayCount_;
+      if (pvReplayCount_ > static_cast<int>(analysis_.moves.empty()
+                                                ? 0
+                                                : analysis_.moves.front().pv.size())) {
+        stopPvReplay();
+      }
+      update();
+    });
+  }
+  const int interval = QSettings().value(QStringLiteral("view/replayInterval"), 500).toInt();
+  pvReplayTimer_->start(std::max(100, interval));
+  pvReplayCount_ = 1;
+  pvReplaying_ = true;
+  update();
+}
+
+void BoardRenderer::stopPvReplay() {
+  pvReplaying_ = false;
+  pvReplayCount_ = 0;
+  if (pvReplayTimer_) pvReplayTimer_->stop();
+  update();
 }
 
 void BoardRenderer::setPvCandidateIndex(int index) {
@@ -410,7 +455,10 @@ void BoardRenderer::drawPv(QPainter& p) {
   QFont font = p.font();
   font.setPointSizeF(std::max(6.0, cell_ * 0.26));
   p.setFont(font);
-  for (std::size_t i = 0; i < pv.size() && i < 6; ++i) {
+  const std::size_t limit = pvReplaying_
+                                ? static_cast<std::size_t>(std::max(0, pvReplayCount_))
+                                : std::size_t{6};
+  for (std::size_t i = 0; i < pv.size() && i < limit; ++i) {
     const auto point = lizzie::gtpToPoint(pv[i], board_->width(), board_->height());
     if (!point) break;
     bool occupied = board_->at(point->x(), point->y()) != Stone::Empty;

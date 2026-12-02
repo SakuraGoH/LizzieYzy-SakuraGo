@@ -51,6 +51,9 @@ class BoardRenderer : public QWidget {
   void setPlayerNames(const QString& black, const QString& white);
   void setShowPv(bool show);
   void setPvCandidateIndex(int index);
+  void startPvReplay();
+  void stopPvReplay();
+  bool isPvReplaying() const { return pvReplaying_; }
   int pvCandidateIndex() const { return pvIndex_; }
   void setFlipped(bool flipped);
   bool isFlipped() const { return flipped_; }
@@ -135,6 +138,10 @@ class BoardRenderer : public QWidget {
   HintMode hintMode_ = HintMode::Full;
   bool showPv_ = false;
   int pvIndex_ = -1;
+  bool pvReplaying_ = false;
+  int pvReplayCount_ = 0;
+  int pvReplayTotal_ = 0;
+  QTimer* pvReplayTimer_ = nullptr;
   bool showPlayerNames_ = false;
   QString playerBlack_;
   QString playerWhite_;

@@ -251,6 +251,7 @@ Lang::Lang() {
       {QStringLiteral("V   try-play (exit with V)"), QString::fromUtf8("V  试下（再按 V 退出）")},
       {QStringLiteral("J   next-move hint (full / circle / hidden)"), QString::fromUtf8("J  下一手提示（显示/仅圈/隐藏）")},
       {QStringLiteral("G   refresh the hovered variation"), QString::fromUtf8("G  刷新悬停变化图")},
+      {QStringLiteral("R   replay the hovered variation"), QString::fromUtf8("R  回放悬停变化图")},
       {QStringLiteral("Alt+Z   show / hide the floating board"), QString::fromUtf8("Alt+Z  显示/隐藏浮动棋盘")},
       {QStringLiteral("Enter   play against the engine from here"), QString::fromUtf8("Enter  从当前局面与引擎对弈")},
       {QStringLiteral("next move hint: hidden"), QString::fromUtf8("下一手提示：隐藏")},

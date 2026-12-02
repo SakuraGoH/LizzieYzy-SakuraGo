@@ -422,7 +422,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
               : hintModeIndex_ == 1 ? QStringLiteral("next move hint: circle only")
                                     : QStringLiteral("next move hint: full"));
   });
-  installShortcut(QKeySequence(Qt::Key_G), [this]() { renderer_->update(); });  installShortcut(QKeySequence(Qt::Key_V), [this]() {
+  installShortcut(QKeySequence(Qt::Key_R), [this]() { renderer_->startPvReplay(); });  installShortcut(QKeySequence(Qt::Key_G), [this]() { renderer_->update(); });  installShortcut(QKeySequence(Qt::Key_V), [this]() {
     tryPlayMode_ = !tryPlayMode_;
     if (!tryPlayMode_) {
       applyTreeToBoard();
