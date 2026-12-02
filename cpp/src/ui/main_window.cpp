@@ -133,7 +133,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
       onUndo();
     } else if (chosen == copy) {
       QApplication::clipboard()->setText(sgfText());
-      statusWinrate_->setText(QStringLiteral("SGF copied to clipboard"));
+      setStatus(QStringLiteral("SGF copied to clipboard"));
     }
   });
 
@@ -259,7 +259,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   connect(fox_, &FoxBridge::aiTurn, this, &MainWindow::onFoxAiTurn);
   connect(fox_, &FoxBridge::gameEnded, this, [this]() {
     foxTurn_ = Stone::Empty;
-    statusWinrate_->setText(QStringLiteral("fox: game ended"));
+    setStatus(QStringLiteral("fox: game ended"));
     saveAutoSgf();
   });
   connect(fox_, &FoxBridge::connectionChanged, this, [this](bool connected) {
@@ -407,7 +407,7 @@ void MainWindow::onPromoteNode(int nodeId) {
   syncEnginePosition();
   restartAnalysisIfNeeded();
   refreshTreeViews();
-  statusWinrate_->setText(QStringLiteral("main line updated"));
+  setStatus(QStringLiteral("main line updated"));
 }
 
 void MainWindow::onDeleteNode(int nodeId) {
@@ -463,13 +463,13 @@ void MainWindow::createMenus() {
   fileMenu->addSeparator();
   fileMenu->addAction(QStringLiteral("Capture tsumego..."), this, [this]() {
     renderer_->startCapture();
-    statusWinrate_->setText(QStringLiteral("drag on the board to capture"));
+    setStatus(QStringLiteral("drag on the board to capture"));
   });
   fileMenu->addAction(QStringLiteral("Export analysis package..."), this, [this]() {
     const QString dir = QFileDialog::getExistingDirectory(this, QStringLiteral("Export to folder"));
     if (dir.isEmpty()) return;
     if (exportAnalysisPackage(dir)) {
-      statusWinrate_->setText(QStringLiteral("analysis package exported"));
+      setStatus(QStringLiteral("analysis package exported"));
     } else {
       QMessageBox::warning(this, QStringLiteral("Export"),
                            QStringLiteral("Could not write the package."));
@@ -523,19 +523,19 @@ void MainWindow::createMenus() {
       ->setShortcut(QKeySequence::Open);
   fileMenu->addAction(QStringLiteral("Copy analysis summary"), this, [this]() {
     if (lastAnalysis_.moves.empty()) {
-      statusWinrate_->setText(QStringLiteral("no analysis to copy"));
+      setStatus(QStringLiteral("no analysis to copy"));
       return;
     }
     QApplication::clipboard()->setText(analysisSummary());
-    statusWinrate_->setText(QStringLiteral("analysis summary copied"));
+    setStatus(QStringLiteral("analysis summary copied"));
   });  fileMenu->addAction(QStringLiteral("Copy SGF to clipboard"), this, [this]() {
     QApplication::clipboard()->setText(sgfText());
-    statusWinrate_->setText(QStringLiteral("SGF copied to clipboard"));
+    setStatus(QStringLiteral("SGF copied to clipboard"));
   });
   fileMenu->addAction(QStringLiteral("Paste SGF from clipboard"), this, [this]() {
     const QString text = QApplication::clipboard()->text().trimmed();
     if (text.isEmpty()) {
-      statusWinrate_->setText(QStringLiteral("clipboard is empty"));
+      setStatus(QStringLiteral("clipboard is empty"));
       return;
     }
     if (!applySgfText(text)) {
@@ -545,7 +545,7 @@ void MainWindow::createMenus() {
     }
     sgfPath_.clear();
     setWindowTitle(QStringLiteral("LizzieYzy C++ - pasted record"));
-    statusWinrate_->setText(QStringLiteral("loaded record from clipboard"));
+    setStatus(QStringLiteral("loaded record from clipboard"));
   });
   fileMenu->addAction(QStringLiteral("Save pure branch SGF..."), this, [this]() {
     const QString path = QFileDialog::getSaveFileName(
@@ -749,7 +749,7 @@ void MainWindow::createMenus() {
     config_.komi = komiEdit->value();
     if (engine_ && engine_->isLoaded()) engine_->setKomi(config_.komi);
     updateStatus();
-    statusWinrate_->setText(QStringLiteral("game info updated"));
+    setStatus(QStringLiteral("game info updated"));
   });
   QMenu* feidaoMenu = gameMenu->addMenu(QStringLiteral("Feidao game (11x11)"));
   feidaoMenu->addAction(QStringLiteral("Off"), this, [this]() { startFeidao(-2); });
@@ -857,11 +857,11 @@ void MainWindow::createMenus() {
     }
     renderer_->setHint(std::nullopt);
     engine_->beginAnalyze(tree_.blacksTurn() ? Stone::Black : Stone::White, analyzeIntervalMs_);
-    statusWinrate_->setText(QStringLiteral("hint: analysing..."));
+    setStatus(QStringLiteral("hint: analysing..."));
     QTimer::singleShot(2000, this, [this]() {
       engine_->stopAnalyze();
       if (lastAnalysis_.moves.empty()) {
-        statusWinrate_->setText(QStringLiteral("hint: no analysis"));
+        setStatus(QStringLiteral("hint: no analysis"));
         return;
       }
       const MoveInfo& best = lastAnalysis_.moves.front();
@@ -904,7 +904,7 @@ void MainWindow::createMenus() {
     tree_.setRootData(dialog.result());
     applyTreeToBoard();
     syncEnginePosition();
-    statusWinrate_->setText(QStringLiteral("custom position set"));
+    setStatus(QStringLiteral("custom position set"));
   });
   auto* autoPlayAction = gameMenu->addAction(QStringLiteral("Auto play (engine vs engine)"));
   autoPlayAction->setCheckable(true);
@@ -918,16 +918,16 @@ void MainWindow::createMenus() {
     if (enabled) {
       engine_->stopAnalyze();
       engine_->genmove(tree_.blacksTurn() ? Stone::Black : Stone::White);
-      statusWinrate_->setText(QStringLiteral("auto play running"));
+      setStatus(QStringLiteral("auto play running"));
     } else {
-      statusWinrate_->setText(QStringLiteral("auto play stopped"));
+      setStatus(QStringLiteral("auto play stopped"));
     }
   });
   auto* clockAction = gameMenu->addAction(QStringLiteral("Start clock"));
   clockAction->setCheckable(true);
   connect(clockAction, &QAction::triggered, this, [this](bool checked) {
     if (checked && !timeControl_.enabled()) {
-      statusWinrate_->setText(QStringLiteral("set a time control first"));
+      setStatus(QStringLiteral("set a time control first"));
     }
     onToggleClock();
   });
@@ -965,7 +965,7 @@ void MainWindow::createMenus() {
                 tree_.setRootData(scratch.data());
                 applyTreeToBoard();
                 syncEnginePosition();
-                statusWinrate_->setText(QStringLiteral("board synchronised from readboard"));
+                setStatus(QStringLiteral("board synchronised from readboard"));
               });
     }
     if (!readBoardDialog_) {
@@ -1011,7 +1011,7 @@ void MainWindow::createMenus() {
     settings.setValue(QStringLiteral("engine/maxTime"), result.maxTime);
     settings.setValue(QStringLiteral("engine/ponder"), result.pondering);
     applyEngineParameters();
-    statusWinrate_->setText(QStringLiteral("engine parameters applied"));
+    setStatus(QStringLiteral("engine parameters applied"));
   });
   engineMenu->addAction(QStringLiteral("Open engine folder"), this, []() {
     const QString path = AppConfig::defaultPath();
@@ -1096,7 +1096,7 @@ void MainWindow::createMenus() {
               tree_.setRootData(data);
               applyTreeToBoard();
               syncEnginePosition();
-              statusWinrate_->setText(QStringLiteral("position pulled from sub-board"));
+              setStatus(QStringLiteral("position pulled from sub-board"));
             });
     board->show();
   });
@@ -1130,10 +1130,10 @@ void MainWindow::createMenus() {
     Lang::instance().localize(this);
     chineseAction->setChecked(false);
     englishAction->setChecked(true);
-    statusWinrate_->setText(QStringLiteral("UI language: English"));
+    setStatus(QStringLiteral("UI language: English"));
   });  viewMenu->addAction(QStringLiteral("Tile sub-boards"), this, [this]() {
     if (independentBoards_.isEmpty()) {
-      statusWinrate_->setText(QStringLiteral("no independent board open"));
+      setStatus(QStringLiteral("no independent board open"));
       return;
     }
     const QRect area = screen() ? screen()->availableGeometry() : QRect(0, 0, 1280, 720);
@@ -1157,7 +1157,7 @@ void MainWindow::createMenus() {
     }
   });  viewMenu->addAction(QStringLiteral("Sync position to sub-boards"), this, [this]() {
     if (independentBoards_.isEmpty()) {
-      statusWinrate_->setText(QStringLiteral("no independent board open"));
+      setStatus(QStringLiteral("no independent board open"));
       return;
     }
     for (IndependentBoardDialog* board : independentBoards_) {
@@ -1338,6 +1338,9 @@ void MainWindow::createToolBar() {
                      &MainWindow::onPass);
   toolbar->addAction(icon(QStringLiteral("backmain.png")), QStringLiteral("Undo"), this,
                      &MainWindow::onUndo);
+  toolbar->addAction(icon(QStringLiteral("right.png")), QStringLiteral("Forward"), this,
+                     &MainWindow::onForward);
+  toolbar->addAction(QStringLiteral("Resign"), this, [this]() { onResign(); });
   toolbar->addSeparator();
   engineCombo_ = new QComboBox(toolbar);
   engineCombo_->setMinimumWidth(160);
@@ -1453,7 +1456,7 @@ void MainWindow::startFeidao(int type) {
     FeidaoMode::stopGame();
     config_.feidaoEnabled = false;
     updateFeidaoStatus();
-    statusWinrate_->setText(QStringLiteral("feidao mode off"));
+    setStatus(QStringLiteral("feidao mode off"));
     return;
   }
   config_.feidaoEnabled = true;
@@ -1474,7 +1477,7 @@ void MainWindow::startFeidao(int type) {
 
 void MainWindow::onFlatten() {
   if (tree_.moveNumber() == 0) {
-    statusWinrate_->setText(QStringLiteral("nothing to flatten"));
+    setStatus(QStringLiteral("nothing to flatten"));
     return;
   }
   tree_.setRootData(board_.data());
@@ -1633,11 +1636,11 @@ void MainWindow::onFoxDialog() {
 void MainWindow::onFoxAiTurn(Stone color) {
   foxTurn_ = color;
   if (!foxAutoPlay_) {
-    statusWinrate_->setText(QStringLiteral("fox: AI turn (auto-play off) - press Engine move"));
+    setStatus(QStringLiteral("fox: AI turn (auto-play off) - press Engine move"));
     return;
   }
   if (!engine_ || !engine_->isLoaded()) {
-    statusWinrate_->setText(QStringLiteral("fox: no engine loaded"));
+    setStatus(QStringLiteral("fox: no engine loaded"));
     foxTurn_ = Stone::Empty;
     return;
   }
@@ -1792,7 +1795,7 @@ void MainWindow::showFirstUse() {
       engineCombo_->setCurrentIndex(config_.defaultEngineIndex());
       engineCombo_->setEnabled(true);
     }
-    statusWinrate_->setText(QStringLiteral("engine configured"));
+    setStatus(QStringLiteral("engine configured"));
   }
   if (!result.theme.isEmpty() && !assets.isEmpty()) {
     Theme::instance().load(QDir(assets).filePath(result.theme));
@@ -1834,7 +1837,7 @@ void MainWindow::onBatchAnalysis() {
     }
   });
   batch_->start(seconds * 1000, mode == modes.first());
-  statusWinrate_->setText(QStringLiteral("batch analysis starting..."));
+  setStatus(QStringLiteral("batch analysis starting..."));
 }
 
 void MainWindow::playStoneSound(Stone color) {
@@ -1974,7 +1977,7 @@ void MainWindow::onGameInfo() {
 
 void MainWindow::onToggleClock() {
   if (!clockRunning_ && !timeControl_.enabled()) {
-    statusWinrate_->setText(QStringLiteral("set a time control first"));
+    setStatus(QStringLiteral("set a time control first"));
     return;
   }
   clockRunning_ = !clockRunning_;
@@ -2001,7 +2004,7 @@ void MainWindow::onClockTick() {
       seconds = 0;
       clockRunning_ = false;
       clockTimer_->stop();
-      statusWinrate_->setText(QStringLiteral("time out"));
+      setStatus(QStringLiteral("time out"));
     }
   }
   updateClockLabel();
@@ -2613,7 +2616,7 @@ void MainWindow::onGenmove(const QString& move) {
     applyTreeToBoard();
     checkGameEnd();
   } else if (move.compare(QStringLiteral("resign"), Qt::CaseInsensitive) == 0) {
-    statusWinrate_->setText(QStringLiteral("engine resigned"));
+    setStatus(QStringLiteral("engine resigned"));
   }
   updateStatus();
   if (autoPlayMode_ && engine_ && engine_->isLoaded()) {
@@ -2622,7 +2625,7 @@ void MainWindow::onGenmove(const QString& move) {
         current.pass && current.parent > 0 && tree_.node(current.parent).pass;
     if (bothPassed) {
       autoPlayMode_ = false;
-      statusWinrate_->setText(QStringLiteral("auto play finished (two passes)"));
+      setStatus(QStringLiteral("auto play finished (two passes)"));
       return;
     }
     QTimer::singleShot(autoPlayDelayMs_, this, [this]() {
@@ -2637,6 +2640,10 @@ void MainWindow::restartAnalysisIfNeeded() {
   if (!engine_ || !analyzing_) return;
   engine_->stopAnalyze();
   engine_->beginAnalyze(board_.blacksTurn() ? Stone::Black : Stone::White, analyzeIntervalMs_);
+}
+
+void MainWindow::setStatus(const QString& english) {
+  if (statusWinrate_) statusWinrate_->setText(Lang::instance().t(english));
 }
 
 void MainWindow::updateStatus() {

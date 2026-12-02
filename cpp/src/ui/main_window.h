@@ -185,6 +185,7 @@ class MainWindow : public QMainWindow {
   bool startEngine(const QString& command, int width, int height, double komi);
   void restartAnalysisIfNeeded();
   void updateStatus();
+  void setStatus(const QString& english);
   QString coordinateFromPoint(int x, int y) const;
   /** Rebuild the view board from the tree path down to the current node. */
   void applyTreeToBoard();

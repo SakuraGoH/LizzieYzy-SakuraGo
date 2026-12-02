@@ -175,6 +175,9 @@ int main(int argc, char** argv) {
         "menu bar defaults to Chinese");
   check(lizzie::ui::Lang::instance().t(QStringLiteral("Settings")) == QString::fromUtf8("设置"),
         "dialog strings are translated");
+  check(lizzie::ui::Lang::instance().t(QStringLiteral("auto play running")) ==
+            QString::fromUtf8("自动对弈进行中"),
+        "status messages are translated");
   lizzie::ui::Lang::applyQtTranslations();
   const QString okText = QCoreApplication::translate("QPlatformTheme", "OK");
   std::printf("OK text: %s\n", qPrintable(okText));
