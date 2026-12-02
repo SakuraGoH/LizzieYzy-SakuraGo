@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.9 — analysis polish
+
+- Flash analysis: whole game (Ctrl+B), current branch and all branches, with a
+  settings dialog (analysis command, visits, rules, auto exit, preload, overwrite).
+- Gomoku mode (no captures, five-in-a-row win), background blur, candidate column
+  order, winrate-graph hover info, dead-stone extraction, hover freeze and the
+  estimate / large-graph shortcuts.
+- Tests: twenty suites, ui_smoke_test at 52 assertions; batch demo verifies the
+  all-branch run against KataGo.
+
 ## 0.5.8 — options and shortcuts polish
 
 - More original shortcuts: V (try-play), J (hint cycle), G (refresh), R (variation
