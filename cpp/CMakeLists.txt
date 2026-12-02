@@ -140,6 +140,9 @@ if(LIZZIE_WITH_QT)
   target_link_libraries(ui_engine_test PRIVATE lizzie_ui Qt6::Widgets)
   add_dependencies(ui_engine_test fake_gtp_engine)
 
+  add_executable(ui_dialog_shots tests/ui_dialog_shots.cpp)
+  target_link_libraries(ui_dialog_shots PRIVATE lizzie_ui)
+
   add_executable(ui_workspace_test tests/ui_workspace_test.cpp)
   target_link_libraries(ui_workspace_test PRIVATE lizzie_ui)
   add_dependencies(ui_workspace_test fake_gtp_engine)

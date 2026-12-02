@@ -4,6 +4,8 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QLineEdit>
+#include <QAbstractSpinBox>
 #include <QDialog>
 #include <QDockWidget>
 #include <QEvent>
@@ -70,6 +72,28 @@ void translateGroupBox(QGroupBox* group, const QHash<QString, QString>& map, boo
     group->setProperty(kEnglishProperty, source);
   }
   group->setTitle(chinese ? map.value(source, source) : source);
+}
+
+void translatePlaceholder(QLineEdit* edit, const QHash<QString, QString>& map, bool chinese) {
+  if (!edit) return;
+  QString source = edit->property(kEnglishProperty).toString();
+  if (source.isEmpty()) {
+    source = edit->placeholderText();
+    if (source.isEmpty()) return;
+    edit->setProperty(kEnglishProperty, source);
+  }
+  edit->setPlaceholderText(chinese ? map.value(source, source) : source);
+}
+
+void translateSpinSpecial(QAbstractSpinBox* spin, const QHash<QString, QString>& map, bool chinese) {
+  if (!spin) return;
+  QString source = spin->property(kEnglishProperty).toString();
+  if (source.isEmpty()) {
+    source = spin->specialValueText();
+    if (source.isEmpty()) return;
+    spin->setProperty(kEnglishProperty, source);
+  }
+  spin->setSpecialValueText(chinese ? map.value(source, source) : source);
 }
 
 void translateCombo(QComboBox* combo, const QHash<QString, QString>& map, bool chinese) {
@@ -358,6 +382,17 @@ Lang::Lang() {
       {QStringLiteral("Default"), QString::fromUtf8("默认")},
       {QStringLiteral("Custom"), QString::fromUtf8("自定义")},
       {QStringLiteral("(no config.txt)"), QString::fromUtf8("（无 config.txt）")},
+      {QStringLiteral("all"), QString::fromUtf8("全部")},
+      {QStringLiteral("save (next to the executable)"), QString::fromUtf8("保存（程序目录）")},
+      {QStringLiteral("unlimited"), QString::fromUtf8("不限")},
+      {QStringLiteral("Skip"), QString::fromUtf8("跳过")},
+      {QStringLiteral("Engine exe"), QString::fromUtf8("引擎程序")},
+      {QStringLiteral("Model"), QString::fromUtf8("模型")},
+      {QStringLiteral("GTP config"), QString::fromUtf8("GTP 配置")},
+      {QStringLiteral("No engine is configured yet. Point to your KataGo (or Leela Zero) files:\n"
+                      "you can skip this and use Engine -> Manage engines later."),
+       QString::fromUtf8("尚未配置引擎。请指定 KataGo（或 Leela Zero）相关文件：\n"
+                         "也可以跳过，稍后在「引擎 → 管理引擎」中设置。")},
       {QStringLiteral("root"), QString::fromUtf8("根节点")},
       {QStringLiteral("pass"), QString::fromUtf8("停一手")},
       {QStringLiteral("%1  %2 pass"), QString::fromUtf8("%1  %2 停一手")},
@@ -497,6 +532,8 @@ void Lang::localize(QWidget* root) const {
     translateTextWidget(button, zh_, chinese);
   }
   for (QLabel* label : root->findChildren<QLabel*>()) translateTextWidget(label, zh_, chinese);
+  for (QLineEdit* edit : root->findChildren<QLineEdit*>()) translatePlaceholder(edit, zh_, chinese);
+  for (QAbstractSpinBox* spin : root->findChildren<QAbstractSpinBox*>()) translateSpinSpecial(spin, zh_, chinese);
   for (QComboBox* combo : root->findChildren<QComboBox*>()) translateCombo(combo, zh_, chinese);
   for (QTableWidget* table : root->findChildren<QTableWidget*>()) {
     translateTableHeaders(table, zh_, chinese);
