@@ -52,6 +52,18 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   rankMoves_->setSpecialValueText(QStringLiteral("all"));
   rankMoves_->setValue(values.rankMoves);
 
+  winrateThreshold_ = new QDoubleSpinBox(this);
+  winrateThreshold_->setRange(1.0, 60.0);
+  winrateThreshold_->setSingleStep(1.0);
+  winrateThreshold_->setDecimals(1);
+  winrateThreshold_->setValue(values.winrateThreshold);
+
+  scoreThreshold_ = new QDoubleSpinBox(this);
+  scoreThreshold_->setRange(0.0, 30.0);
+  scoreThreshold_->setSingleStep(0.5);
+  scoreThreshold_->setDecimals(1);
+  scoreThreshold_->setValue(values.scoreThreshold);
+
   coordinateStyle_ = new QComboBox(this);
   coordinateStyle_->addItem(QStringLiteral("Default"), 0);
   coordinateStyle_->addItem(QStringLiteral("With I"), 1);
@@ -95,6 +107,8 @@ SettingsDialog::SettingsDialog(const Values& values, QWidget* parent) : QDialog(
   form->addRow(QStringLiteral("Auto-play delay"), autoPlayDelay_);
   form->addRow(QStringLiteral("Candidate delay (s)"), candidateDelay_);
   form->addRow(QStringLiteral("Coordinate style"), coordinateStyle_);
+  form->addRow(QStringLiteral("Winrate threshold (%)"), winrateThreshold_);
+  form->addRow(QStringLiteral("Score threshold"), scoreThreshold_);
   form->addRow(QStringLiteral("Auto-save folder"), dirRow);
 
   auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -117,6 +131,8 @@ SettingsDialog::Values SettingsDialog::values() const {
   result.autoPlayDelayMs = autoPlayDelay_->value();
   result.candidateDelaySeconds = candidateDelay_->value();
   result.coordinateStyle = coordinateStyle_->currentData().toInt();
+  result.winrateThreshold = winrateThreshold_->value();
+  result.scoreThreshold = scoreThreshold_->value();
   result.autoSaveDir = autoSaveDir_->text().trimmed();
   return result;
 }

@@ -4,6 +4,7 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QRegularExpression>
 #include <QLineEdit>
 #include <QAbstractSpinBox>
 #include <QSpinBox>
@@ -47,7 +48,10 @@ void translateTextWidget(T* widget, const QHash<QString, QString>& map, bool chi
   QString source = widget->property(kEnglishProperty).toString();
   if (source.isEmpty()) {
     source = widget->text();
-    if (source.isEmpty() || source.contains(QLatin1Char('%'))) return;
+    if (source.isEmpty() ||
+        QRegularExpression(QStringLiteral("%\\d")).match(source).hasMatch()) {
+      return;
+    }
     widget->setProperty(kEnglishProperty, source);
   }
   widget->setText(chinese ? map.value(source, source) : source);
@@ -199,10 +203,7 @@ Lang::Lang() {
       {QStringLiteral("Back"), QString::fromUtf8("后退")},
       {QStringLiteral("Batch analysis (files)..."), QString::fromUtf8("批量分析（文件）…")},
       {QStringLiteral("Batch analysis..."), QString::fromUtf8("批量分析…")},
-      {QStringLiteral("Board workspace..."), QString::fromUtf8("多盘工作区…")},
-      {QStringLiteral("Browse records..."), QString::fromUtf8("浏览棋谱…")},
       {QStringLiteral("Capture tsumego..."), QString::fromUtf8("抓取死活题…")},
-      {QStringLiteral("Cascade sub-boards"), QString::fromUtf8("层叠副盘")},
       {QStringLiteral("Check for updates"), QString::fromUtf8("检查更新")},
       {QStringLiteral("Clear board"), QString::fromUtf8("清空棋盘")},
       {QStringLiteral("Clear drawing"), QString::fromUtf8("清除绘图")},
@@ -212,7 +213,6 @@ Lang::Lang() {
       {QStringLiteral("Copy SGF"), QString::fromUtf8("复制 SGF")},
       {QStringLiteral("Copy SGF to clipboard"), QString::fromUtf8("复制 SGF 到剪贴板")},
       {QStringLiteral("Count score..."), QString::fromUtf8("终局点目…")},
-      {QStringLiteral("Current node info..."), QString::fromUtf8("当前节点信息…")},
       {QStringLiteral("Dagger (2 in a row)"), QString::fromUtf8("飞刀（连下2手）")},
       {QStringLiteral("Delete from here"), QString::fromUtf8("从此处删除")},
       {QStringLiteral("Draw on board"), QString::fromUtf8("棋盘绘图")},
@@ -220,7 +220,6 @@ Lang::Lang() {
       {QStringLiteral("Engine match..."), QString::fromUtf8("引擎对局…")},
       {QStringLiteral("Engine parameters..."), QString::fromUtf8("引擎参数…")},
       {QStringLiteral("Engine PK (batch)..."), QString::fromUtf8("引擎 PK（批量）…")},
-      {QStringLiteral("Export analysis package..."), QString::fromUtf8("导出分析包…")},
       {QStringLiteral("Export report (HTML)..."), QString::fromUtf8("导出报告（HTML）…")},
       {QStringLiteral("Flatten moves (no undo)"), QString::fromUtf8("折叠已落棋子（不能撤销）")},
       {QStringLiteral("Flip board"), QString::fromUtf8("翻转棋盘")},
@@ -229,10 +228,6 @@ Lang::Lang() {
       {QStringLiteral("Fox direct..."), QString::fromUtf8("野狐直连…")},
       {QStringLiteral("Full screen"), QString::fromUtf8("全屏")},
       {QStringLiteral("Game info..."), QString::fromUtf8("对局信息…")},
-      {QStringLiteral("Game statistics..."), QString::fromUtf8("对局统计…")},
-      {QStringLiteral("Go to end"), QString::fromUtf8("跳到末尾")},
-      {QStringLiteral("Go to move..."), QString::fromUtf8("跳转到手数…")},
-      {QStringLiteral("Go to start"), QString::fromUtf8("跳到开头")},
       {QStringLiteral("GTP console..."), QString::fromUtf8("GTP 控制台…")},
       {QStringLiteral("Hint (best move)"), QString::fromUtf8("下一手提示")},
       {QStringLiteral("Keyboard shortcuts"), QString::fromUtf8("键盘快捷键")},
@@ -286,10 +281,9 @@ Lang::Lang() {
       {QStringLiteral("Start clock"), QString::fromUtf8("开始计时")},
       {QStringLiteral("Start selected engine"), QString::fromUtf8("启动所选引擎")},
       {QStringLiteral("Sync position to sub-boards"), QString::fromUtf8("同步局面到副盘")},
-      {QStringLiteral("System information"), QString::fromUtf8("系统信息")},
+      {QStringLiteral("Device info"), QString::fromUtf8("设备信息")},
       {QStringLiteral("Theme settings..."), QString::fromUtf8("主题设置…")},
       {QStringLiteral("Theme..."), QString::fromUtf8("主题…")},
-      {QStringLiteral("Tile sub-boards"), QString::fromUtf8("平铺副盘")},
       {QStringLiteral("Time settings..."), QString::fromUtf8("时间设置…")},
       {QStringLiteral("Tsumego..."), QString::fromUtf8("死活题…")},
       {QStringLiteral("Undo"), QString::fromUtf8("撤销")},
@@ -440,8 +434,6 @@ Lang::Lang() {
 
       // Dialog titles
       {QStringLiteral("Batch analysis (multiple SGF)"), QString::fromUtf8("批量分析（多个 SGF）")},
-      {QStringLiteral("Board workspace"), QString::fromUtf8("多盘工作区")},
-      {QStringLiteral("Browse records"), QString::fromUtf8("浏览棋谱")},
       {QStringLiteral("Engine match"), QString::fromUtf8("引擎对局")},
       {QStringLiteral("Engine parameters"), QString::fromUtf8("引擎参数")},
       {QStringLiteral("Engine PK"), QString::fromUtf8("引擎 PK")},
@@ -484,6 +476,8 @@ Lang::Lang() {
       {QStringLiteral("Fox style"), QString::fromUtf8("野狐风格")},
       {QStringLiteral("Numbers from top"), QString::fromUtf8("纯数字（左上）")},
       {QStringLiteral("Numbers from bottom"), QString::fromUtf8("纯数字（左下）")},
+      {QStringLiteral("Winrate threshold (%)"), QString::fromUtf8("胜率阈值（%）")},
+      {QStringLiteral("Score threshold"), QString::fromUtf8("目数阈值")},
       {QStringLiteral("Auto-save folder"), QString::fromUtf8("自动保存目录")},
       {QStringLiteral("Black"), QString::fromUtf8("黑")},
       {QStringLiteral("Black engine"), QString::fromUtf8("黑方引擎")},

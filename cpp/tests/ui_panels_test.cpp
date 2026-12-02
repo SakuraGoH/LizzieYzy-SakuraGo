@@ -98,11 +98,15 @@ int main(int argc, char** argv) {
   settings.fontScalePercent = 120;
   settings.candidateDelaySeconds = 1.5;
   settings.coordinateStyle = 2;
+  settings.winrateThreshold = 12.5;
+  settings.scoreThreshold = 2.5;
   lizzie::ui::SettingsDialog settingsDialog(settings);
   check(settingsDialog.values().suggestionLimit == 4, "settings round trip");
   check(settingsDialog.values().rankMoves == 12, "settings rank range");
   check(settingsDialog.values().candidateDelaySeconds == 1.5, "settings candidate delay");
   check(settingsDialog.values().coordinateStyle == 2, "settings coordinate style");
+  check(settingsDialog.values().winrateThreshold == 12.5, "settings winrate threshold");
+  check(settingsDialog.values().scoreThreshold == 2.5, "settings score threshold");
 
   lizzie::ui::EngineParametersDialog::Values parameters;
   parameters.maxVisits = 500;

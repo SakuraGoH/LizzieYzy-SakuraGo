@@ -97,13 +97,8 @@ class MainWindow : public QMainWindow {
   QString analysisSummaryForTest() const;
   QString pureSgfForTest() const;
   QString pureBranchForTest() const;
-  void setBoardSizeForTest(int size);
-  void goToStartForTest();
-  void goToEndForTest();
   QString sgfTextPure() const;
   QString sgfTextPureForPath(const std::vector<int>& path) const;
-  QString gameStatistics() const;
-  QString gameStatisticsForTest() const;
   int candidateRowCountForTest() const;
   void forwardForTest();
   QString currentSgfForTest() const;
@@ -112,8 +107,6 @@ class MainWindow : public QMainWindow {
   bool applySgfText(const QString& text);
   /** Write an HTML analysis report (used by File -> Export report). */
   bool exportReportTo(const QString& path) const;
-  bool exportAnalysisPackage(const QString& directory);
-  bool exportPackageForTest(const QString& directory) { return exportAnalysisPackage(directory); }
 
  protected:
   void closeEvent(QCloseEvent* event) override;
@@ -154,7 +147,6 @@ class MainWindow : public QMainWindow {
   void onFlatten();
   void startFeidao(int type);
   void updateFeidaoStatus();
-  void setBoardSize(int size);
   QString analysisSummary() const;
   QString saveAutoSgf();
   void onExportReport();
@@ -242,6 +234,8 @@ class MainWindow : public QMainWindow {
   int marginPercent_ = 6;
   double candidateDelaySeconds_ = 0.0;
   int coordinateStyle_ = 0;
+  double winrateThreshold_ = 10.0;
+  double scoreThreshold_ = 1.0;
   bool suppressCandidates_ = false;
   QTimer* candidateDelayTimer_ = nullptr;
   int fontScalePercent_ = 100;

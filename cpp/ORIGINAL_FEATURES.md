@@ -12,7 +12,7 @@
 | 鼠标悬停显示变化图（含不刷新） | `Menu.showVariationOnMouse`、`noRefreshOnMouse` | ⏳ | 已支持悬停时切换显示对应候选的 PV；回放/不刷新未做 |
 | 选点延迟显示 | `SetDelayShowCandidates` | ✅ | 本轮前已完成 |
 | 选点信息显示顺序自定义 | `SuggestionInfoOrderSettings`、`Menu.customInfoOrdr` | ❌ | 可调整候选列顺序 |
-| 统计阈值（胜率/目数波动） | `StatisticsThreshold` | ❌ | 目前质量标记阈值固定 10 |
+| 统计阈值（胜率/目数波动） | `StatisticsThreshold` | ✅ | 设置→胜率阈值/目数阈值，用于落子评价与失误统计 |
 | 坐标样式（默认/含 I/野狐/纯数字） | `ConfigDialog2.SpecialCoords*` | ✅ | 设置→坐标样式：默认/使用I/野狐/纯数字（左上/左下） |
 | 显示变化图剩余计算量 / 最低值 | `lblShowPvVisits`、`lblPvVisitsLimit` | ❌ | 候选上显示 visits 已有，PV 剩余计算量未做 |
 | 显示胜率/目数曲线（胜率/目数/全部） | `lblShowWinRateOrScoreLeadLine` | ⏳ | 目前仅胜率曲线 |

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(LizzieYzyCpp VERSION 0.5.5 LANGUAGES CXX)
+project(LizzieYzyCpp VERSION 0.5.6 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -63,8 +63,6 @@ if(LIZZIE_WITH_QT)
     src/ui/first_use_dialog.cpp
     src/ui/independent_board_dialog.cpp
     src/ui/tsumego_dialog.cpp
-    src/ui/game_browser_dialog.cpp
-    src/ui/board_workspace_dialog.cpp
     src/ui/lang.cpp
     src/ui/readboard_dialog.cpp
     src/ui/fox_dialog.cpp
@@ -143,12 +141,6 @@ if(LIZZIE_WITH_QT)
   add_executable(ui_dialog_shots tests/ui_dialog_shots.cpp)
   target_link_libraries(ui_dialog_shots PRIVATE lizzie_ui)
 
-  add_executable(ui_workspace_test tests/ui_workspace_test.cpp)
-  target_link_libraries(ui_workspace_test PRIVATE lizzie_ui)
-  add_dependencies(ui_workspace_test fake_gtp_engine)
-
-  add_executable(ui_browser_test tests/ui_browser_test.cpp)
-  target_link_libraries(ui_browser_test PRIVATE lizzie_ui)
 
   add_executable(ui_panels_test tests/ui_panels_test.cpp)
   target_link_libraries(ui_panels_test PRIVATE lizzie_ui)

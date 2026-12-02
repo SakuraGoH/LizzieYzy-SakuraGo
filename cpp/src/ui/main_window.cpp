@@ -61,12 +61,12 @@
 #include "ui/engine_match_dialog.h"
 #include "ui/engine_manager_dialog.h"
 #include "ui/engine_parameters_dialog.h"
-#include "ui/game_browser_dialog.h"
+
 #include "ui/engine_pk_dialog.h"
 #include "ui/fox_dialog.h"
 #include "ui/analysis_batch_dialog.h"
 #include "ui/board_editor_dialog.h"
-#include "ui/board_workspace_dialog.h"
+
 #include "ui/first_use_dialog.h"
 #include "ui/gtp_console_dialog.h"
 #include "ui/readboard_dialog.h"
@@ -286,6 +286,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   autoPlayDelayMs_ = settings.value(QStringLiteral("engine/autoPlayDelay"), 800).toInt();
   candidateDelaySeconds_ = settings.value(QStringLiteral("view/candidateDelay"), 0.0).toDouble();
   coordinateStyle_ = std::clamp(settings.value(QStringLiteral("view/coordinateStyle"), 0).toInt(), 0, 4);
+  winrateThreshold_ = settings.value(QStringLiteral("view/winrateThreshold"), 10.0).toDouble();
+  scoreThreshold_ = settings.value(QStringLiteral("view/scoreThreshold"), 1.0).toDouble();
   renderer_->setCoordinateStyle(static_cast<BoardRenderer::CoordinateStyle>(coordinateStyle_));
   autoSaveDir_ = settings.value(QStringLiteral("save/dir"), QString()).toString();
   renderer_->setMarginFactor(marginPercent_ / 100.0);
@@ -498,16 +500,7 @@ void MainWindow::createMenus() {
     renderer_->startCapture();
     setStatus(QStringLiteral("drag on the board to capture"));
   });
-  fileMenu->addAction(QStringLiteral("Export analysis package..."), this, [this]() {
-    const QString dir = QFileDialog::getExistingDirectory(this, QStringLiteral("Export to folder"));
-    if (dir.isEmpty()) return;
-    if (exportAnalysisPackage(dir)) {
-      setStatus(QStringLiteral("analysis package exported"));
-    } else {
-      QMessageBox::warning(this, QStringLiteral("Export"),
-                           QStringLiteral("Could not write the package."));
-    }
-  });  fileMenu->addAction(QStringLiteral("Export report (HTML)..."), this, &MainWindow::onExportReport);
+  fileMenu->addAction(QStringLiteral("Export report (HTML)..."), this, &MainWindow::onExportReport);
   fileMenu->addAction(QStringLiteral("Save board image..."), this, [this]() {
     const QString path = QFileDialog::getSaveFileName(
         this, QStringLiteral("Save board image"), QStringLiteral("board.png"),
@@ -535,23 +528,7 @@ void MainWindow::createMenus() {
     QDir().mkpath(dir);
     QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
   });
-  fileMenu->addAction(QStringLiteral("Browse records..."), this, [this]() {
-    QString dir = autoSaveDir_;
-    if (dir.isEmpty()) {
-      const QStringList recent = QSettings().value(QStringLiteral("recentFiles")).toStringList();
-      if (!recent.isEmpty()) dir = QFileInfo(recent.first()).absolutePath();
-    }
-    if (dir.isEmpty()) dir = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("save"));
-    GameBrowserDialog dialog(dir, this);
-    connect(&dialog, &GameBrowserDialog::recordSelected, this, [this](const QString& path) {
-      if (path.endsWith(QStringLiteral(".gib"), Qt::CaseInsensitive)) {
-        openGibPath(path);
-      } else {
-        openSgfFile(path);
-      }
-    });
-    dialog.exec();
-  });  fileMenu->addAction(QStringLiteral("Open GIB..."), this, &MainWindow::onOpenGib);
+  fileMenu->addAction(QStringLiteral("Open GIB..."), this, &MainWindow::onOpenGib);
   fileMenu->addAction(QStringLiteral("Open SGF..."), this, &MainWindow::onOpenSgf)
       ->setShortcut(QKeySequence::Open);
   fileMenu->addAction(QStringLiteral("Copy analysis summary"), this, [this]() {
@@ -643,6 +620,8 @@ void MainWindow::createMenus() {
     values.suggestionLimit = suggestionLimit_;
     values.candidateDelaySeconds = candidateDelaySeconds_;
     values.coordinateStyle = coordinateStyle_;
+    values.winrateThreshold = winrateThreshold_;
+    values.scoreThreshold = scoreThreshold_;
     values.rankMoves = QSettings().value(QStringLiteral("view/rankMoves"), 0).toInt();
     values.autoSaveDir = autoSaveDir_;
     values.autoPlayDelayMs = autoPlayDelayMs_;
@@ -664,6 +643,11 @@ void MainWindow::createMenus() {
     coordinateStyle_ = result.coordinateStyle;
     renderer_->setCoordinateStyle(static_cast<BoardRenderer::CoordinateStyle>(coordinateStyle_));
     QSettings().setValue(QStringLiteral("view/coordinateStyle"), coordinateStyle_);
+    winrateThreshold_ = result.winrateThreshold;
+    scoreThreshold_ = result.scoreThreshold;
+    QSettings().setValue(QStringLiteral("view/winrateThreshold"), winrateThreshold_);
+    QSettings().setValue(QStringLiteral("view/scoreThreshold"), scoreThreshold_);
+    updateMoveRanks();
     QSettings().setValue(QStringLiteral("view/candidateDelay"), candidateDelaySeconds_);
     QSettings().setValue(QStringLiteral("engine/autoPlayDelay"), autoPlayDelayMs_);
     renderer_->setMarginFactor(marginPercent_ / 100.0);
@@ -798,58 +782,7 @@ void MainWindow::createMenus() {
   feidaoMenu->addAction(QStringLiteral("Sickle (3 in a row)"), this, [this]() { startFeidao(1); });
   gameMenu->addAction(QStringLiteral("Flatten moves (no undo)"), this, &MainWindow::onFlatten);
   gameMenu->addAction(QStringLiteral("Resign"), this, &MainWindow::onResign);
-  gameMenu->addAction(QStringLiteral("Go to move..."), this, [this]() {
-    const std::vector<int> path = tree_.pathTo(tree_.currentId());
-    if (path.empty()) return;
-    bool ok = false;
-    const int target = QInputDialog::getInt(this, QStringLiteral("Go to move"),
-                                            QStringLiteral("Move number:"),
-                                            static_cast<int>(path.size()) - 1, 0,
-                                            static_cast<int>(path.size()) - 1, 1, &ok);
-    if (!ok) return;
-    if (!tree_.goTo(path[static_cast<std::size_t>(target)])) return;
-    FeidaoMode::cancelChain();
-    applyTreeToBoard();
-    syncEnginePosition();
-    refreshTreeViews();
-    restartAnalysisIfNeeded();
-    updateStatus();
-  })->setShortcut(QKeySequence(QStringLiteral("Ctrl+G")));
-  gameMenu->addAction(QStringLiteral("Go to start"), this, [this]() {
-    if (!tree_.goTo(0)) return;
-    FeidaoMode::cancelChain();
-    applyTreeToBoard();
-    syncEnginePosition();
-    refreshTreeViews();
-    restartAnalysisIfNeeded();
-    updateStatus();
-  })->setShortcut(QKeySequence(Qt::Key_Home));
-  gameMenu->addAction(QStringLiteral("Go to end"), this, [this]() {
-    const std::vector<int> line = tree_.mainLine();
-    if (line.empty() || !tree_.goTo(line.back())) return;
-    FeidaoMode::cancelChain();
-    applyTreeToBoard();
-    syncEnginePosition();
-    refreshTreeViews();
-    restartAnalysisIfNeeded();
-    updateStatus();
-  })->setShortcut(QKeySequence(Qt::Key_End));  gameMenu->addAction(QStringLiteral("Game statistics..."), this, [this]() {
-    QMessageBox::information(this, QStringLiteral("Game statistics"), gameStatistics());
-  });  gameMenu->addAction(QStringLiteral("Current node info..."), this, [this]() {
-    const GameTree::Node& node = tree_.node(tree_.currentId());
-    const QString move =
-        node.parent < 0 ? QStringLiteral("root")
-                        : (node.pass ? QStringLiteral("pass")
-                                     : lizzie::pointToGtp(node.x, node.y, tree_.width()));
-    QString info = QStringLiteral("move #%1  %2\nwinrate: %3\nchildren: %4\ncomment: %5")
-                       .arg(node.data.moveNumber)
-                       .arg(move)
-                       .arg(node.winrate >= 0.0 ? QStringLiteral("%1%").arg(node.winrate, 0, 'f', 1)
-                                                : QStringLiteral("-"))
-                       .arg(tree_.children(tree_.currentId()).size())
-                       .arg(QString::fromStdString(node.comment));
-    QMessageBox::information(this, QStringLiteral("Node info"), info);
-  });  gameMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass)
+  gameMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass)
       ->setShortcut(QKeySequence(Qt::Key_P));
   gameMenu->addAction(QStringLiteral("Undo"), this, &MainWindow::onUndo)
       ->setShortcut(QKeySequence::Undo);
@@ -1140,18 +1073,7 @@ void MainWindow::createMenus() {
             });
     board->show();
   });
-  QMenu* sizeMenu = viewMenu->addMenu(QStringLiteral("Board size"));
-  for (int size : {9, 11, 13, 19}) {
-    sizeMenu->addAction(QString::number(size), this, [this, size]() { setBoardSize(size); });
-  }  viewMenu->addAction(QStringLiteral("Board workspace..."), this, [this]() {
-    if (config_.engines.isEmpty()) {
-      QMessageBox::information(this, QStringLiteral("Board workspace"),
-                               QStringLiteral("Configure an engine first."));
-      return;
-    }
-    BoardWorkspaceDialog dialog(config_.engines, this);
-    dialog.exec();
-  });  QMenu* languageMenu = viewMenu->addMenu(QStringLiteral("Language"));
+  QMenu* languageMenu = viewMenu->addMenu(QStringLiteral("Language"));
   auto* chineseAction = languageMenu->addAction(QStringLiteral("Chinese"));
   auto* englishAction = languageMenu->addAction(QStringLiteral("English"));
   chineseAction->setCheckable(true);
@@ -1171,31 +1093,8 @@ void MainWindow::createMenus() {
     chineseAction->setChecked(false);
     englishAction->setChecked(true);
     setStatus(QStringLiteral("UI language: English"));
-  });  viewMenu->addAction(QStringLiteral("Tile sub-boards"), this, [this]() {
-    if (independentBoards_.isEmpty()) {
-      setStatus(QStringLiteral("no independent board open"));
-      return;
-    }
-    const QRect area = screen() ? screen()->availableGeometry() : QRect(0, 0, 1280, 720);
-    const int count = independentBoards_.size();
-    const int columns = static_cast<int>(std::ceil(std::sqrt(static_cast<double>(count))));
-    const int rows = (count + columns - 1) / columns;
-    const int width = area.width() / columns;
-    const int height = area.height() / rows;
-    for (int i = 0; i < count; ++i) {
-      independentBoards_[i]->setGeometry(area.x() + (i % columns) * width,
-                                         area.y() + (i / columns) * height, width, height);
-    }
   });
-  viewMenu->addAction(QStringLiteral("Cascade sub-boards"), this, [this]() {
-    if (independentBoards_.isEmpty()) return;
-    const QRect area = screen() ? screen()->availableGeometry() : QRect(0, 0, 1280, 720);
-    int offset = 0;
-    for (IndependentBoardDialog* board : independentBoards_) {
-      board->setGeometry(area.x() + offset, area.y() + offset, 620, 760);
-      offset += 32;
-    }
-  });  viewMenu->addAction(QStringLiteral("Sync position to sub-boards"), this, [this]() {
+  viewMenu->addAction(QStringLiteral("Sync position to sub-boards"), this, [this]() {
     if (independentBoards_.isEmpty()) {
       setStatus(QStringLiteral("no independent board open"));
       return;
@@ -1331,7 +1230,7 @@ void MainWindow::createMenus() {
   });  helpMenu->addAction(QStringLiteral("Manual (online)"), this, []() {
     QDesktopServices::openUrl(
         QUrl(QStringLiteral("https://github.com/SakuraGoH/LizzieYzy-SakuraGo#readme")));
-  });  helpMenu->addAction(QStringLiteral("System information"), this, [this]() {
+  });  helpMenu->addAction(QStringLiteral("Device info"), this, [this]() {
     const QString info =
         QStringLiteral("LizzieYzy C++ %1\nQt %2\n%3\n\nApplication: %4\nConfig: %5\nAssets: %6\nEngines: %7")
             .arg(QStringLiteral(LIZZIE_VERSION))
@@ -1341,7 +1240,7 @@ void MainWindow::createMenus() {
             .arg(AppConfig::defaultPath())
             .arg(Theme::instance().assetsDirectory())
             .arg(config_.engines.size());
-    QMessageBox::information(this, QStringLiteral("System information"), info);
+    QMessageBox::information(this, QStringLiteral("Device info"), info);
   });  helpMenu->addAction(QStringLiteral("Keyboard shortcuts"), this, [this]() {
     QMessageBox::information(
         this, QStringLiteral("Keyboard shortcuts"),
@@ -1432,24 +1331,31 @@ void MainWindow::updateMoveRanks() {
       if (previous < 0.0 || current < 0.0) continue;
       const double drop =
           node.color == Stone::Black ? previous - current : current - previous;
-      QString label;
-      QColor colour;
-      if (drop < 2.0) {
-        label = QStringLiteral("A");
-        colour = QColor(59, 130, 246);
-      } else if (drop < 5.0) {
-        label = QStringLiteral("B");
-        colour = QColor(34, 197, 94);
-      } else if (drop < 10.0) {
-        label = QStringLiteral("C");
-        colour = QColor(234, 179, 8);
-      } else if (drop < 20.0) {
-        label = QStringLiteral("D");
-        colour = QColor(249, 115, 22);
-      } else {
-        label = QStringLiteral("E");
-        colour = QColor(220, 38, 38);
+      const double threshold = std::max(1.0, winrateThreshold_);
+      const double previousScore = tree_.score(path[i - 1]);
+      const double currentScore = tree_.score(path[i]);
+      const double scoreDrop = (previousScore >= 0.0 && currentScore >= 0.0)
+                                   ? std::abs(currentScore - previousScore)
+                                   : -1.0;
+      int level = 0;
+      if (drop >= threshold) {
+        level = 4;
+      } else if (drop >= threshold * 0.8) {
+        level = 3;
+      } else if (drop >= threshold * 0.5) {
+        level = 2;
+      } else if (drop >= threshold * 0.2) {
+        level = 1;
       }
+      // A large score swing is treated as a blunder even when the winrate barely moves.
+      if (scoreThreshold_ > 0.0 && scoreDrop >= scoreThreshold_ && level < 3) level = 3;
+      if (scoreThreshold_ > 0.0 && scoreDrop >= scoreThreshold_ * 2.0 && level < 4) level = 4;
+      static const QColor colours[] = {QColor(59, 130, 246), QColor(34, 197, 94),
+                                       QColor(234, 179, 8), QColor(249, 115, 22),
+                                       QColor(220, 38, 38)};
+      static const char* labels[] = {"A", "B", "C", "D", "E"};
+      const QString label = QString::fromLatin1(labels[level]);
+      const QColor colour = colours[level];
       ranks[{node.x, node.y}] = {label, colour};
     }
   }
@@ -1899,30 +1805,6 @@ void MainWindow::onExportReport() {
   }
 }
 
-bool MainWindow::exportAnalysisPackage(const QString& directory) {
-  QDir dir(directory);
-  if (!dir.exists() && !QDir().mkpath(directory)) return false;
-  bool ok = exportReportTo(dir.filePath(QStringLiteral("report.html")));
-  ok = renderer_->grab().save(dir.filePath(QStringLiteral("board.png")), "PNG") && ok;
-  ok = graph_->grab().save(dir.filePath(QStringLiteral("winrate.png")), "PNG") && ok;
-  QFile sgf(dir.filePath(QStringLiteral("record.sgf")));
-  if (sgf.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-    sgf.write(sgfTextPure().toUtf8());
-    sgf.close();
-  } else {
-    ok = false;
-  }
-  QFile info(dir.filePath(QStringLiteral("summary.txt")));
-  if (info.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-    info.write(analysisSummary().toUtf8());
-    info.write("\n\n");
-    info.write(gameStatistics().toUtf8());
-    info.close();
-  } else {
-    ok = false;
-  }
-  return ok;
-}
 
 bool MainWindow::exportReportTo(const QString& path) const {
   QByteArray image;
@@ -2745,89 +2627,8 @@ QString MainWindow::analysisSummaryForTest() const { return analysisSummary(); }
 
 QString MainWindow::pureSgfForTest() const { return sgfTextPure(); }
 
-void MainWindow::goToStartForTest() {
-  if (!tree_.goTo(0)) return;
-  FeidaoMode::cancelChain();
-  applyTreeToBoard();
-  syncEnginePosition();
-  updateStatus();
-}
-
-void MainWindow::goToEndForTest() {
-  const std::vector<int> line = tree_.mainLine();
-  if (line.empty() || !tree_.goTo(line.back())) return;
-  FeidaoMode::cancelChain();
-  applyTreeToBoard();
-  syncEnginePosition();
-  updateStatus();
-}
-
-void MainWindow::setBoardSizeForTest(int size) {
-  FeidaoMode::stopGame();
-  updateFeidaoStatus();
-  tree_.setSize(size, size);
-  applyTreeToBoard();
-  syncEnginePosition();
-  updateStatus();
-}
-
 QString MainWindow::pureBranchForTest() const {
   return sgfTextPureForPath(tree_.pathTo(tree_.currentId()));
-}
-
-void MainWindow::setBoardSize(int size) {
-  if (size < 2 || size > 25) return;
-  if (tree_.width() == size && tree_.height() == size) return;
-  if (tree_.moveNumber() > 0) {
-    const auto answer = QMessageBox::question(
-        this, QStringLiteral("Board size"),
-        QStringLiteral("Change to %1x%1? This clears the board and all analysis.").arg(size));
-    if (answer != QMessageBox::Yes) return;
-  }
-  FeidaoMode::stopGame();
-  updateFeidaoStatus();
-  tree_.setSize(size, size);
-  applyTreeToBoard();
-  syncEnginePosition();
-  restartAnalysisIfNeeded();
-  updateStatus();
-  statusWinrate_->setText(Lang::instance().t(QStringLiteral("board size %1x%1")).arg(size));
-}
-
-QString MainWindow::gameStatisticsForTest() const { return gameStatistics(); }
-
-QString MainWindow::gameStatistics() const {
-  const std::vector<int> line = tree_.mainLine();
-  int comments = 0;
-  int blunders = 0;
-  double winrateSum = 0.0;
-  int winrateCount = 0;
-  for (std::size_t i = 0; i < line.size(); ++i) {
-    const GameTree::Node& node = tree_.node(line[i]);
-    if (!node.comment.empty()) ++comments;
-    if (node.winrate >= 0.0) {
-      winrateSum += node.winrate;
-      ++winrateCount;
-    }
-    if (i > 0 && node.parent >= 0) {
-      const double previous = tree_.winrate(line[i - 1]);
-      if (previous >= 0.0 && node.winrate >= 0.0) {
-        const double drop =
-            node.color == Stone::Black ? previous - node.winrate : node.winrate - previous;
-        if (drop > 10.0) ++blunders;
-      }
-    }
-  }
-  const BoardData& data = board_.data();
-  return QStringLiteral("Moves: %1\nBlack captures: %2\nWhite captures: %3\n"
-                        "Average winrate: %4\nBlunders: %5\nComments: %6")
-      .arg(tree_.moveNumber())
-      .arg(data.blackCaptures)
-      .arg(data.whiteCaptures)
-      .arg(winrateCount > 0 ? QStringLiteral("%1%").arg(winrateSum / winrateCount, 0, 'f', 1)
-                            : QStringLiteral("-"))
-      .arg(blunders)
-      .arg(comments);
 }
 
 QString MainWindow::sgfTextPure() const { return sgfTextPureForPath(tree_.mainLine()); }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.6 — back to the original feature set
+
+- Removed entry points that the original does not have: tabbed board workspace,
+  local record browser, analysis-package export, game statistics dialog, go-to-move
+  menu items, tile/cascade sub-boards, quick board-size menu and node-info dialog.
+- Kept the original-only additions from the previous rounds: candidate display delay,
+  coordinate styles and configurable statistics thresholds.
+- Renamed Help -> System information to Device info (设备信息), matching the original.
+- Tests: twenty suites, ui_smoke_test at 48 assertions.
+
 ## 0.5.5 — Chinese dialogs
 
 - Dialogs are localised: settings, engine manager, engine parameters, first use,

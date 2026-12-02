@@ -41,7 +41,7 @@ not applicable (external service or platform specific), ❌ not ported.
 | BoardRenderer | ⏳ | freehand drawing, board/stones/coords/candidates/markups/territory/heatmap/hover with ghost stone and focus ring/PV/quality marks/flip, pass marker, player names, editor drag painting, moving stones and a gradient fallback for pure stones; remaining decorations are cosmetic |
 | LizzieFrame (main window) | ✅ | menus, docks, toolbars, shortcuts, drag&drop, recent files, geometry and dock layout persistence |
 | FloatBoard | ✅ | `ui/float_board` |
-| IndependentMainBoard (array) | ✅ | embedded tabbed workspace plus modeless boards, own engines, two-way sync and tile/cascade arrangement |
+| IndependentMainBoard (array) | ✅ | multiple modeless boards with their own engines and two-way sync, as in the original |
 | MoveListFrame / VariationTree / MovenumberDialog | ✅ | move list, variation tree, go-to-move and start/end navigation |
 | WinrateGraph | ✅ | series, save as image |
 | Candidate list / analysis panel | ✅ | table with winrate, score, visits, PV |
@@ -49,7 +49,7 @@ not applicable (external service or platform specific), ❌ not ported.
 | Tsumego capture + browser + progress | ✅ | capture region, browser, progress JSON |
 | Record browser | ✅ | folder list with SGF/GIB preview (players, komi, moves, result, event) |
 | Board editor / board size | ✅ | set up position, drag painting, quick 9/11/13/19 size switch |
-| Menus: New/Open/Save/Export/Share helpers | ✅ | SGF (normal, pure main line, pure branch), GIB import, clipboard, analysis package (report+images+SGF+summary), HTML report, images, CSV |
+| Menus: New/Open/Save/Export/Share helpers | ✅ | SGF (normal, pure main line, pure branch), GIB import, clipboard, HTML report, images, CSV |
 | Theme + config | ✅ | theme.txt assets, config.txt engine list and ui keys, settings incl. auto-play delay |
 | Language | ✅ | Chinese by default, English switchable from View -> Language; dictionary covers menus/actions/buttons/status/table headers, dialogs localize when shown |
 | First use / about / manual / shortcuts / system info / update | ✅ | first-use dialog, About, online manual link, shortcut list, system information and Check for updates |
@@ -63,10 +63,10 @@ not applicable (external service or platform specific), ❌ not ported.
 
 ## Tests
 
-Twenty-two suites (`cpp/scripts/test.ps1`): rules, game tree, SGF tree, GIB,
+Twenty suites (`cpp/scripts/test.ps1`): rules, game tree, SGF tree, GIB,
 coordinates, feidao items, handicap, analysis parsing, theme, tsumego progress,
 readboard protocol, GTP transport, Leelaz wrapper, UI panels, UI engine round
-trip, Fox UI, teardown, record browser, smoke (54 assertions), plus a feidao end-to-end demo.
+trip, Fox UI, teardown, smoke (48 assertions), plus a feidao end-to-end demo.
 Real-engine runs (`engine_analyze`, `engine_options`, `ui_real_engine_demo`,
 `feidao_engine_demo`) are executed manually against KataGo.
 
@@ -86,8 +86,8 @@ The main mappings for classes that do not have a one-to-one C++ file:
 | ReadBoard*, GtpConsolePane, CommandHistoryDialog | readboard and GTP console dialogs | ✅ |
 | DeviceInfoDialog, FirstUseSettings, CheckVersion, Manual, EngineFailedMessage | system information, first-use, update link, online manual, engine failure dialog | ✅ |
 | DrawPainting | freehand drawing (View -> Draw on board) | ✅ |
-| IndependentMainBoard, IndependentSubBoard, InputIndependent* | independent boards + tabbed board workspace | ✅ |
-| FoxDirectWindow, FoxSgfsLauncher, BrowserFrame, OnlineDialog, AnalysisFrame, AnalysisTable | record browser, batch analysis dialog, release page | ⏳/➖ |
+| IndependentMainBoard, IndependentSubBoard, InputIndependent* | independent modeless boards | ✅ |
+| FoxDirectWindow, FoxSgfsLauncher, BrowserFrame, OnlineDialog, AnalysisFrame, AnalysisTable | batch analysis dialog, release page (online parts not applicable) | ⏳/➖ |
 | Contribute*, EditShareFrame, BatchShareFrame, JIMSendTextPane, JPaintTextPane | local HTML/image/CSV exports | ➖ external server |
 | AwareScaled, DemoScrollBarUI, ModifiedFlowLayout, JFont* | Qt layout/fonts/DPI handling | ✅ (toolkit replacement) |
 | DoubleDocument, IntDocument, KomiDocument, Discribe, AutoPlay, GetEngineLine, Loggin | Qt widgets / `ui/game_tree` / logging | ✅ |

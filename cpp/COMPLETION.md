@@ -25,7 +25,7 @@ without errors and produces `Release/lizzie_qt.exe`.
 
 ## Automated tests
 
-`cpp/scripts/test.ps1` runs twenty-two suites:
+`cpp/scripts/test.ps1` runs twenty suites:
 
 | Suite | Area |
 | --- | --- |
@@ -40,7 +40,7 @@ without errors and produces `Release/lizzie_qt.exe`.
 | readboard_test | readboard socket protocol |
 | gtp_engine_test, leelaz_test | GTP transport and engine wrapper |
 | config_test, config_java_test | config parsing, compatibility with the deployed Java config |
-| ui_teardown_test, ui_fox_test, ui_engine_test, ui_browser_test, ui_workspace_test, ui_panels_test, ui_smoke_test | main window, dialogs, engine flows, Fox path, record browser, tabbed workspace, 54 smoke assertions |
+| ui_teardown_test, ui_fox_test, ui_engine_test, ui_dialog_shots, ui_panels_test, ui_smoke_test | main window, dialogs, engine flows, Fox path, dialog rendering, 48 smoke assertions |
 
 All suites pass. `ui_smoke_test` also exercises the SMOKE flag (renders
 `smoke.png` and an HTML report).
@@ -80,9 +80,9 @@ smoke saved=1 -> .../smoke.png
 - UI: renderer (stones, candidates, ownership heatmap, PV, marks, drawing,
   player names), main window (menus, docks, shortcuts, layout persistence),
   candidate/move lists, variation tree, winrate graph, sub-boards and the tabbed
-  workspace, dialogs (engines, match, PK, parameters, Fox, console, settings,
+  dialogs (engines, match, PK, parameters, Fox, console, settings,
   theme, board editor, batch analysis, tsumego, readboard, independent board,
-  record browser, system information);
+  system information);
 - import/export: SGF (normal, pure main line, pure branch), GIB, clipboard, HTML
   report, board/winrate images, CSV.
 

@@ -28,6 +28,8 @@ class SettingsDialog : public QDialog {
     int autoPlayDelayMs = 800;
     double candidateDelaySeconds = 0.0;
     int coordinateStyle = 0;
+    double winrateThreshold = 10.0;
+    double scoreThreshold = 1.0;
     QString autoSaveDir;
   };
 
@@ -48,6 +50,8 @@ class SettingsDialog : public QDialog {
   QSpinBox* autoPlayDelay_ = nullptr;
   QDoubleSpinBox* candidateDelay_ = nullptr;
   QComboBox* coordinateStyle_ = nullptr;
+  QDoubleSpinBox* winrateThreshold_ = nullptr;
+  QDoubleSpinBox* scoreThreshold_ = nullptr;
   QLineEdit* autoSaveDir_ = nullptr;
 };
 

@@ -68,16 +68,9 @@ int main(int argc, char** argv) {
         "sgf text generated");
   check(window.pasteForTest(sgf), "round trip paste");
   check(window.board()->moveNumber() == 2, "round trip moves");
-  window.goToStartForTest();
-  check(window.board()->moveNumber() == 0, "go to start empties the board");
-  window.goToEndForTest();
-  check(window.board()->moveNumber() == 2, "go to end returns to the last move");
-
   const QString pure = window.pureSgfForTest();
   check(pure.contains("B[ee]") && !pure.contains("C["), "pure SGF keeps moves without comments");
   check(window.pureBranchForTest() == pure, "branch pure SGF matches the main line at the end");
-  const QString stats = window.gameStatisticsForTest();
-  check(stats.contains("Moves: 2") && stats.contains("Black captures"), "game statistics text");
 
   const QString report = QDir::current().filePath(QStringLiteral("ui_smoke_report.html"));
   const bool exported = window.exportReportTo(report);
@@ -117,10 +110,6 @@ int main(int argc, char** argv) {
   check(window.board()->width() == 11, "feidao uses an 11x11 board");
   check(window.feidaoStatusForTest().contains("B 3 / W 3"), "feidao status shows the items");
   window.setFakeAnalysisForTest();
-  window.setBoardSizeForTest(13);
-  check(window.board()->width() == 13 && window.board()->moveNumber() == 0,
-        "quick board size switch clears the board");
-
   const QString summary = window.analysisSummaryForTest();
   check(summary.contains("Q16") && summary.contains("#1"), "analysis summary text");
 
@@ -153,23 +142,6 @@ int main(int argc, char** argv) {
   check(window.openGibForTest(gibPath), "GIB record opens");
   check(window.board()->moveNumber() == 5, "GIB moves applied");
   check(window.board()->at(3, 3) == lizzie::Stone::Black, "GIB stones on the board");
-
-  QTemporaryDir packageTemp;
-  QString packageRoot = packageTemp.path();
-  if (packageRoot.isEmpty() || !packageTemp.isValid()) {
-    packageRoot =
-        QDir::current().filePath(QStringLiteral("smoke_pkg_%1").arg(QCoreApplication::applicationPid()));
-    QDir().mkpath(packageRoot);
-  }
-  check(window.exportPackageForTest(packageRoot), "analysis package exported");
-  const QStringList expected = {QStringLiteral("report.html"), QStringLiteral("board.png"),
-                                QStringLiteral("winrate.png"), QStringLiteral("record.sgf"),
-                                QStringLiteral("summary.txt")};
-  bool allThere = true;
-  for (const QString& name : expected) {
-    if (!QFileInfo::exists(QDir(packageRoot).filePath(name))) allThere = false;
-  }
-  check(allThere, "package contains report, images, SGF and summary");
 
   check(window.menuFileTextForTest() == QString::fromUtf8("文件(&F)"),
         "menu bar defaults to Chinese");
