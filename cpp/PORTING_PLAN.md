@@ -3,7 +3,7 @@
 > 目标：把现有 Java 版 **199 个源文件 / 111,839 行**（其中 GUI 132 个文件 / 81,682 行）全部用 C++ 重写，
 > 功能与 Java 版一一对应，不删减任何功能；所有图片资源（`assets/**`、`newtheme/**`）继续使用同一批文件。
 
-## 0. 状态总览（2026-12-02，版本 0.5.9）
+## 0. 状态总览（2026-12-02，版本 0.5.10）
 
 七个阶段全部完成，可交付的 Windows 构建位于 `dist/LizzieYzyCpp/`（含 `lizzie.exe`、Qt 运行时、assets、sound、config.txt）；
 `scripts/verify_dropin.ps1` 验证了把它放进现有 Java 部署目录、沿用原 `config.txt` 即可运行（10 个引擎、主题、音效、渲染均正常）。
@@ -422,3 +422,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 显示坐标：视图菜单新增「显示坐标」勾选项（C 键同步），持久化 view/coordinates，设置对话框修改后也写回；smoke 增加本地化断言（55 项）。
 - 持久化审计：修正 M 键手数切换未保存/菜单不同步（改为触发菜单项），F 键显示 AI 候选补充持久化 view/suggestions 并在启动恢复；C/M 等快捷键与菜单状态一致。
 - 主题持久化：主题设置对话框写入 QSettings（字体/纯色/阴影），启动时 theme/name 选择主题并 applyThemeOverrides 恢复；应用设置组织名 LizzieYzy/LizzieYzyCpp，保证配置文件有稳定位置；theme_test 增加三项持久化断言，窗口几何/停靠状态恢复复核无问题。
+- 第 61 轮：版本 **0.5.10**（水平/垂直翻转、最后一手/坐标开关与持久化、三态评价标记、分支手数与 Alt+M、工具栏提示本地化、主题与布局持久化）；20 套件全 PASS（55 项 smoke + theme 持久化断言），打包与 drop-in 验证 PASS，发布目录 `--version` 0.5.10。

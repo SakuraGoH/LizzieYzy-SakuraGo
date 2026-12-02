@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.10 — display and persistence polish
+
+- Board display: horizontal/vertical flip (Ctrl+Alt+Up/Down), last-move toggle,
+  coordinate toggle (C) with persistence, three-state move quality marks, branch
+  move-number options (Alt+M).
+- Toolbar tooltips and the status-bar visit text are localised.
+- Theme choice and theme settings (fonts, pure colours, shadows) persist; QSettings
+  has a stable organisation/application identity.
+- Shortcut/menu state is kept in sync for the M and F toggles.
+
 ## 0.5.9 — analysis polish
 
 - Flash analysis: whole game (Ctrl+B), current branch and all branches, with a
