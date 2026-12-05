@@ -2520,7 +2520,7 @@ void MainWindow::createMenus() {
   }
   removeMenuEntries(setupMenu, {QStringLiteral("Time settings...")});
   // ---- Parity batch 10: final deduplication ----
-  removeMenuEntries(gameMenu, {QStringLiteral("Next move hint")});
+  removeMenuEntries(gameMenu, {QStringLiteral("Next move hint"), QStringLiteral("Hint (best move)")});
   removeMenuEntries(editMenu,
                     {QStringLiteral("Undo"), QStringLiteral("Forward"),
                      QStringLiteral("Pass"), QStringLiteral("Delete current move"),
