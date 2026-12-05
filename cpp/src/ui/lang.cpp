@@ -185,6 +185,8 @@ Lang::Lang() {
   language_ = languageFromCode(settings.value(QStringLiteral("ui/language"), QStringLiteral("zh")).toString());
 
   zh_ = {
+      {QStringLiteral("Engine match rounds..."), QString::fromUtf8("修改多盘引擎对局数…")},
+      {QStringLiteral("Games per match"), QString::fromUtf8("每盘对局数")},
       {QStringLiteral("Variation panel max width..."), QString::fromUtf8("设置变化面板最大宽度…")},
       {QStringLiteral("Maximum width"), QString::fromUtf8("最大宽度")},
       {QStringLiteral("Visualised panel settings..."), QString::fromUtf8("可视化面板设置…")},

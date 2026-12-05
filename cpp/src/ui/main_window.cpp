@@ -2623,6 +2623,16 @@ void MainWindow::createMenus() {
     if (auto* dock = findChild<QDockWidget*>(QStringLiteral("winrateDock")))
       dock->setVisible(winrate->isChecked());
   });
+  gameMenu->addAction(QStringLiteral("Engine match rounds..."), this, [this]() {
+    bool ok = false;
+    const int rounds = QInputDialog::getInt(this, QStringLiteral("Engine match rounds"),
+                                            QStringLiteral("Games per match"), matchRounds_, 1,
+                                            999, 1, &ok);
+    if (!ok) return;
+    matchRounds_ = rounds;
+    QSettings().setValue(QStringLiteral("engine/matchRounds"), rounds);
+    setStatus(QStringLiteral("engine match rounds: %1").arg(rounds));
+  });
   auto* orderedBar = new QMenuBar(this);
   orderedBar->setNativeMenuBar(false);
   orderedBar->addMenu(fileMenu);
@@ -3048,9 +3058,22 @@ void MainWindow::onEngineMatch() {
     return;
   }
 
-  const int width = dialog.boardWidth();
-  const int height = dialog.boardHeight();
-  tree_.setSize(width, height);
+  const EngineEntry& black = config_.engines.at(dialog.blackIndex());
+  const EngineEntry& white = config_.engines.at(dialog.whiteIndex());
+  matchBlackName_ = black.name;
+  matchWhiteName_ = white.name;
+  matchBlackCommand_ = black.command;
+  matchWhiteCommand_ = white.command;
+  matchWidth_ = dialog.boardWidth();
+  matchHeight_ = dialog.boardHeight();
+  matchKomi_ = dialog.komi();
+  matchMaxMoves_ = dialog.maxMoves();
+  matchesPlayed_ = 0;
+  startMatchRound();
+}
+
+void MainWindow::startMatchRound() {
+  tree_.setSize(matchWidth_, matchHeight_);
   applyTreeToBoard();
   renderer_->clearAnalysis();
   if (candidates_) candidates_->clear();
@@ -3063,12 +3086,12 @@ void MainWindow::onEngineMatch() {
   match_ = std::make_unique<EngineMatch>(this);
   connect(match_.get(), &EngineMatch::moveMade, this, &MainWindow::onMatchMove);
   connect(match_.get(), &EngineMatch::finished, this, &MainWindow::onMatchFinished);
-
-  const EngineEntry& black = config_.engines.at(dialog.blackIndex());
-  const EngineEntry& white = config_.engines.at(dialog.whiteIndex());
-  statusEngine_->setText(QStringLiteral("match: %1 vs %2").arg(black.name, white.name));
-  if (!match_->start(black.command, white.command, width, height, dialog.komi(),
-                     dialog.maxMoves())) {
+  statusEngine_->setText(QStringLiteral("match %1/%2: %3 vs %4")
+                             .arg(matchesPlayed_ + 1)
+                             .arg(matchRounds_)
+                             .arg(matchBlackName_, matchWhiteName_));
+  if (!match_->start(matchBlackCommand_, matchWhiteCommand_, matchWidth_, matchHeight_,
+                     matchKomi_, matchMaxMoves_)) {
     QMessageBox::warning(this, QStringLiteral("Engine match"),
                          QStringLiteral("Failed to start the engines."));
     match_.reset();
@@ -3962,6 +3985,15 @@ void MainWindow::onMatchMove(int number, Stone color, const QString& move) {
 
 void MainWindow::onMatchFinished(const QString& result) {
   saveAutoSgf();
+  ++matchesPlayed_;
+  if (matchesPlayed_ < matchRounds_) {
+    statusEngine_->setText(QStringLiteral("match %1/%2 finished: %3")
+                               .arg(matchesPlayed_)
+                               .arg(matchRounds_)
+                               .arg(result));
+    QTimer::singleShot(300, this, [this]() { startMatchRound(); });
+    return;
+  }
   statusEngine_->setText(QStringLiteral("match finished: %1").arg(result));
   QMessageBox::information(this, QStringLiteral("Engine match"),
                            QStringLiteral("Finished: %1").arg(result));

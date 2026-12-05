@@ -171,6 +171,7 @@ class MainWindow : public QMainWindow {
   void onChooseTheme();
   void onMatchMove(int number, Stone color, const QString& move);
   void onMatchFinished(const QString& result);
+  void startMatchRound();
   void onToggleAnalyze();
   void onEngineMove();
   void onMovePlayed(int x, int y, Stone color);
@@ -216,6 +217,16 @@ class MainWindow : public QMainWindow {
   QString deleteUndoSgf_;
   QString deleteRedoSgf_;
   bool readboardLastMove_ = true;
+  int matchRounds_ = 1;
+  int matchesPlayed_ = 0;
+  QString matchBlackName_;
+  QString matchWhiteName_;
+  QString matchBlackCommand_;
+  QString matchWhiteCommand_;
+  int matchWidth_ = 19;
+  int matchHeight_ = 19;
+  int matchMaxMoves_ = 400;
+  double matchKomi_ = 7.5;
   QString sgfPath_;
   QMenu* recentMenu_ = nullptr;
   QLabel* statusEngine_ = nullptr;
