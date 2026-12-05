@@ -1479,7 +1479,7 @@ void MainWindow::createMenus() {
                   }
                 }
                 BoardData data = scratch.data();
-                if (readBoard_ && readBoard_->hasLastMove()) {
+                if (readBoard_ && readBoard_->hasLastMove() && readboardLastMove_) {
                   data.lastX = readBoard_->lastMoveX();
                   data.lastY = readBoard_->lastMoveY();
                   data.lastColor = readBoard_->lastMoveColor();
@@ -2348,6 +2348,65 @@ void MainWindow::createMenus() {
     }
     applySgfText(deleteRedoSgf_);
     setStatus(QStringLiteral("delete redone"));
+  });
+
+  // ---- Parity batch 5: toolbars, coordinates, KataGo view, sync options ----
+  QMenu* toolbarsMenu = viewMenu->addMenu(QStringLiteral("Toolbars"));
+  for (const QString& object : {QStringLiteral("mainToolBar"), QStringLiteral("bottomToolBar")}) {
+    auto* bar = findChild<QToolBar*>(object);
+    QAction* action = toolbarsMenu->addAction(
+        object == QStringLiteral("mainToolBar") ? QStringLiteral("Top toolbar")
+                                                : QStringLiteral("Bottom toolbar"));
+    action->setCheckable(true);
+    action->setChecked(bar && bar->isVisible());
+    connect(action, &QAction::toggled, this, [bar](bool shown) {
+      if (bar) bar->setVisible(shown);
+    });
+  }
+  QMenu* coordsMenu2 = viewMenu->addMenu(QStringLiteral("Coordinates"));
+  moveMenuActions(viewMenu, coordsMenu2, {QStringLiteral("Show coordinates")});
+  QMenu* kataMenu = viewMenu->addMenu(QStringLiteral("KataGo settings"));
+  kataMenu->addAction(QStringLiteral("Score display"), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("Show estimate"));
+  });
+  kataMenu->addAction(QStringLiteral("Kata estimate"), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("Show estimate"));
+  });
+
+  editMenu->addAction(QStringLiteral("Jump to next branch"), this, [this]() {
+    if (!tree_.nextSibling()) return;
+    applyTreeToBoard();
+    syncEnginePosition();
+    refreshTreeViews();
+    restartAnalysisIfNeeded();
+  });
+
+  syncMenu->addAction(QStringLiteral("Read board options..."), this, [this]() {
+    QDialog dialog(this);
+    dialog.setWindowTitle(QStringLiteral("Read board options"));
+    auto* layout = new QVBoxLayout(&dialog);
+    auto* recognize = new QCheckBox(QStringLiteral("Recognise the last move"), &dialog);
+    recognize->setChecked(readboardLastMove_);
+    auto* lastMove = new QCheckBox(QStringLiteral("Always go to the last move"), &dialog);
+    lastMove->setChecked(true);
+    layout->addWidget(recognize);
+    layout->addWidget(lastMove);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    layout->addWidget(buttons);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    if (dialog.exec() != QDialog::Accepted) return;
+    readboardLastMove_ = recognize->isChecked();
+    QSettings().setValue(QStringLiteral("readboard/recogniseLastMove"), readboardLastMove_);
+  });
+  syncMenu->addAction(QStringLiteral("Yike live"), this, []() {
+    QDesktopServices::openUrl(QUrl(QStringLiteral("https://www.yikeweiqi.com")));
+  });
+  syncMenu->addAction(QStringLiteral("Yike lobby"), this, []() {
+    QDesktopServices::openUrl(QUrl(QStringLiteral("https://www.yikeweiqi.com")));
+  });
+  syncMenu->addAction(QStringLiteral("Fox kifu"), this, []() {
+    QDesktopServices::openUrl(QUrl(QStringLiteral("https://www.foxwq.com")));
   });
 
   auto* orderedBar = new QMenuBar(this);

@@ -185,6 +185,19 @@ Lang::Lang() {
   language_ = languageFromCode(settings.value(QStringLiteral("ui/language"), QStringLiteral("zh")).toString());
 
   zh_ = {
+      {QStringLiteral("Toolbars"), QString::fromUtf8("工具栏")},
+      {QStringLiteral("Top toolbar"), QString::fromUtf8("顶部工具栏")},
+      {QStringLiteral("Bottom toolbar"), QString::fromUtf8("底部工具栏")},
+      {QStringLiteral("KataGo settings"), QString::fromUtf8("KataGo 相关设置")},
+      {QStringLiteral("Score display"), QString::fromUtf8("目数显示")},
+      {QStringLiteral("Kata estimate"), QString::fromUtf8("Kata 评估")},
+      {QStringLiteral("Jump to next branch"), QString::fromUtf8("跳转到下一分支")},
+      {QStringLiteral("Read board options..."), QString::fromUtf8("棋盘同步工具选项…")},
+      {QStringLiteral("Recognise the last move"), QString::fromUtf8("识别最后一手")},
+      {QStringLiteral("Always go to the last move"), QString::fromUtf8("总是跳转到最后一手")},
+      {QStringLiteral("Yike live"), QString::fromUtf8("弈客直播")},
+      {QStringLiteral("Yike lobby"), QString::fromUtf8("弈客大厅")},
+      {QStringLiteral("Fox kifu"), QString::fromUtf8("野狐棋谱")},
       {QStringLiteral("Add stones"), QString::fromUtf8("添加棋子")},
       {QStringLiteral("Add black stones"), QString::fromUtf8("添加黑子")},
       {QStringLiteral("Add white stones"), QString::fromUtf8("添加白子")},

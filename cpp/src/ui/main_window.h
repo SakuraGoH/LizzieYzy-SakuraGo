@@ -215,6 +215,7 @@ class MainWindow : public QMainWindow {
   bool alternateEditor_ = false;
   QString deleteUndoSgf_;
   QString deleteRedoSgf_;
+  bool readboardLastMove_ = true;
   QString sgfPath_;
   QMenu* recentMenu_ = nullptr;
   QLabel* statusEngine_ = nullptr;
