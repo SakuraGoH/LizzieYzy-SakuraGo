@@ -440,3 +440,4 @@ Java 的 `ReadBoard.java`（944 行）本身不包含图像识别，而是一个
 - 文档同步：COMPLETION 更新到 0.5.11（真机分析/落子、Fox/读棋盘、英文截图模式、300 手长对局、离屏保护、翻转与评论色等渲染项）；PARITY 快捷键表已含全部新增命令。
 - 第 78 轮：版本 **0.5.12**（全量候选列表、死活题目录创建、窗口离屏保护、Fox/英文截图与 300 手导航测试）；20 套件全 PASS，打包与 drop-in 验证 PASS，发布目录 `--version` 0.5.12。
 - 第 79 轮终验：20 套件全 PASS、打包与 drop-in（10 引擎）PASS、发布目录 `--version` 0.5.12；KataGo 真机 `engine_analyze`（54 候选，首选 D6 82.6%）与 `ui_real_engine_demo`（分析→genmove，2 手）通过。
+- 按用户要求移除飞刀围棋：删除 core/feidao_mode、feidao 测试与演示、菜单/状态/配置字段与翻译；引擎启动时若棋盘已有落子，先 replay 当前树到引擎再开始分析。

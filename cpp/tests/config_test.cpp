@@ -42,9 +42,7 @@ const char* kSample = R"JSON({
   },
   "ui": {
     "board-width": 19,
-    "board-height": 19,
-    "feidao-enabled": true,
-    "feidao-type": 0
+    "board-height": 19
   }
 })JSON";
 
@@ -77,16 +75,14 @@ int main(int argc, char** argv) {
   }
   check(config.defaultEngineIndex() == 1, "default engine index");
   check(config.analyzeIntervalCentisec == 20, "analysis interval");
-  check(config.feidaoEnabled && config.feidaoType == 0, "feidao settings");
   check(config.komi == 6.5, "komi taken from first engine");
 
   // Real installation file, when provided.
   if (argc > 1) {
     bool realOk = false;
     const AppConfig real = AppConfig::load(QString::fromLocal8Bit(argv[1]), &realOk);
-    std::printf("real config: ok=%d engines=%lld board=%dx%d feidao=%d type=%d\n", realOk ? 1 : 0,
-                static_cast<long long>(real.engines.size()), real.boardWidth, real.boardHeight,
-                real.feidaoEnabled ? 1 : 0, real.feidaoType);
+    std::printf("real config: ok=%d engines=%lld board=%dx%d\n", realOk ? 1 : 0,
+                static_cast<long long>(real.engines.size()), real.boardWidth, real.boardHeight);
     for (const EngineEntry& entry : real.engines) {
       std::printf("  engine: %s (%dx%d)\n", qPrintable(entry.name), entry.width, entry.height);
     }

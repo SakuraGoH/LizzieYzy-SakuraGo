@@ -90,9 +90,6 @@ class MainWindow : public QMainWindow {
   void setFoxAutoPlayForTest(bool enabled);
   void flattenForTest();
   void setHandicapPositionForTest(int count);
-  void startFeidaoForTest(int type);
-  bool feidaoRunningForTest() const;
-  QString feidaoStatusForTest() const;
   bool openGibForTest(const QString& path);
   void setLanguageForTest(const QString& code);
   void setTryPlayForTest(bool enabled);
@@ -157,8 +154,6 @@ class MainWindow : public QMainWindow {
   void updateMoveRanks();
   void onResign();
   void onFlatten();
-  void startFeidao(int type);
-  void updateFeidaoStatus();
   QString analysisSummary() const;
   QString saveAutoSgf();
   void onExportReport();
@@ -221,7 +216,6 @@ class MainWindow : public QMainWindow {
   QLabel* statusEngine_ = nullptr;
   QLabel* statusWinrate_ = nullptr;
   QLabel* coordLabel_ = nullptr;
-  QLabel* statusFeidao_ = nullptr;
   CandidateList* candidates_ = nullptr;
   QList<IndependentBoardDialog*> independentBoards_;
   QLabel* statusLead_ = nullptr;

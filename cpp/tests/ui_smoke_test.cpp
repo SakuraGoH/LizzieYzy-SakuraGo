@@ -145,10 +145,6 @@ int main(int argc, char** argv) {
             window.board()->blacksTurn() == false,
         "handicap stones restored from SGF");
 
-  window.startFeidaoForTest(0);
-  check(window.feidaoRunningForTest(), "feidao mode started");
-  check(window.board()->width() == 11, "feidao uses an 11x11 board");
-  check(window.feidaoStatusForTest().contains("B 3 / W 3"), "feidao status shows the items");
   window.setFakeAnalysisForTest();
   const QString summary = window.analysisSummaryForTest();
   check(summary.contains("Q16") && summary.contains("#1"), "analysis summary text");

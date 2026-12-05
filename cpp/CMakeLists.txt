@@ -17,8 +17,7 @@ add_library(lizzie_core STATIC
   src/core/board.cpp
   src/core/rules.cpp
   src/core/scoring.cpp
-    src/core/feidao_mode.cpp
-  src/core/gib.cpp
+    src/core/gib.cpp
   src/core/game_tree.cpp
   src/core/sgf.cpp
 )
@@ -105,15 +104,9 @@ if(LIZZIE_WITH_QT)
   add_executable(batch_engine_demo tests/batch_engine_demo.cpp)
   target_link_libraries(batch_engine_demo PRIVATE lizzie_engine)
 
-  add_executable(feidao_engine_demo tests/feidao_engine_demo.cpp)
-  target_link_libraries(feidao_engine_demo PRIVATE lizzie_ui)
-
-  add_executable(feidao_demo tests/feidao_demo.cpp)
-  target_link_libraries(feidao_demo PRIVATE lizzie_ui)
-
-  add_executable(feidao_test tests/feidao_test.cpp)
-  target_link_libraries(feidao_test PRIVATE lizzie_core)
-
+  
+  
+  
   add_executable(handicap_test tests/handicap_test.cpp)
   target_link_libraries(handicap_test PRIVATE lizzie_core)
 

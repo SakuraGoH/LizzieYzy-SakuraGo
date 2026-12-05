@@ -27,8 +27,6 @@ struct AppConfig {
   int boardHeight = 19;
   double komi = 7.5;
   QString theme;
-  bool feidaoEnabled = false;
-  int feidaoType = -1;
   int analyzeIntervalCentisec = 10;
   bool playPonder = true;
 

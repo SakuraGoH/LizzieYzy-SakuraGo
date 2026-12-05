@@ -51,8 +51,6 @@ AppConfig AppConfig::load(const QString& filePath, bool* ok) {
   if (config.boardWidth < 2) config.boardWidth = 19;
   if (config.boardHeight < 2) config.boardHeight = 19;
   config.theme = ui.value(QStringLiteral("theme")).toString();
-  config.feidaoEnabled = ui.value(QStringLiteral("feidao-enabled")).toBool(false);
-  config.feidaoType = ui.value(QStringLiteral("feidao-type")).toInt(-1);
   config.komi = 7.5;
   if (!config.engines.isEmpty()) config.komi = config.engines.first().komi;
 

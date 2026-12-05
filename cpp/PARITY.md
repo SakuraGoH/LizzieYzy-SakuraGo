@@ -15,7 +15,6 @@ not applicable (external service or platform specific), ❌ not ported.
 | Scoring / territory | ✅ | `core/scoring` (area/territory, result strings) |
 | Rule sets | ✅ | `core/rules` (Chinese/Japanese/Korean/AGA, kata-set-rules) |
 | Handicap placement | ✅ | `core/handicap` |
-| Feidao items | ✅ | `core/feidao_mode` (11x11, dagger/sickle, triggers, chains) |
 | Time control | ✅ | `core/time_control` (GTP time_settings, display, countdown) |
 
 ## Engine
@@ -55,7 +54,6 @@ not applicable (external service or platform specific), ❌ not ported.
 | Theme + config | ✅ | theme.txt assets, config.txt engine list and ui keys, settings incl. auto-play delay |
 | Language | ✅ | Chinese by default, English switchable from View -> Language; dictionary covers menus/actions/buttons/status/table headers, dialogs localize when shown |
 | First use / about / manual / shortcuts / system info / update | ✅ | first-use dialog, About, online manual link, shortcut list, system information and Check for updates |
-| Feidao UI (menu, status, engine pass) | ✅ | `Game → Feidao game` |
 
 ## Intentionally not ported
 
@@ -66,11 +64,8 @@ not applicable (external service or platform specific), ❌ not ported.
 ## Tests
 
 Twenty suites (`cpp/scripts/test.ps1`): rules, game tree, SGF tree, GIB,
-coordinates, feidao items, handicap, analysis parsing, theme, tsumego progress,
 readboard protocol, GTP transport, Leelaz wrapper, UI panels, UI engine round
-trip, Fox UI, teardown, smoke (55 assertions), plus a feidao end-to-end demo.
 Real-engine runs (`engine_analyze`, `engine_options`, `ui_real_engine_demo`,
-`feidao_engine_demo`) are executed manually against KataGo.
 
 ## Java GUI class coverage
 

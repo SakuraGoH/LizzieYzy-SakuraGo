@@ -56,7 +56,6 @@
 
 #include "core/scoring.h"
 #include "core/gib.h"
-#include "core/feidao_mode.h"
 #include "core/handicap.h"
 #include "core/sgf.h"
 #include "engine/batch_analysis.h"
@@ -148,7 +147,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     } else {
       if (!tree_.back()) return;
     }
-    FeidaoMode::cancelChain();
     applyTreeToBoard();
     syncEnginePosition();
     refreshTreeViews();
@@ -243,14 +241,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
   statusEngine_ = new QLabel(QStringLiteral("no engine"), this);
   coordLabel_ = new QLabel(this);
-  statusFeidao_ = new QLabel(this);
   statusWinrate_ = new QLabel(QString(), this);
   statusLead_ = new QLabel(QString(), this);
   statusTime_ = new QLabel(QStringLiteral("time: none"), this);
   statusInfo_ = new QLabel(QString(), this);
   statusBar()->addWidget(statusEngine_, 1);
   statusBar()->addPermanentWidget(coordLabel_);
-  statusBar()->addPermanentWidget(statusFeidao_);
   statusBar()->addPermanentWidget(statusInfo_);
   statusBar()->addPermanentWidget(statusTime_);
   statusBar()->addPermanentWidget(statusLead_);
@@ -495,7 +491,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   installShortcut(QKeySequence(Qt::Key_End), [this]() {
     const std::vector<int> line = tree_.mainLine();
     if (line.empty() || !tree_.goTo(line.back())) return;
-    FeidaoMode::cancelChain();
     applyTreeToBoard();
     syncEnginePosition();
     refreshTreeViews();
@@ -504,7 +499,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
   });
   installShortcut(QKeySequence(Qt::Key_Home), [this]() {
     if (!tree_.goTo(0)) return;
-    FeidaoMode::cancelChain();
     applyTreeToBoard();
     syncEnginePosition();
     refreshTreeViews();
@@ -895,7 +889,6 @@ void MainWindow::onEditNodeComment(int nodeId) {
 }
 
 void MainWindow::onNodeSelected(int nodeId) {
-  FeidaoMode::cancelChain();
   if (!tree_.goTo(nodeId)) return;
   applyTreeToBoard();
   syncEnginePosition();
@@ -1324,11 +1317,6 @@ void MainWindow::createMenus() {
     updateStatus();
     setStatus(QStringLiteral("game info updated"));
   });
-  QMenu* feidaoMenu = gameMenu->addMenu(QStringLiteral("Feidao game (11x11)"));
-  feidaoMenu->addAction(QStringLiteral("Off"), this, [this]() { startFeidao(-2); });
-  feidaoMenu->addAction(QStringLiteral("Random item"), this, [this]() { startFeidao(-1); });
-  feidaoMenu->addAction(QStringLiteral("Dagger (2 in a row)"), this, [this]() { startFeidao(0); });
-  feidaoMenu->addAction(QStringLiteral("Sickle (3 in a row)"), this, [this]() { startFeidao(1); });
   gameMenu->addAction(QStringLiteral("Flatten moves (no undo)"), this, &MainWindow::onFlatten);
   gameMenu->addAction(QStringLiteral("Resign"), this, &MainWindow::onResign);
   gameMenu->addAction(QStringLiteral("Pass"), this, &MainWindow::onPass)
@@ -2260,29 +2248,6 @@ void MainWindow::checkGameEnd() {
   saveAutoSgf();
 }
 
-void MainWindow::startFeidao(int type) {
-  if (type == -2) {
-    FeidaoMode::stopGame();
-    config_.feidaoEnabled = false;
-    updateFeidaoStatus();
-    setStatus(QStringLiteral("feidao mode off"));
-    return;
-  }
-  config_.feidaoEnabled = true;
-  config_.feidaoType = type;
-  tree_.setSize(FeidaoMode::kBoardSize, FeidaoMode::kBoardSize);
-  applyTreeToBoard();
-  const FeidaoMode::Type item =
-      type == 1 ? FeidaoMode::Type::Sickle : FeidaoMode::Type::Dagger;
-  FeidaoMode::startGame(item);
-  updateFeidaoStatus();
-  syncEnginePosition();
-  restartAnalysisIfNeeded();
-  statusWinrate_->setText(
-      QStringLiteral("feidao: %1, %2 remaining")
-          .arg(type == 1 ? QStringLiteral("sickle x3") : QStringLiteral("dagger x2"))
-          .arg(FeidaoMode::remaining(Stone::Black)));
-}
 
 void MainWindow::onFlatten() {
   if (tree_.moveNumber() == 0) {
@@ -2310,11 +2275,7 @@ void MainWindow::onPass() {
   const Stone color = tree_.blacksTurn() ? Stone::Black : Stone::White;
   tree_.pass(color);
   applyTreeToBoard();
-  if (FeidaoMode::isRunning()) {
-    FeidaoMode::onStonePlaced(color);
-    if (engine_) syncEnginePosition();
-    updateFeidaoStatus();
-  } else if (engine_) {
+  if (engine_) {
     engine_->playPass(color);
   }
   if (engine_ && engine_->isLoaded() && timeControl_.enabled()) {
@@ -2327,7 +2288,6 @@ void MainWindow::onPass() {
 }
 
 void MainWindow::onUndo() {
-  FeidaoMode::cancelChain();
   if (tree_.back()) {
     applyTreeToBoard();
     syncEnginePosition();
@@ -2511,7 +2471,6 @@ void MainWindow::onFoxAiTurn(Stone color) {
 }
 
 void MainWindow::onMoveSelected(int moveNumber) {
-  FeidaoMode::cancelChain();
   const std::vector<int> path = tree_.pathTo(tree_.currentId());
   if (moveNumber < 0 || moveNumber >= static_cast<int>(path.size())) return;
   if (!tree_.goTo(path[static_cast<std::size_t>(moveNumber)])) return;
@@ -3009,7 +2968,6 @@ void MainWindow::updateClockLabel() {
       QStringLiteral("B %1 / W %2").arg(format(blackSeconds_), format(whiteSeconds_)));
 }
 void MainWindow::onForward() {
-  FeidaoMode::cancelChain();
   if (!tree_.forward()) return;
   applyTreeToBoard();
   syncEnginePosition();
@@ -3590,24 +3548,10 @@ void MainWindow::onMovePlayed(int x, int y, Stone color) {
     syncEnginePosition();
     return;
   }
-  if (FeidaoMode::isRunning() && FeidaoMode::hasForcedColor()) {
-    color = FeidaoMode::forcedColor();
-  }
   tree_.play(x, y, color);
   applyTreeToBoard();
   playStoneSound(color);
-  if (FeidaoMode::isRunning()) {
-    const int beforeBlack = FeidaoMode::remaining(Stone::Black);
-    const int beforeWhite = FeidaoMode::remaining(Stone::White);
-    FeidaoMode::onStonePlaced(color);
-    if (engine_) syncEnginePosition();
-    updateFeidaoStatus();
-    if (FeidaoMode::remaining(Stone::Black) < beforeBlack ||
-        FeidaoMode::remaining(Stone::White) < beforeWhite) {
-      statusWinrate_->setText(
-          QStringLiteral("feidao fired: chain %1 stones").arg(FeidaoMode::chainLength()));
-    }
-  } else if (engine_) {
+  if (engine_) {
     engine_->play(color, coordinateFromPoint(x, y));
   }
   maybeEngineReply();
@@ -3795,6 +3739,25 @@ void MainWindow::passForTest() { onPass(); }
 
 QString MainWindow::resultForTest() const { return QString::fromStdString(info_.result); }
 
+QString MainWindow::analysisSummaryForTest() const {
+  QString text;
+  for (std::size_t i = 0; i < lastAnalysis_.moves.size(); ++i) {
+    const MoveInfo& move = lastAnalysis_.moves[i];
+    text += QStringLiteral("#%1 %2 %3% visits %4\n")
+                .arg(static_cast<int>(i) + 1)
+                .arg(move.move)
+                .arg(move.winrate * 100.0, 0, 'f', 1)
+                .arg(move.visits);
+  }
+  return text;
+}
+
+QString MainWindow::pureSgfForTest() const { return sgfTextPure(); }
+
+QString MainWindow::pureBranchForTest() const {
+  return sgfTextPureForPath(tree_.pathTo(tree_.currentId()));
+}
+
 void MainWindow::setAutoSaveForTest(bool enabled, const QString& dir) {
   autoSave_ = enabled;
   autoSaveDir_ = dir;
@@ -3826,17 +3789,6 @@ quint16 MainWindow::foxPortForTest() const { return fox_ ? fox_->port() : 0; }
 
 void MainWindow::flattenForTest() { onFlatten(); }
 
-void MainWindow::startFeidaoForTest(int type) { startFeidao(type); }
-
-bool MainWindow::feidaoRunningForTest() const { return FeidaoMode::isRunning(); }
-
-QString MainWindow::analysisSummaryForTest() const { return analysisSummary(); }
-
-QString MainWindow::pureSgfForTest() const { return sgfTextPure(); }
-
-QString MainWindow::pureBranchForTest() const {
-  return sgfTextPureForPath(tree_.pathTo(tree_.currentId()));
-}
 
 QString MainWindow::sgfTextPure() const { return sgfTextPureForPath(tree_.mainLine()); }
 
@@ -3900,20 +3852,7 @@ QString MainWindow::analysisSummary() const {
   return summary;
 }
 
-QString MainWindow::feidaoStatusForTest() const {
-  return statusFeidao_ ? statusFeidao_->text() : QString();
-}
 
-void MainWindow::updateFeidaoStatus() {
-  if (!statusFeidao_) return;
-  if (!FeidaoMode::isRunning()) {
-    statusFeidao_->clear();
-    return;
-  }
-  statusFeidao_->setText(QStringLiteral("feidao B %1 / W %2")
-                             .arg(FeidaoMode::remaining(Stone::Black))
-                             .arg(FeidaoMode::remaining(Stone::White)));
-}
 
 void MainWindow::setHandicapPositionForTest(int count) {
   tree_.setSize(19, 19);

@@ -32,7 +32,7 @@ without errors and produces `Release/lizzie_qt.exe`.
 | lizzie_rules_test, game_tree_test | rules, ko, capture, tree navigation |
 | sgf_tree_test, gib_test | SGF parse/write, variations, comments, GIB import |
 | coordinate_test | GTP coordinates, SGF points, star points |
-| feidao_test, feidao_demo | feidao state machine and forced-move demo |
+| removed feidao mode |
 | handicap_test | handicap placement and comp colours |
 | analysis_test | ownership/PV parsing |
 | theme_test | theme.txt + image assets |
