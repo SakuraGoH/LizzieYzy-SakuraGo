@@ -5,6 +5,7 @@
 #include <QAction>
 #include <QActionGroup>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QApplication>
 #include <QBuffer>
 #include <cmath>
@@ -2528,6 +2529,62 @@ void MainWindow::createMenus() {
       break;
     }
   }
+  // ---- Parity batch 11: komi, colour exchange, Fox direct ----
+  fileMenu->addAction(QStringLiteral("Load komi..."), this, [this]() {
+    bool ok = false;
+    const double komi = QInputDialog::getDouble(this, QStringLiteral("Load komi"),
+                                                QStringLiteral("Komi"), config_.komi, 0.0, 100.0,
+                                                1, &ok);
+    if (!ok) return;
+    config_.komi = komi;
+    QSettings().setValue(QStringLiteral("game/komi"), komi);
+    if (engine_ && engine_->isLoaded()) engine_->setKomi(komi);
+    setStatus(QStringLiteral("komi set to %1").arg(komi, 0, 'f', 1));
+  });
+  editMenu->addAction(QStringLiteral("Exchange colours"), this, [this]() {
+    QString sgf = sgfText();
+    sgf.replace(QRegularExpression(QStringLiteral("(?<![A-Z])B\\[")), QStringLiteral("ZZ["));
+    sgf.replace(QRegularExpression(QStringLiteral("(?<![A-Z])W\\[")), QStringLiteral("B["));
+    sgf.replace(QStringLiteral("ZZ["), QStringLiteral("W["));
+    sgf.replace(QStringLiteral("AB["), QStringLiteral("ZZAB["));
+    sgf.replace(QStringLiteral("AW["), QStringLiteral("AB["));
+    sgf.replace(QStringLiteral("ZZAB["), QStringLiteral("AW["));
+    applySgfText(sgf);
+    setStatus(QStringLiteral("colours exchanged"));
+  });
+  syncMenu->addAction(QStringLiteral("Fox direct..."), this, &MainWindow::onFoxDialog);
+  // ---- Parity batch 12: rotate the game (SGF coordinates) ----
+  const auto rotateGame = [this](bool clockwise) {
+    if (board_.width() != board_.height()) {
+      setStatus(QStringLiteral("rotation needs a square board"));
+      return;
+    }
+    const int n = board_.width();
+    const QString sgf = sgfText();
+    const QRegularExpression token(QStringLiteral("([BW])\\[([a-z]{2})\\]"));
+    QString out;
+    int last = 0;
+    auto it = token.globalMatch(sgf);
+    while (it.hasNext()) {
+      const QRegularExpressionMatch match = it.next();
+      out += sgf.mid(last, match.capturedStart() - last);
+      const int x = match.captured(2).at(0).unicode() - 'a';
+      const int y = match.captured(2).at(1).unicode() - 'a';
+      const int nx = clockwise ? n - 1 - y : y;
+      const int ny = clockwise ? x : n - 1 - x;
+      out += match.captured(1) + QStringLiteral("[") + QChar('a' + nx) + QChar('a' + ny) +
+             QStringLiteral("]");
+      last = match.capturedEnd();
+    }
+    out += sgf.mid(last);
+    applySgfText(out);
+    setStatus(clockwise ? QStringLiteral("game rotated right")
+                        : QStringLiteral("game rotated left"));
+  };
+  editMenu->addAction(QStringLiteral("Rotate right"), this,
+                      [rotateGame]() { rotateGame(true); });
+  editMenu->addAction(QStringLiteral("Rotate left"), this,
+                      [rotateGame]() { rotateGame(false); });
   auto* orderedBar = new QMenuBar(this);
   orderedBar->setNativeMenuBar(false);
   orderedBar->addMenu(fileMenu);

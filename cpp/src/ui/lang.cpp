@@ -185,6 +185,10 @@ Lang::Lang() {
   language_ = languageFromCode(settings.value(QStringLiteral("ui/language"), QStringLiteral("zh")).toString());
 
   zh_ = {
+      {QStringLiteral("Rotate right"), QString::fromUtf8("向右旋转")},
+      {QStringLiteral("Rotate left"), QString::fromUtf8("向左旋转")},
+      {QStringLiteral("Load komi..."), QString::fromUtf8("载入贴目…")},
+      {QStringLiteral("Exchange colours"), QString::fromUtf8("交换黑白")},
       {QStringLiteral("Save as..."), QString::fromUtf8("另存为…")},
       {QStringLiteral("Open URL..."), QString::fromUtf8("打开在线链接…")},
       {QStringLiteral("Stop auto analysis"), QString::fromUtf8("停止自动(批量)分析")},
