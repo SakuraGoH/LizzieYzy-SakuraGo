@@ -717,9 +717,20 @@ void BoardRenderer::drawTerritory(QPainter& p) {
   }
 }
 
+void BoardRenderer::setShowSuggestionsFor(Stone color, bool show) {
+  if (color == Stone::Black) {
+    showBlackSuggestions_ = show;
+  } else if (color == Stone::White) {
+    showWhiteSuggestions_ = show;
+  }
+  update();
+}
+
 void BoardRenderer::drawSuggestions(QPainter& p) {
   if (!showSuggestions_) return;
   if (!board_ || analysis_.moves.empty()) return;
+  if (board_->blacksTurn() && !showBlackSuggestions_) return;
+  if (!board_->blacksTurn() && !showWhiteSuggestions_) return;
 
   QFont font = p.font();
   font.setPointSizeF(std::max(6.5, cell_ * 0.17 * fontScale_));

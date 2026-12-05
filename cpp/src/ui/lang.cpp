@@ -185,6 +185,13 @@ Lang::Lang() {
   language_ = languageFromCode(settings.value(QStringLiteral("ui/language"), QStringLiteral("zh")).toString());
 
   zh_ = {
+      {QStringLiteral("Pause"), QString::fromUtf8("暂停")},
+      {QStringLiteral("Komi:"), QString::fromUtf8("贴目：")},
+      {QStringLiteral("Aggression"), QString::fromUtf8("激进度")},
+      {QStringLiteral("Breadth"), QString::fromUtf8("广度")},
+      {QStringLiteral("Moves:"), QString::fromUtf8("选点：")},
+      {QStringLiteral("Parameters"), QString::fromUtf8("参数")},
+      {QStringLiteral("Board"), QString::fromUtf8("棋盘")},
       {QStringLiteral("Show policy"), QString::fromUtf8("显示策略")},
       {QStringLiteral("Custom modes"), QString::fromUtf8("自定义模式")},
       {QStringLiteral("Save custom mode 1"), QString::fromUtf8("保存自定义模式 1")},

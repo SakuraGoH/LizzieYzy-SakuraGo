@@ -2944,6 +2944,106 @@ void MainWindow::createToolBar() {
   toolbar->addAction(QStringLiteral("Stop engine"), this, &MainWindow::onStopEngine);
   toolbar->addAction(icon(QStringLiteral("settings.png")), QStringLiteral("Theme"), this,
                      &MainWindow::onChooseTheme);
+
+  // Original toolbar row, on its own line so every control stays visible.
+  addToolBarBreak(Qt::TopToolBarArea);
+  QToolBar* originalToolBar = addToolBar(QStringLiteral("Original"));
+  originalToolBar->setObjectName(QStringLiteral("originalToolBar"));
+  originalToolBar->setMovable(false);
+  originalToolBar->addAction(QStringLiteral("New game"), this, &MainWindow::onNewGameDialog);
+  originalToolBar->addAction(QStringLiteral("Pause"), this, [this]() {
+    if (analyzeAction_) analyzeAction_->setChecked(false);
+    setStatus(QStringLiteral("paused"));
+  });
+  originalToolBar->addSeparator();
+  originalToolBar->addWidget(new QLabel(QStringLiteral("Komi:"), originalToolBar));
+  auto* komiSpin = new QDoubleSpinBox(originalToolBar);
+  komiSpin->setRange(0.0, 100.0);
+  komiSpin->setSingleStep(0.5);
+  komiSpin->setValue(config_.komi);
+  komiSpin->setMinimumWidth(64);
+  connect(komiSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this,
+          [this](double value) {
+            config_.komi = value;
+            QSettings().setValue(QStringLiteral("game/komi"), value);
+            if (engine_ && engine_->isLoaded()) engine_->setKomi(value);
+          });
+  originalToolBar->addWidget(komiSpin);
+  originalToolBar->addSeparator();
+  const auto addEngineKnob = [originalToolBar](const QString& label, const QString& key) {
+    auto* box = new QCheckBox(label, originalToolBar);
+    box->setChecked(QSettings().value(key + QStringLiteral("/enabled"), false).toBool());
+    auto* spin = new QSpinBox(originalToolBar);
+    spin->setRange(0, 100);
+    spin->setValue(QSettings().value(key + QStringLiteral("/value"), 0).toInt());
+    spin->setMinimumWidth(46);
+    QObject::connect(box, &QCheckBox::toggled, [key](bool on) {
+      QSettings().setValue(key + QStringLiteral("/enabled"), on);
+    });
+    QObject::connect(spin, QOverload<int>::of(&QSpinBox::valueChanged), [key](int value) {
+      QSettings().setValue(key + QStringLiteral("/value"), value);
+    });
+    originalToolBar->addWidget(box);
+    originalToolBar->addWidget(spin);
+  };
+  addEngineKnob(QStringLiteral("Aggression"), QStringLiteral("engine/aggression"));
+  addEngineKnob(QStringLiteral("Breadth"), QStringLiteral("engine/breadth"));
+  originalToolBar->addSeparator();
+  originalToolBar->addWidget(new QLabel(QStringLiteral("Moves:"), originalToolBar));
+  auto* blackSuggestions = new QCheckBox(QStringLiteral("Black"), originalToolBar);
+  auto* whiteSuggestions = new QCheckBox(QStringLiteral("White"), originalToolBar);
+  blackSuggestions->setChecked(true);
+  whiteSuggestions->setChecked(true);
+  connect(blackSuggestions, &QCheckBox::toggled, this, [this](bool on) {
+    renderer_->setShowSuggestionsFor(Stone::Black, on);
+  });
+  connect(whiteSuggestions, &QCheckBox::toggled, this, [this](bool on) {
+    renderer_->setShowSuggestionsFor(Stone::White, on);
+  });
+  originalToolBar->addWidget(blackSuggestions);
+  originalToolBar->addWidget(whiteSuggestions);
+  originalToolBar->addSeparator();
+  originalToolBar->addAction(QStringLiteral("Rules"), this, [this]() {
+    const QStringList names = {QStringLiteral("Chinese"), QStringLiteral("Japanese"),
+                               QStringLiteral("Korean"), QStringLiteral("AGA")};
+    bool ok = false;
+    const QString name = QInputDialog::getItem(this, QStringLiteral("Rules"),
+                                               QStringLiteral("Rule set"), names, 0, false, &ok);
+    if (!ok) return;
+    if (name == QStringLiteral("Japanese")) {
+      ruleSet_ = RuleSet::japanese();
+    } else if (name == QStringLiteral("Korean")) {
+      ruleSet_ = RuleSet::korean();
+    } else if (name == QStringLiteral("AGA")) {
+      ruleSet_ = RuleSet::aga();
+    } else {
+      ruleSet_ = RuleSet::chinese();
+    }
+    QSettings().setValue(QStringLiteral("rules"), name);
+    if (engine_ && engine_->isLoaded()) engine_->applyRules(ruleSet_);
+    setStatus(QStringLiteral("rules: %1").arg(name));
+  });
+  originalToolBar->addAction(QStringLiteral("Tsumego"), this, [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == QStringLiteral("Tsumego...") ||
+          action->text() == QStringLiteral("Tsumego...")) {
+        action->trigger();
+        return;
+      }
+    }
+  });
+  originalToolBar->addAction(QStringLiteral("Parameters"), this, [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() ==
+              QStringLiteral("Engine parameters...") ||
+          action->text() == QStringLiteral("Engine parameters...")) {
+        action->trigger();
+        return;
+      }
+    }
+  });
+  originalToolBar->addAction(QStringLiteral("Board"), this, &MainWindow::onBoardSizeDialog);
+  originalToolBar->addAction(QStringLiteral("Save"), this, &MainWindow::onSaveSgf);
 }
 
 void MainWindow::onNewGame() {
