@@ -2744,6 +2744,40 @@ void MainWindow::createMenus() {
   setModeShortcut(QStringLiteral("Classic mode (Alt+2)"), QKeySequence(Qt::ALT | Qt::Key_2));
   setModeShortcut(QStringLiteral("Minimal mode (Alt+3)"), QKeySequence(Qt::ALT | Qt::Key_3));
   setModeShortcut(QStringLiteral("Dual floating boards"), QKeySequence(Qt::ALT | Qt::Key_7));
+  // ---- Parity batch 18: sub-board settings and policy view ----
+  viewMenu->addAction(QStringLiteral("Sub-board settings..."), this, [this]() {
+    QDialog dialog(this);
+    dialog.setWindowTitle(QStringLiteral("Sub-board settings"));
+    auto* layout = new QVBoxLayout(&dialog);
+    auto* variations = new QCheckBox(QStringLiteral("Show variations"), &dialog);
+    variations->setChecked(
+        QSettings().value(QStringLiteral("view/subVariations"), true).toBool());
+    auto* suggestions = new QCheckBox(QStringLiteral("Show suggestions"), &dialog);
+    suggestions->setChecked(
+        QSettings().value(QStringLiteral("view/subSuggestions"), true).toBool());
+    layout->addWidget(variations);
+    layout->addWidget(suggestions);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    layout->addWidget(buttons);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    if (dialog.exec() != QDialog::Accepted) return;
+    QSettings().setValue(QStringLiteral("view/subVariations"), variations->isChecked());
+    QSettings().setValue(QStringLiteral("view/subSuggestions"), suggestions->isChecked());
+    if (floatBoard_ && floatBoard_->renderer()) {
+      floatBoard_->renderer()->setShowPv(variations->isChecked());
+      floatBoard_->renderer()->setShowSuggestions(suggestions->isChecked());
+    }
+  });
+  analysisMenu->addAction(QStringLiteral("Show policy"), this, [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() ==
+          QStringLiteral("Ownership heatmap")) {
+        action->trigger();
+        return;
+      }
+    }
+  });
   auto* orderedBar = new QMenuBar(this);
   orderedBar->setNativeMenuBar(false);
   orderedBar->addMenu(fileMenu);

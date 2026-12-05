@@ -185,6 +185,7 @@ Lang::Lang() {
   language_ = languageFromCode(settings.value(QStringLiteral("ui/language"), QStringLiteral("zh")).toString());
 
   zh_ = {
+      {QStringLiteral("Show policy"), QString::fromUtf8("显示策略")},
       {QStringLiteral("Custom modes"), QString::fromUtf8("自定义模式")},
       {QStringLiteral("Save custom mode 1"), QString::fromUtf8("保存自定义模式 1")},
       {QStringLiteral("Save custom mode 2"), QString::fromUtf8("保存自定义模式 2")},
