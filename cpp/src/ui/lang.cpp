@@ -185,6 +185,12 @@ Lang::Lang() {
   language_ = languageFromCode(settings.value(QStringLiteral("ui/language"), QStringLiteral("zh")).toString());
 
   zh_ = {
+      {QStringLiteral("Add stones"), QString::fromUtf8("添加棋子")},
+      {QStringLiteral("Add black stones"), QString::fromUtf8("添加黑子")},
+      {QStringLiteral("Add white stones"), QString::fromUtf8("添加白子")},
+      {QStringLiteral("Alternating moves"), QString::fromUtf8("交替落子")},
+      {QStringLiteral("Undo delete"), QString::fromUtf8("撤销删除")},
+      {QStringLiteral("Redo delete"), QString::fromUtf8("恢复删除")},
       {QStringLiteral("Set AI time..."), QString::fromUtf8("修改 AI 用时…")},
       {QStringLiteral("Stop engine game"), QString::fromUtf8("终止引擎对局")},
       {QStringLiteral("Pause / continue engine game"), QString::fromUtf8("暂停/继续引擎对局")},

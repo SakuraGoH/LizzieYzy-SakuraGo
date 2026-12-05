@@ -2308,6 +2308,48 @@ void MainWindow::createMenus() {
     setStatus(QStringLiteral("batch analysis progress is shown while it runs"));
   });
 
+  // ---- Parity batch 4: board editor and delete history ----
+  QMenu* editorMenu = editMenu->addMenu(QStringLiteral("Add stones"));
+  auto* addBlackAction = editorMenu->addAction(QStringLiteral("Add black stones"));
+  auto* addWhiteAction = editorMenu->addAction(QStringLiteral("Add white stones"));
+  auto* alternateAction = editorMenu->addAction(QStringLiteral("Alternating moves"));
+  auto* editorGroup = new QActionGroup(this);
+  editorGroup->setExclusive(true);
+  for (QAction* action : {addBlackAction, addWhiteAction}) {
+    action->setCheckable(true);
+    editorGroup->addAction(action);
+  }
+  alternateAction->setCheckable(true);
+  connect(addBlackAction, &QAction::triggered, this, [this](bool on) {
+    editorStone_ = on ? Stone::Black : Stone::Empty;
+    setStatus(on ? QStringLiteral("click the board to add black stones")
+                 : QStringLiteral("board editor off"));
+  });
+  connect(addWhiteAction, &QAction::triggered, this, [this](bool on) {
+    editorStone_ = on ? Stone::White : Stone::Empty;
+    setStatus(on ? QStringLiteral("click the board to add white stones")
+                 : QStringLiteral("board editor off"));
+  });
+  connect(alternateAction, &QAction::toggled, this,
+          [this](bool on) { alternateEditor_ = on; });
+
+  editMenu->addAction(QStringLiteral("Undo delete"), this, [this]() {
+    if (deleteUndoSgf_.isEmpty()) {
+      setStatus(QStringLiteral("nothing to restore"));
+      return;
+    }
+    applySgfText(deleteUndoSgf_);
+    setStatus(QStringLiteral("delete undone"));
+  });
+  editMenu->addAction(QStringLiteral("Redo delete"), this, [this]() {
+    if (deleteRedoSgf_.isEmpty()) {
+      setStatus(QStringLiteral("nothing to redo"));
+      return;
+    }
+    applySgfText(deleteRedoSgf_);
+    setStatus(QStringLiteral("delete redone"));
+  });
+
   auto* orderedBar = new QMenuBar(this);
   orderedBar->setNativeMenuBar(false);
   orderedBar->addMenu(fileMenu);

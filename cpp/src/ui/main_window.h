@@ -211,6 +211,10 @@ class MainWindow : public QMainWindow {
   FloatBoardDialog* floatBoard_ = nullptr;
   GtpConsoleDialog* consoleDialog_ = nullptr;
   QStringList engineLog_;
+  lizzie::Stone editorStone_ = lizzie::Stone::Empty;
+  bool alternateEditor_ = false;
+  QString deleteUndoSgf_;
+  QString deleteRedoSgf_;
   QString sgfPath_;
   QMenu* recentMenu_ = nullptr;
   QLabel* statusEngine_ = nullptr;
