@@ -154,6 +154,7 @@ class MainWindow : public QMainWindow {
   void updateMoveRanks();
   void onResign();
   void onFlatten();
+  int continueLadder();
   QString analysisSummary() const;
   QString saveAutoSgf();
   void onExportReport();

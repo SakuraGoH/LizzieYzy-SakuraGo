@@ -2633,6 +2633,14 @@ void MainWindow::createMenus() {
     QSettings().setValue(QStringLiteral("engine/matchRounds"), rounds);
     setStatus(QStringLiteral("engine match rounds: %1").arg(rounds));
   });
+  gameMenu->addAction(QStringLiteral("Automatic ladder completion"), this, [this]() {
+    const int played = continueLadder();
+    if (played == 0) {
+      setStatus(QStringLiteral("no ladder to continue (needs 5 moves)"));
+    } else {
+      setStatus(QStringLiteral("ladder continued: %1 moves").arg(played));
+    }
+  });
   auto* orderedBar = new QMenuBar(this);
   orderedBar->setNativeMenuBar(false);
   orderedBar->addMenu(fileMenu);
@@ -2915,6 +2923,37 @@ void MainWindow::onFlatten() {
   refreshTreeViews();
   statusWinrate_->setText(
       QStringLiteral("flattened at move %1 (history cleared)").arg(tree_.moveNumber()));
+}
+
+int MainWindow::continueLadder() {
+  int played = 0;
+  while (played < 100) {
+    const std::vector<int> path = tree_.pathTo(tree_.currentId());
+    if (path.size() < 6) break;
+    std::vector<std::pair<int, int>> moves;
+    for (std::size_t i = path.size() - 5; i < path.size(); ++i) {
+      const auto& node = tree_.node(path[i]);
+      if (node.x < 0 || node.y < 0) return played;
+      moves.emplace_back(node.x, node.y);
+    }
+    const int dx = moves[0].first - moves[4].first;
+    const int dy = moves[0].second - moves[4].second;
+    if (std::abs(dx) != 1 || std::abs(dy) != 1) break;
+    const int x = moves[3].first + dx;
+    const int y = moves[3].second + dy;
+    if (!board_.isValid(x, y) || board_.at(x, y) != Stone::Empty) break;
+    if (!board_.isValid(x + dx, y) || board_.at(x + dx, y) != Stone::Empty) break;
+    if (!board_.isValid(x, y + dy) || board_.at(x, y + dy) != Stone::Empty) break;
+    tree_.play(x, y, board_.blacksTurn() ? Stone::Black : Stone::White);
+    applyTreeToBoard();
+    ++played;
+  }
+  if (played > 0) {
+    syncEnginePosition();
+    restartAnalysisIfNeeded();
+    updateStatus();
+  }
+  return played;
 }
 
 void MainWindow::onResign() {
