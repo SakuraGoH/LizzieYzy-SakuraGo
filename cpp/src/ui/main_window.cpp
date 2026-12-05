@@ -2249,6 +2249,65 @@ void MainWindow::createMenus() {
   setupMenu->addAction(QStringLiteral("Interface appearance..."), this,
                        [this]() { onChooseTheme(); });
 
+  // ---- Parity batch 3: game control, edit branches, help, engine settings ----
+  const auto setActionChecked = [this](const QString& english, bool checked) {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == english || action->text() == english) {
+        action->setChecked(checked);
+        emit action->triggered(checked);
+        return;
+      }
+    }
+  };
+  gameMenu->addAction(QStringLiteral("Set AI time..."), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("Time settings..."));
+  });
+  gameMenu->addAction(QStringLiteral("Stop engine game"), this, [setActionChecked]() {
+    setActionChecked(QStringLiteral("Auto play (engine vs engine)"), false);
+  });
+  gameMenu->addAction(QStringLiteral("Pause / continue engine game"), this, [this]() {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() ==
+              QStringLiteral("Auto play (engine vs engine)") ||
+          action->text() == QStringLiteral("Auto play (engine vs engine)")) {
+        action->trigger();
+        return;
+      }
+    }
+  });
+  gameMenu->addAction(QStringLiteral("Intervene engine game"), this, [setActionChecked]() {
+    setActionChecked(QStringLiteral("Auto play (engine vs engine)"), false);
+  });
+
+  editMenu->addAction(QStringLiteral("Delete branch"), this, [this]() {
+    onDeleteNode(tree_.currentId());
+  });
+  editMenu->addAction(QStringLiteral("Reset interface position"), this, [this]() {
+    marginPercent_ = 6;
+    renderer_->setMarginFactor(0.06);
+    renderer_->update();
+    QSettings().setValue(QStringLiteral("view/marginPercent"), 6);
+    setStatus(QStringLiteral("interface position reset"));
+  });
+
+  helpMenu->addAction(QStringLiteral("Introduction"), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("Manual"));
+  });
+  helpMenu->addAction(QStringLiteral("About"), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("About"));
+  });
+
+  setupMenu->addAction(QStringLiteral("Engine parameters..."), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("Engine parameters..."));
+  });
+  setupMenu->addAction(QStringLiteral("Theme..."), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("Theme..."));
+  });
+
+  analysisMenu->addAction(QStringLiteral("Batch analysis progress"), this, [this]() {
+    setStatus(QStringLiteral("batch analysis progress is shown while it runs"));
+  });
+
   auto* orderedBar = new QMenuBar(this);
   orderedBar->setNativeMenuBar(false);
   orderedBar->addMenu(fileMenu);

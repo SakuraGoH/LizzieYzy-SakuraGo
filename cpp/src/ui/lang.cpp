@@ -185,6 +185,13 @@ Lang::Lang() {
   language_ = languageFromCode(settings.value(QStringLiteral("ui/language"), QStringLiteral("zh")).toString());
 
   zh_ = {
+      {QStringLiteral("Set AI time..."), QString::fromUtf8("修改 AI 用时…")},
+      {QStringLiteral("Stop engine game"), QString::fromUtf8("终止引擎对局")},
+      {QStringLiteral("Pause / continue engine game"), QString::fromUtf8("暂停/继续引擎对局")},
+      {QStringLiteral("Intervene engine game"), QString::fromUtf8("干预引擎对局")},
+      {QStringLiteral("Reset interface position"), QString::fromUtf8("重置界面位置")},
+      {QStringLiteral("Introduction"), QString::fromUtf8("简介")},
+      {QStringLiteral("Batch analysis progress"), QString::fromUtf8("批量分析进度表")},
       {QStringLiteral("More save"), QString::fromUtf8("更多保存")},
       {QStringLiteral("Archive and load..."), QString::fromUtf8("存档与读档…")},
       {QStringLiteral("Restore auto-saved game"), QString::fromUtf8("恢复自动保存的棋谱")},
