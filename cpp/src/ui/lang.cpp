@@ -185,6 +185,11 @@ Lang::Lang() {
   language_ = languageFromCode(settings.value(QStringLiteral("ui/language"), QStringLiteral("zh")).toString());
 
   zh_ = {
+      {QStringLiteral("Variation panel max width..."), QString::fromUtf8("设置变化面板最大宽度…")},
+      {QStringLiteral("Maximum width"), QString::fromUtf8("最大宽度")},
+      {QStringLiteral("Visualised panel settings..."), QString::fromUtf8("可视化面板设置…")},
+      {QStringLiteral("Show the candidate panel"), QString::fromUtf8("显示选点面板")},
+      {QStringLiteral("Show the winrate graph"), QString::fromUtf8("显示胜率图")},
       {QStringLiteral("Rotate right"), QString::fromUtf8("向右旋转")},
       {QStringLiteral("Rotate left"), QString::fromUtf8("向左旋转")},
       {QStringLiteral("Load komi..."), QString::fromUtf8("载入贴目…")},

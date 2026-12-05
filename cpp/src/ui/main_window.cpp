@@ -2215,8 +2215,12 @@ void MainWindow::createMenus() {
       dock->setVisible(false);
   });
 
-  analysisMenu->addAction(QStringLiteral("Super hawk eye"), this, [this, triggerMenuAction]() {
-    triggerMenuAction(QStringLiteral("Show estimate"));
+  analysisMenu->addAction(QStringLiteral("Super hawk eye"), this, [this]() {
+    heatmapEnabled_ = true;
+    QSettings().setValue(QStringLiteral("view/heatmap"), true);
+    renderer_->setShowOwnershipHeatmap(true);
+    if (engine_ && engine_->isLoaded()) engine_->setAnalyzeOwnership(true);
+    startFlashAnalysis(2);
   });
   analysisMenu->addAction(QStringLiteral("Clear Lizzie cache (global)"), this, [this]() {
     renderer_->clearAnalysis();
@@ -2585,6 +2589,40 @@ void MainWindow::createMenus() {
                       [rotateGame]() { rotateGame(true); });
   editMenu->addAction(QStringLiteral("Rotate left"), this,
                       [rotateGame]() { rotateGame(false); });
+  // ---- Parity batch 13: panel settings and a real hawk-eye action ----
+  panelsMenu->addAction(QStringLiteral("Variation panel max width..."), this, [this]() {
+    auto* dock = findChild<QDockWidget*>(QStringLiteral("variationDock"));
+    if (!dock) return;
+    bool ok = false;
+    const int width = QInputDialog::getInt(this, QStringLiteral("Maximum width"),
+                                           QStringLiteral("Pixels"), dock->maximumWidth(), 120,
+                                           2000, 20, &ok);
+    if (!ok) return;
+    dock->setMaximumWidth(width);
+    QSettings().setValue(QStringLiteral("view/variationMaxWidth"), width);
+  });
+  panelsMenu->addAction(QStringLiteral("Visualised panel settings..."), this, [this]() {
+    QDialog dialog(this);
+    dialog.setWindowTitle(QStringLiteral("Visualised panel settings"));
+    auto* layout = new QVBoxLayout(&dialog);
+    auto* candidates = new QCheckBox(QStringLiteral("Show the candidate panel"), &dialog);
+    auto* winrate = new QCheckBox(QStringLiteral("Show the winrate graph"), &dialog);
+    if (auto* dock = findChild<QDockWidget*>(QStringLiteral("candidateDock")))
+      candidates->setChecked(dock->isVisible());
+    if (auto* dock = findChild<QDockWidget*>(QStringLiteral("winrateDock")))
+      winrate->setChecked(dock->isVisible());
+    layout->addWidget(candidates);
+    layout->addWidget(winrate);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    layout->addWidget(buttons);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    if (dialog.exec() != QDialog::Accepted) return;
+    if (auto* dock = findChild<QDockWidget*>(QStringLiteral("candidateDock")))
+      dock->setVisible(candidates->isChecked());
+    if (auto* dock = findChild<QDockWidget*>(QStringLiteral("winrateDock")))
+      dock->setVisible(winrate->isChecked());
+  });
   auto* orderedBar = new QMenuBar(this);
   orderedBar->setNativeMenuBar(false);
   orderedBar->addMenu(fileMenu);
