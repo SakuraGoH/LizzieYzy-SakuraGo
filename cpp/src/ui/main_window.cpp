@@ -2426,6 +2426,108 @@ void MainWindow::createMenus() {
     triggerMenuAction(QStringLiteral("Read board..."));
   });
   setupMenu->addAction(soundAction);
+  // ---- Parity batch 7: remove non-original entries, deduplicate ----
+  const auto removeMenuEntries = [](QMenu* menu, const QStringList& names) {
+    if (!menu) return;
+    for (QAction* action : menu->actions()) {
+      const QString english = action->property("_lizzie_en").toString();
+      if (names.contains(english) || names.contains(action->text())) menu->removeAction(action);
+    }
+  };
+  removeMenuEntries(fileMenu,
+                    {QStringLiteral("Clear board"), QStringLiteral("Capture tsumego..."),
+                     QStringLiteral("Export report (HTML)..."),
+                     QStringLiteral("Copy analysis summary"),
+                     QStringLiteral("Open save folder"), QStringLiteral("Open GIB..."),
+                     QStringLiteral("Open last game on start"),
+                     QStringLiteral("Reload current game"), QStringLiteral("Auto-save games"),
+                     QStringLiteral("Sound effects"), QStringLiteral("Theme..."),
+                     QStringLiteral("Settings..."), QStringLiteral("Theme settings...")});
+  removeMenuEntries(viewMenu,
+                    {QStringLiteral("New independent board..."),
+                     QStringLiteral("Sync position to sub-boards"),
+                     QStringLiteral("Auto-sync sub-boards"), QStringLiteral("Draw on board"),
+                     QStringLiteral("Clear drawing")});
+  removeMenuEntries(helpMenu,
+                    {QStringLiteral("KataGo website"), QStringLiteral("Keyboard shortcuts"),
+                     QStringLiteral("Check for updates"), QStringLiteral("Introduction")});
+  const auto keepFirst = [](QMenu* menu, const QString& name) {
+    bool kept = false;
+    for (QAction* action : menu->actions()) {
+      const QString english = action->property("_lizzie_en").toString();
+      if (english != name && action->text() != name) continue;
+      if (kept) {
+        menu->removeAction(action);
+      } else {
+        kept = true;
+      }
+    }
+  };
+  keepFirst(setupMenu, QStringLiteral("Engine parameters..."));
+  keepFirst(setupMenu, QStringLiteral("Theme..."));
+  keepFirst(helpMenu, QStringLiteral("About"));
+  analysisMenu->addAction(QStringLiteral("Stop auto analysis"), this, [this]() {
+    if (analyzeAction_) analyzeAction_->setChecked(false);
+    setStatus(QStringLiteral("automatic analysis stopped"));
+  });
+  analysisMenu->addAction(QStringLiteral("Clear analysis (global)"), this, [this]() {
+    renderer_->clearAnalysis();
+    if (candidates_) candidates_->clear();
+    if (graph_) graph_->clear();
+    setStatus(QStringLiteral("analysis cleared"));
+  });
+  // ---- Parity batch 8: file labels, view cleanup, engine menu placement ----
+  fileMenu->addAction(QStringLiteral("Save as..."), this, &MainWindow::onSaveSgf);
+  removeMenuEntries(viewMenu,
+                    {QStringLiteral("Show player names"), QStringLiteral("Zoom in"),
+                     QStringLiteral("Zoom out"), QStringLiteral("Markup"),
+                     QStringLiteral("Comment panel")});
+  gameMenu->removeAction(engineMenu->menuAction());
+  setupMenu->addMenu(engineMenu);
+  gameMenu->removeAction(rulesMenu->menuAction());
+  // ---- Parity batch 9: trim the game menu to the original entries ----
+  removeMenuEntries(
+      gameMenu,
+      {QStringLiteral("Back"), QStringLiteral("Forward"),
+       QStringLiteral("Play against engine"), QStringLiteral("Engine colour"),
+       QStringLiteral("Resign"), QStringLiteral("Undo"), QStringLiteral("Time settings..."),
+       QStringLiteral("Next variation"), QStringLiteral("Previous variation"),
+       QStringLiteral("Promote current line"), QStringLiteral("Delete from here"),
+       QStringLiteral("Edit comment..."), QStringLiteral("Next move hint"),
+       QStringLiteral("Show estimate"), QStringLiteral("Game info..."),
+       QStringLiteral("Flash analysis settings..."), QStringLiteral("Flash analyse whole game"),
+       QStringLiteral("Flash analyse current branch"),
+       QStringLiteral("Flash analyse all branches"), QStringLiteral("Batch analysis..."),
+       QStringLiteral("Tsumego..."), QStringLiteral("Auto play (engine vs engine)"),
+       QStringLiteral("Start clock")});
+  for (QAction* action : gameMenu->actions()) {
+    if (action->text() == QStringLiteral("Set up position...")) {
+      gameMenu->removeAction(action);
+      editMenu->addAction(action);
+      break;
+    }
+  }
+  for (QAction* action : viewMenu->actions()) {
+    if (action->menu() && action->text() == QStringLiteral("Language")) {
+      viewMenu->removeAction(action);
+      break;
+    }
+  }
+  removeMenuEntries(setupMenu, {QStringLiteral("Time settings...")});
+  // ---- Parity batch 10: final deduplication ----
+  removeMenuEntries(gameMenu, {QStringLiteral("Next move hint")});
+  removeMenuEntries(editMenu,
+                    {QStringLiteral("Undo"), QStringLiteral("Forward"),
+                     QStringLiteral("Pass"), QStringLiteral("Delete current move"),
+                     QStringLiteral("Edit comment..."), QStringLiteral("Game info...")});
+  removeMenuEntries(setupMenu, {QStringLiteral("Theme settings...")});
+  for (QAction* action : fileMenu->actions()) {
+    if (action->menu() && action->text() == QStringLiteral("Save pure SGF")) {
+      fileMenu->removeAction(action);
+      moreSaveMenu->addMenu(action->menu());
+      break;
+    }
+  }
   auto* orderedBar = new QMenuBar(this);
   orderedBar->setNativeMenuBar(false);
   orderedBar->addMenu(fileMenu);
