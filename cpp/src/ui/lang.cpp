@@ -185,6 +185,27 @@ Lang::Lang() {
   language_ = languageFromCode(settings.value(QStringLiteral("ui/language"), QStringLiteral("zh")).toString());
 
   zh_ = {
+      {QStringLiteral("Panels"), QString::fromUtf8("面板")},
+      {QStringLiteral("Winrate graph"), QString::fromUtf8("胜率图")},
+      {QStringLiteral("Move list"), QString::fromUtf8("手数列表")},
+      {QStringLiteral("Automatically play"), QString::fromUtf8("自动播放")},
+      {QStringLiteral("Main interface settings..."), QString::fromUtf8("主界面设置…")},
+      {QStringLiteral("Start / stop analysis"), QString::fromUtf8("开始/停止分析")},
+      {QStringLiteral("Auto analyse"), QString::fromUtf8("自动分析")},
+      {QStringLiteral("Clear analysis (this move)"), QString::fromUtf8("清除分析信息（此手）")},
+      {QStringLiteral("Return to main branch"), QString::fromUtf8("返回主分支")},
+      {QStringLiteral("Jump to first move"), QString::fromUtf8("跳转到最前")},
+      {QStringLiteral("Jump to last move"), QString::fromUtf8("跳转到最后")},
+      {QStringLiteral("Delete move"), QString::fromUtf8("删除一手")},
+      {QStringLiteral("Edit game info..."), QString::fromUtf8("编辑棋局信息…")},
+      {QStringLiteral("Board size..."), QString::fromUtf8("设置棋盘大小…")},
+      {QStringLiteral("Continue against AI"), QString::fromUtf8("人机续弈")},
+      {QStringLiteral("Continue as Black (AI White)"), QString::fromUtf8("续弈（我执黑，AI 执白）")},
+      {QStringLiteral("Continue as White (AI Black)"), QString::fromUtf8("续弈（我执白，AI 执黑）")},
+      {QStringLiteral("Stop human vs engine"), QString::fromUtf8("终止人机对局")},
+      {QStringLiteral("Play best move"), QString::fromUtf8("让 AI 落子最佳一手")},
+      {QStringLiteral("Engine rules (KataGo)"), QString::fromUtf8("引擎规则（KataGo）")},
+      {QStringLiteral("Force quit"), QString::fromUtf8("强制退出")},
       // Menus
       {QStringLiteral("&File"), QString::fromUtf8("文件(&F)")},
       {QStringLiteral("&Game"), QString::fromUtf8("棋局(&G)")},

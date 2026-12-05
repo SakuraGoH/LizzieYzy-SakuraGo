@@ -1979,6 +1979,129 @@ void MainWindow::createMenus() {
   analysisMenu->setEnabled(true);
   analysisMenu->menuAction()->setEnabled(true);
   for (QAction* action : analysisMenu->actions()) action->setEnabled(true);
+  // ---- Menu parity with the Java build (Menu.java) ----
+  const auto triggerMenuAction = [this](const QString& english) {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == english || action->text() == english) {
+        action->trigger();
+        return;
+      }
+    }
+  };
+
+  QMenu* panelsMenu = viewMenu->addMenu(QStringLiteral("Panels"));
+  const struct { const char* object; const char* label; } panelDocks[] = {
+      {"candidateDock", "Candidates"}, {"variationDock", "Variations"},
+      {"commentDock", "Comment"},      {"winrateDock", "Winrate graph"},
+      {"moveDock", "Move list"}};
+  for (const auto& panel : panelDocks) {
+    auto* dock = findChild<QDockWidget*>(QString::fromLatin1(panel.object));
+    QAction* action = panelsMenu->addAction(QString::fromLatin1(panel.label));
+    action->setCheckable(true);
+    action->setChecked(dock && dock->isVisible());
+    const QString object = QString::fromLatin1(panel.object);
+    connect(action, &QAction::toggled, this, [this, object](bool shown) {
+      if (auto* target = findChild<QDockWidget*>(object)) target->setVisible(shown);
+    });
+  }
+  auto* autoPlayMenuAction = viewMenu->addAction(QStringLiteral("Automatically play"));
+  autoPlayMenuAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_A));
+  connect(autoPlayMenuAction, &QAction::triggered, this,
+          [triggerMenuAction]() { triggerMenuAction(QStringLiteral("Auto play (engine vs engine)")); });
+  viewMenu->addAction(QStringLiteral("Main interface settings..."), this,
+                      [triggerMenuAction]() { triggerMenuAction(QStringLiteral("Settings...")); });
+
+  analysisMenu->addAction(QStringLiteral("Start / stop analysis"), this, [this]() {
+    if (analyzeAction_) analyzeAction_->trigger();
+  });
+  analysisMenu->addAction(QStringLiteral("Tsumego..."), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("Tsumego..."));
+  });
+  analysisMenu->addAction(QStringLiteral("Capture tsumego..."), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("Capture tsumego..."));
+  });
+  analysisMenu->addAction(QStringLiteral("Auto analyse"), this, [this]() {
+    if (analyzeAction_) analyzeAction_->trigger();
+  });
+  analysisMenu->addAction(QStringLiteral("Clear analysis (this move)"), this, [this]() {
+    renderer_->clearAnalysis();
+    if (candidates_) candidates_->clear();
+    setStatus(QStringLiteral("analysis cleared"));
+  });
+
+  editMenu->addAction(QStringLiteral("Clear board"), this, &MainWindow::onNewGame);
+  editMenu->addAction(QStringLiteral("Return to main branch"), this, [this]() {
+    const std::vector<int> line = tree_.mainLine();
+    if (line.empty()) return;
+    tree_.goTo(line.back());
+    applyTreeToBoard();
+    syncEnginePosition();
+    refreshTreeViews();
+    restartAnalysisIfNeeded();
+  });
+  editMenu->addAction(QStringLiteral("Jump to first move"), this, [this]() {
+    tree_.goTo(0);
+    applyTreeToBoard();
+    syncEnginePosition();
+    refreshTreeViews();
+    restartAnalysisIfNeeded();
+  });
+  editMenu->addAction(QStringLiteral("Jump to last move"), this, [this]() {
+    const std::vector<int> line = tree_.mainLine();
+    if (line.empty()) return;
+    tree_.goTo(line.back());
+    applyTreeToBoard();
+    syncEnginePosition();
+    refreshTreeViews();
+    restartAnalysisIfNeeded();
+  });
+  editMenu->addAction(QStringLiteral("Delete move"), this,
+                      [this]() { onDeleteNode(tree_.currentId()); });
+  editMenu->addAction(QStringLiteral("Edit game info..."), this, &MainWindow::onGameInfo);
+  editMenu->addAction(QStringLiteral("Board size..."), this, &MainWindow::onBoardSizeDialog);
+  editMenu->addAction(QStringLiteral("Flip horizontally"), this,
+                      [triggerMenuAction]() { triggerMenuAction(QStringLiteral("Flip horizontally")); });
+  editMenu->addAction(QStringLiteral("Flip vertically"), this,
+                      [triggerMenuAction]() { triggerMenuAction(QStringLiteral("Flip vertically")); });
+
+  QMenu* continueMenu = gameMenu->addMenu(QStringLiteral("Continue against AI"));
+  continueMenu->addAction(QStringLiteral("Continue as Black (AI White)"), this, [this]() {
+    engineColor_ = Stone::White;
+    playAgainstEngine_ = true;
+    maybeEngineReply();
+  });
+  continueMenu->addAction(QStringLiteral("Continue as White (AI Black)"), this, [this]() {
+    engineColor_ = Stone::Black;
+    playAgainstEngine_ = true;
+    maybeEngineReply();
+  });
+  gameMenu->addAction(QStringLiteral("Stop human vs engine"), this, [this]() {
+    playAgainstEngine_ = false;
+    setStatus(QStringLiteral("human vs engine stopped"));
+  });
+  auto* bestMoveAction = gameMenu->addAction(QStringLiteral("Play best move"), this,
+                                             &MainWindow::onEngineMove);
+  bestMoveAction->setShortcut(QKeySequence(Qt::Key_Comma));
+
+  setupMenu->addAction(QStringLiteral("Manage engines..."), this, &MainWindow::onManageEngines);
+  QMenu* engineRulesMenu = setupMenu->addMenu(QStringLiteral("Engine rules (KataGo)"));
+  for (const RuleSet& rules : ruleSets) {
+    QAction* action = engineRulesMenu->addAction(QString::fromStdString(rules.name));
+    action->setCheckable(true);
+    action->setChecked(QString::fromStdString(rules.name) == QString::fromStdString(ruleSet_.name));
+    connect(action, &QAction::triggered, this, [this, rules]() {
+      ruleSet_ = rules;
+      QSettings().setValue(QStringLiteral("rules"), QString::fromStdString(rules.name));
+      if (engine_ && engine_->isLoaded()) engine_->applyRules(ruleSet_);
+      setStatus(QStringLiteral("rules changed"));
+    });
+  }
+  QMenu* languageMenu2 = setupMenu->addMenu(QStringLiteral("Language"));
+  languageMenu2->addAction(chineseAction);
+  languageMenu2->addAction(englishAction);
+
+  fileMenu->addAction(QStringLiteral("Force quit"), qApp, &QApplication::quit);
+
   auto* orderedBar = new QMenuBar(this);
   orderedBar->setNativeMenuBar(false);
   orderedBar->addMenu(fileMenu);
