@@ -2696,6 +2696,54 @@ void MainWindow::createMenus() {
       }
     }
   });
+  // ---- Parity batch 17: custom layout presets and mode shortcuts ----
+  QMenu* customModes = viewMenu->addMenu(QStringLiteral("Custom modes"));
+  const auto dockNames = [] {
+    return QStringList{QStringLiteral("candidateDock"), QStringLiteral("variationDock"),
+                       QStringLiteral("commentDock"), QStringLiteral("winrateDock"),
+                       QStringLiteral("moveDock")};
+  };
+  for (int preset = 1; preset <= 2; ++preset) {
+    const QString key = QStringLiteral("view/customLayout%1").arg(preset);
+    customModes->addAction(QStringLiteral("Save custom mode %1").arg(preset), this,
+                           [this, key, dockNames]() {
+                             QStringList visible;
+                             for (const QString& name : dockNames()) {
+                               if (auto* dock = findChild<QDockWidget*>(name)) {
+                                 if (dock->isVisible()) visible << name;
+                               }
+                             }
+                             QSettings().setValue(key, visible);
+                             setStatus(QStringLiteral("layout saved"));
+                           });
+    customModes->addAction(QStringLiteral("Restore custom mode %1").arg(preset), this,
+                           [this, key, dockNames]() {
+                             const QStringList visible =
+                                 QSettings().value(key).toStringList();
+                             if (visible.isEmpty()) {
+                               setStatus(QStringLiteral("no saved layout"));
+                               return;
+                             }
+                             for (const QString& name : dockNames()) {
+                               if (auto* dock = findChild<QDockWidget*>(name)) {
+                                 dock->setVisible(visible.contains(name));
+                               }
+                             }
+                           });
+  }
+  const auto setModeShortcut = [this](const QString& english, const QKeySequence& key) {
+    for (QAction* action : findChildren<QAction*>()) {
+      if (action->property("_lizzie_en").toString() == english ||
+          action->text() == english) {
+        if (action->shortcut().isEmpty()) action->setShortcut(key);
+        return;
+      }
+    }
+  };
+  setModeShortcut(QStringLiteral("Default mode (Alt+1)"), QKeySequence(Qt::ALT | Qt::Key_1));
+  setModeShortcut(QStringLiteral("Classic mode (Alt+2)"), QKeySequence(Qt::ALT | Qt::Key_2));
+  setModeShortcut(QStringLiteral("Minimal mode (Alt+3)"), QKeySequence(Qt::ALT | Qt::Key_3));
+  setModeShortcut(QStringLiteral("Dual floating boards"), QKeySequence(Qt::ALT | Qt::Key_7));
   auto* orderedBar = new QMenuBar(this);
   orderedBar->setNativeMenuBar(false);
   orderedBar->addMenu(fileMenu);
