@@ -2102,6 +2102,153 @@ void MainWindow::createMenus() {
 
   fileMenu->addAction(QStringLiteral("Force quit"), qApp, &QApplication::quit);
 
+  // ---- Parity batch 2: file organisation, view settings, analysis, setup ----
+  const auto moveMenuActions = [this](QMenu* from, QMenu* to, const QStringList& names) {
+    if (!from || !to) return;
+    for (QAction* action : from->actions()) {
+      const QString english = action->property("_lizzie_en").toString();
+      if (names.contains(english) || names.contains(action->text())) {
+        from->removeAction(action);
+        to->addAction(action);
+      }
+    }
+  };
+  QMenu* moreSaveMenu = fileMenu->addMenu(QStringLiteral("More save"));
+  moveMenuActions(fileMenu, moreSaveMenu,
+                  {QStringLiteral("Save board image..."), QStringLiteral("Save sub-board image..."),
+                   QStringLiteral("Copy sub-board image"), QStringLiteral("Copy board image"),
+                   QStringLiteral("Save winrate graph...")});
+  fileMenu->addAction(QStringLiteral("Archive and load..."), this, [this]() {
+    const QDir base(QCoreApplication::applicationDirPath());
+    const QString dir =
+        autoSaveDir_.isEmpty() ? base.filePath(QStringLiteral("save")) : autoSaveDir_;
+    QDir().mkpath(dir);
+    QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
+  });
+  fileMenu->addAction(QStringLiteral("Restore auto-saved game"), this, [this]() {
+    const QStringList recent = QSettings().value(QStringLiteral("recentFiles")).toStringList();
+    if (recent.isEmpty()) {
+      setStatus(QStringLiteral("no auto-saved game"));
+      return;
+    }
+    openSgfFile(recent.first());
+  });
+
+  QMenu* positionMenu = viewMenu->addMenu(QStringLiteral("Main board position"));
+  positionMenu->addAction(QStringLiteral("Move left ([)"), this, [this]() {
+    marginPercent_ = std::max(2, marginPercent_ - 1);
+    renderer_->setMarginFactor(marginPercent_ / 100.0);
+    renderer_->update();
+    QSettings().setValue(QStringLiteral("view/marginPercent"), marginPercent_);
+  });
+  positionMenu->addAction(QStringLiteral("Move right (])"), this, [this]() {
+    marginPercent_ = std::min(12, marginPercent_ + 1);
+    renderer_->setMarginFactor(marginPercent_ / 100.0);
+    renderer_->update();
+    QSettings().setValue(QStringLiteral("view/marginPercent"), marginPercent_);
+  });
+
+  QMenu* numbersMenu = viewMenu->addMenu(QStringLiteral("Move numbers"));
+  moveMenuActions(viewMenu, numbersMenu,
+                  {QStringLiteral("Move numbers"),
+                   QStringLiteral("Move numbers from 1 in branches"),
+                   QStringLiteral("Show all move numbers in branch")});
+
+  QMenu* suggestionMenu = viewMenu->addMenu(QStringLiteral("Suggestion info"));
+  moveMenuActions(viewMenu, suggestionMenu, {QStringLiteral("Candidate info order...")});
+  suggestionMenu->addAction(QStringLiteral("Replay interval..."), this, [this, triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("Settings..."));
+  });
+
+  QMenu* hintMenu = viewMenu->addMenu(QStringLiteral("Next move hint"));
+  const struct { const char* label; int mode; } hintModes[] = {
+      {"Hint: hidden", 0}, {"Hint: circle only", 1}, {"Hint: all candidates", 2}};
+  for (const auto& item : hintModes) {
+    QAction* action = hintMenu->addAction(QString::fromLatin1(item.label));
+    action->setCheckable(true);
+    action->setChecked(hintModeIndex_ == item.mode);
+    connect(action, &QAction::triggered, this, [this, mode = item.mode]() {
+      hintModeIndex_ = mode;
+      renderer_->setHintMode(static_cast<BoardRenderer::HintMode>(hintModeIndex_));
+      renderer_->update();
+      setStatus(QStringLiteral("next move hint changed"));
+    });
+  }
+
+  QMenu* graphMenu = viewMenu->addMenu(QStringLiteral("Winrate graph settings"));
+  const struct { const char* label; int mode; } graphModes[] = {
+      {"Winrate line", 0}, {"Score lead line", 1}, {"Winrate and score", 2}};
+  for (const auto& item : graphModes) {
+    QAction* action = graphMenu->addAction(QString::fromLatin1(item.label));
+    action->setCheckable(true);
+    action->setChecked(graphLine_ == item.mode);
+    connect(action, &QAction::triggered, this, [this, mode = item.mode]() {
+      graphLine_ = mode;
+      if (graph_) graph_->setMode(static_cast<WinrateGraph::Mode>(mode));
+      QSettings().setValue(QStringLiteral("view/graphLine"), mode);
+      setStatus(QStringLiteral("graph mode changed"));
+    });
+  }
+
+  QMenu* layoutMenu = viewMenu->addMenu(QStringLiteral("Interface mode"));
+  layoutMenu->addAction(QStringLiteral("Default mode (Alt+1)"), this, [this]() {
+    const QStringList docks = {QStringLiteral("candidateDock"), QStringLiteral("variationDock"),
+                               QStringLiteral("commentDock"), QStringLiteral("winrateDock"),
+                               QStringLiteral("moveDock")};
+    for (const QString& name : docks) {
+      if (auto* dock = findChild<QDockWidget*>(name)) dock->setVisible(true);
+    }
+  });
+  layoutMenu->addAction(QStringLiteral("Classic mode (Alt+2)"), this, [this]() {
+    if (auto* dock = findChild<QDockWidget*>(QStringLiteral("commentDock")))
+      dock->setVisible(false);
+    if (auto* dock = findChild<QDockWidget*>(QStringLiteral("candidateDock")))
+      dock->setVisible(true);
+  });
+  layoutMenu->addAction(QStringLiteral("Minimal mode (Alt+3)"), this, [this]() {
+    if (auto* dock = findChild<QDockWidget*>(QStringLiteral("candidateDock")))
+      dock->setVisible(false);
+    if (auto* dock = findChild<QDockWidget*>(QStringLiteral("commentDock")))
+      dock->setVisible(false);
+    if (auto* dock = findChild<QDockWidget*>(QStringLiteral("moveDock")))
+      dock->setVisible(false);
+  });
+
+  analysisMenu->addAction(QStringLiteral("Super hawk eye"), this, [this, triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("Show estimate"));
+  });
+  analysisMenu->addAction(QStringLiteral("Clear Lizzie cache (global)"), this, [this]() {
+    renderer_->clearAnalysis();
+    if (candidates_) candidates_->clear();
+    lastAnalysis_ = AnalysisInfo{};
+    setStatus(QStringLiteral("Lizzie cache cleared"));
+  });
+
+  setupMenu->addAction(QStringLiteral("Initialise settings..."), this, [this]() {
+    if (QMessageBox::question(this, QStringLiteral("Initialise settings"),
+                              QStringLiteral("Reset all settings to defaults?")) !=
+        QMessageBox::Yes) {
+      return;
+    }
+    QSettings settings;
+    settings.clear();
+    settings.sync();
+    setStatus(QStringLiteral("settings reset; restart to apply"));
+  });
+  setupMenu->addAction(QStringLiteral("Interface font size..."), this, [this]() {
+    bool ok = false;
+    const int size = QInputDialog::getInt(this, QStringLiteral("Interface font size"),
+                                          QStringLiteral("Point size"), qApp->font().pointSize(),
+                                          7, 24, 1, &ok);
+    if (!ok) return;
+    QFont font = qApp->font();
+    font.setPointSize(size);
+    qApp->setFont(font);
+    QSettings().setValue(QStringLiteral("ui/fontSize"), size);
+  });
+  setupMenu->addAction(QStringLiteral("Interface appearance..."), this,
+                       [this]() { onChooseTheme(); });
+
   auto* orderedBar = new QMenuBar(this);
   orderedBar->setNativeMenuBar(false);
   orderedBar->addMenu(fileMenu);
