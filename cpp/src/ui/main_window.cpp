@@ -5,6 +5,7 @@
 #include <QAction>
 #include <QActionGroup>
 #include <QProcess>
+#include <QScrollArea>
 #include <QRegularExpression>
 #include <QApplication>
 #include <QBuffer>
@@ -2639,6 +2640,60 @@ void MainWindow::createMenus() {
       setStatus(QStringLiteral("no ladder to continue (needs 5 moves)"));
     } else {
       setStatus(QStringLiteral("ladder continued: %1 moves").arg(played));
+    }
+  });
+  // ---- Parity batch 16: floating board modes and toolbar customisation ----
+  QMenu* floatingMenu = viewMenu->addMenu(QStringLiteral("Floating board mode"));
+  floatingMenu->addAction(QStringLiteral("Floating main board"), this,
+                          &MainWindow::onToggleFloatBoard);
+  floatingMenu->addAction(QStringLiteral("Floating sub-board"), this,
+                          &MainWindow::onToggleFloatBoard);
+  floatingMenu->addAction(QStringLiteral("Extra floating board"), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("New independent board..."));
+  });
+  floatingMenu->addAction(QStringLiteral("Dual floating boards"), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("New independent board..."));
+    triggerMenuAction(QStringLiteral("New independent board..."));
+  });
+  toolbarsMenu->addAction(QStringLiteral("Custom contents..."), this, [this]() {
+    QDialog dialog(this);
+    dialog.setWindowTitle(QStringLiteral("Toolbar contents"));
+    dialog.resize(360, 520);
+    auto* layout = new QVBoxLayout(&dialog);
+    auto* scroll = new QScrollArea(&dialog);
+    scroll->setWidgetResizable(true);
+    auto* content = new QWidget(scroll);
+    auto* list = new QVBoxLayout(content);
+    QList<QCheckBox*> boxes;
+    QStringList seen;
+    for (const QString& object : {QStringLiteral("mainToolBar"), QStringLiteral("bottomToolBar")}) {
+      auto* bar = findChild<QToolBar*>(object);
+      if (!bar) continue;
+      for (QAction* action : bar->actions()) {
+        if (action->isSeparator() || action->text().isEmpty()) continue;
+        if (seen.contains(action->text())) continue;
+        seen << action->text();
+        auto* box = new QCheckBox(action->text(), content);
+        box->setChecked(action->isVisible());
+        box->setProperty("actionText", action->text());
+        boxes << box;
+        list->addWidget(box);
+      }
+    }
+    scroll->setWidget(content);
+    layout->addWidget(scroll, 1);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    layout->addWidget(buttons);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    if (dialog.exec() != QDialog::Accepted) return;
+    for (QCheckBox* box : boxes) {
+      const QString text = box->property("actionText").toString();
+      for (QToolBar* bar : findChildren<QToolBar*>()) {
+        for (QAction* action : bar->actions()) {
+          if (action->text() == text) action->setVisible(box->isChecked());
+        }
+      }
     }
   });
   auto* orderedBar = new QMenuBar(this);

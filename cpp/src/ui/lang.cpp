@@ -185,6 +185,13 @@ Lang::Lang() {
   language_ = languageFromCode(settings.value(QStringLiteral("ui/language"), QStringLiteral("zh")).toString());
 
   zh_ = {
+      {QStringLiteral("Floating board mode"), QString::fromUtf8("浮动棋盘模式")},
+      {QStringLiteral("Floating main board"), QString::fromUtf8("浮动主棋盘")},
+      {QStringLiteral("Floating sub-board"), QString::fromUtf8("浮动小棋盘")},
+      {QStringLiteral("Extra floating board"), QString::fromUtf8("额外浮动棋盘")},
+      {QStringLiteral("Dual floating boards"), QString::fromUtf8("浮动双棋盘")},
+      {QStringLiteral("Custom contents..."), QString::fromUtf8("自定义内容…")},
+      {QStringLiteral("Toolbar contents"), QString::fromUtf8("工具栏内容")},
       {QStringLiteral("Engine match rounds..."), QString::fromUtf8("修改多盘引擎对局数…")},
       {QStringLiteral("Games per match"), QString::fromUtf8("每盘对局数")},
       {QStringLiteral("Variation panel max width..."), QString::fromUtf8("设置变化面板最大宽度…")},
