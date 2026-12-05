@@ -185,6 +185,10 @@ Lang::Lang() {
   language_ = languageFromCode(settings.value(QStringLiteral("ui/language"), QStringLiteral("zh")).toString());
 
   zh_ = {
+      {QStringLiteral("Copy main board to clipboard"), QString::fromUtf8("复制主棋盘到剪贴板")},
+      {QStringLiteral("Copy sub-board to clipboard"), QString::fromUtf8("复制小棋盘到剪贴板")},
+      {QStringLiteral("Set as main branch"), QString::fromUtf8("设为主分支")},
+      {QStringLiteral("Pure network"), QString::fromUtf8("纯网络")},
       {QStringLiteral("Toolbars"), QString::fromUtf8("工具栏")},
       {QStringLiteral("Top toolbar"), QString::fromUtf8("顶部工具栏")},
       {QStringLiteral("Bottom toolbar"), QString::fromUtf8("底部工具栏")},

@@ -2409,6 +2409,23 @@ void MainWindow::createMenus() {
     QDesktopServices::openUrl(QUrl(QStringLiteral("https://www.foxwq.com")));
   });
 
+  // ---- Parity batch 6: remaining original entries ----
+  fileMenu->addAction(QStringLiteral("Copy main board to clipboard"), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("Copy board image"));
+  });
+  fileMenu->addAction(QStringLiteral("Copy sub-board to clipboard"), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("Copy sub-board image"));
+  });
+  editMenu->addAction(QStringLiteral("Set as main branch"), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("Promote current line"));
+  });
+  analysisMenu->addAction(QStringLiteral("Pure network"), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("Ownership heatmap"));
+  });
+  syncMenu->addAction(QStringLiteral("Read board (simple)"), this, [triggerMenuAction]() {
+    triggerMenuAction(QStringLiteral("Read board..."));
+  });
+  setupMenu->addAction(soundAction);
   auto* orderedBar = new QMenuBar(this);
   orderedBar->setNativeMenuBar(false);
   orderedBar->addMenu(fileMenu);
