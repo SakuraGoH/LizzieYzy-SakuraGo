@@ -15,7 +15,6 @@ import featurecat.lizzie.analysis.MoveData;
 import featurecat.lizzie.rules.Board;
 import featurecat.lizzie.rules.BoardData;
 import featurecat.lizzie.rules.BoardHistoryNode;
-import featurecat.lizzie.rules.FeidaoMode;
 import featurecat.lizzie.rules.GroupInfo;
 import featurecat.lizzie.rules.NodeInfo;
 import featurecat.lizzie.rules.SGFParser;
@@ -175,7 +174,7 @@ public class BoardRenderer {
             && !Lizzie.leelaz.isKatago
             && !EngineManager.isEmpty
             && !Lizzie.leelaz.isZen) drawRawWinrate(g);
-        else if (Lizzie.config.showNameInBoard || FeidaoMode.isRunning()) drawName(g);
+        else if (Lizzie.config.showNameInBoard) drawName(g);
       }
       stoneRadius = oriStoneRadius;
     } else {
@@ -187,7 +186,7 @@ public class BoardRenderer {
             && !Lizzie.leelaz.isKatago
             && !EngineManager.isEmpty
             && !Lizzie.leelaz.isZen) drawRawWinrate(g);
-        else if (Lizzie.config.showNameInBoard || FeidaoMode.isRunning()) drawName(g);
+        else if (Lizzie.config.showNameInBoard) drawName(g);
       }
     }
     if (Lizzie.board.isMouseOnStone && Lizzie.board.mouseOnNode != null) {
@@ -699,21 +698,6 @@ public class BoardRenderer {
         boardWidth);
   }
 
-  /**
-   * 把道具标记拼在玩家名后面，并把整体宽度限制在 {@code cap} 像素内。
-   *
-   * <p>名字过长时优先截短名字，标记本身保留，这样「飞刀×3」不会被截掉，也不会压到两侧坐标。
-   */
-  private String joinNameAndTag(String name, String tag, Graphics2D g, int cap) {
-    if (tag.length() == 0) return name;
-    String label = name.length() == 0 ? tag : name + "  " + tag;
-    while (name.length() > 0 && g.getFontMetrics().stringWidth(label) > cap) {
-      name = name.substring(0, name.length() - 1);
-      label = name.length() == 0 ? tag : name + "  " + tag;
-    }
-    return label;
-  }
-
   private boolean isKoreanName(String input) {
     final Pattern p =
         Pattern.compile(
@@ -725,15 +709,7 @@ public class BoardRenderer {
   private void drawName(Graphics2D g0) {
     String black = Lizzie.board.getHistory().getGameInfo().getPlayerBlack();
     String white = Lizzie.board.getHistory().getGameInfo().getPlayerWhite();
-    // 飞刀围棋：在棋盘下方玩家名（对手/自己）旁边显示双方各自剩余的道具数。
-    String blackTag = "";
-    String whiteTag = "";
-    if (FeidaoMode.isRunning()) {
-      String tag = FeidaoMode.typeName();
-      blackTag = tag + "×" + FeidaoMode.remaining(Stone.BLACK);
-      whiteTag = tag + "×" + FeidaoMode.remaining(Stone.WHITE);
-    }
-    if (black.length() == 0 && white.length() == 0 && blackTag.length() == 0) {
+    if (black.length() == 0 && white.length() == 0) {
       if (!emptyName) {
         emptyName = true;
         changedName = true;
@@ -745,14 +721,9 @@ public class BoardRenderer {
     g0.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     boolean isKoreanBlack = isKoreanName(black);
     boolean isKoreanWhite = isKoreanName(white);
-    boolean feidaoTag = blackTag.length() > 0 || whiteTag.length() > 0;
-    // 「飞 / 镰」这类字在 Malgun Gothic / 界面字体里可能没有字形（会显示成 □），
-    // 带道具标记时一律改用 Java 复合字体 Dialog（一定带中文回退），并加粗以便看清。
     String nameFontName =
-        feidaoTag
-            ? "Dialog"
-            : (isKoreanWhite || isKoreanBlack ? "Malgun Gothic" : Lizzie.config.uiFontName);
-    int nameFontStyle = feidaoTag ? Font.BOLD : Font.PLAIN;
+        isKoreanWhite || isKoreanBlack ? "Malgun Gothic" : Lizzie.config.uiFontName;
+    int nameFontStyle = Font.PLAIN;
     g0.setFont(
         new Font(
             nameFontName, nameFontStyle, (int) (Math.min(28, this.scaledMarginHeight * 53 / 100))));
@@ -783,10 +754,6 @@ public class BoardRenderer {
       lengthB = g0.getFontMetrics().stringWidth(black);
       lengthW = g0.getFontMetrics().stringWidth(white);
     }
-    // 道具标记在名字截断之后再拼接，并把整体宽度限制在 30% 之内，避免压到左右两侧的坐标字母。
-    int feidaoCap = (int) (squareWidth * (Board.boardWidth * 0.30));
-    if (blackTag.length() > 0) black = joinNameAndTag(black, blackTag, g0, feidaoCap);
-    if (whiteTag.length() > 0) white = joinNameAndTag(white, whiteTag, g0, feidaoCap);
     if (EngineManager.isEngineGame && EngineManager.engineGameInfo.isBatchGame) {
       if (EngineManager.engineGameInfo.firstEngineIndex
           == EngineManager.engineGameInfo.blackEngineIndex) {

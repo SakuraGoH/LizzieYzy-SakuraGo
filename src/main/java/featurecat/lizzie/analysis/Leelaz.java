@@ -10,7 +10,6 @@ import featurecat.lizzie.gui.Message;
 import featurecat.lizzie.rules.Board;
 import featurecat.lizzie.rules.BoardData;
 import featurecat.lizzie.rules.BoardHistoryNode;
-import featurecat.lizzie.rules.FeidaoMode;
 import featurecat.lizzie.rules.Stone;
 import featurecat.lizzie.util.Utils;
 import java.awt.Component;
@@ -865,18 +864,12 @@ public class Leelaz {
       if (EngineManager.isEngineGame && params.length >= 2) {
         // 用主分支末尾判断该谁走，避免用户回看时引擎误判
         boolean mainEndBlackToPlay = Lizzie.board.getHistory().getMainEnd().getData().blackToPlay;
-        // 飞刀围棋连下时，棋盘上的 blackToPlay 已经翻给对手，但这一手仍然由同一方落子；
-        // 不能按 blackToPlay 把这个引擎的应答丢掉，否则轮到连下时双方互相等待，对局就卡死了。
-        boolean forcedBlack = FeidaoMode.isForcedTurnFor(true);
-        boolean forcedWhite = FeidaoMode.isForcedTurnFor(false);
         if (mainEndBlackToPlay
-            && (this.currentEngineN == EngineManager.engineGameInfo.whiteEngineIndex)
-            && !forcedWhite) {
+            && (this.currentEngineN == EngineManager.engineGameInfo.whiteEngineIndex)) {
           return;
         }
         if (!mainEndBlackToPlay
-            && (this.currentEngineN == EngineManager.engineGameInfo.blackEngineIndex)
-            && !forcedBlack) {
+            && (this.currentEngineN == EngineManager.engineGameInfo.blackEngineIndex)) {
           return;
         }
         if (this.isZen) {
@@ -922,7 +915,7 @@ public class Leelaz {
           pkMoveTimeGame = pkMoveTimeGame + pkMoveTime;
           Optional<int[]> passStep = Optional.empty();
           Optional<int[]> lastMove = Lizzie.board.getLastMove();
-          // 飞刀围棋插入的“对手跳过一手”是 dummy pass，不能算进双 pass 终局判定。
+          // Dummy passes inserted for skipped turns must not count as a double pass.
           boolean lastWasDummyPass =
               Lizzie.board.getHistory().getCurrentHistoryNode().getData().dummy;
 
@@ -1002,28 +995,6 @@ public class Leelaz {
           placeAtMainEndKeepView(coords.get()[0], coords.get()[1]);
 
           String coordsString = Board.convertCoordinatesToName(coords.get()[0], coords.get()[1]);
-          // 飞刀围棋：本方触发道具时，对手跳过一手，由同一引擎继续 genmove。
-          Stone feidaoChain = FeidaoMode.takePendingChain();
-          if (feidaoChain != null) {
-            boolean chainIsBlack = feidaoChain.isBlack();
-            String chainSelf = chainIsBlack ? "B" : "W";
-            String chainOther = chainIsBlack ? "W" : "B";
-            Leelaz other =
-                Lizzie.engineManager.engineList.get(
-                    chainIsBlack
-                        ? EngineManager.engineGameInfo.whiteEngineIndex
-                        : EngineManager.engineGameInfo.blackEngineIndex);
-            if (!other.playMoveGenmove(chainSelf, coordsString)) {
-              return;
-            }
-            other.playMoveGenmove(chainOther, "pass");
-            this.playMoveGenmove(chainOther, "pass");
-            if (!Lizzie.config.enginePkPonder) other.nameCmdfornoponder();
-            this.clearPkMoveStartTime();
-            this.genmoveForPk(chainSelf);
-            Lizzie.leelaz = this;
-            return;
-          }
           if (this.currentEngineN == EngineManager.engineGameInfo.blackEngineIndex) {
 
             if (!Lizzie.engineManager
@@ -1688,11 +1659,6 @@ public class Leelaz {
       LizzieFrame.menu.toggleEngineMenuStatus(false, false);
     }
     isThinking = false;
-    // 飞刀围棋：引擎这一步触发了道具，对手自动 pass，同一引擎继续连下。
-    Stone feidaoChain = FeidaoMode.takePendingChain();
-    if (feidaoChain != null && !EngineManager.isEngineGame && !resigned) {
-      Lizzie.leelaz.genmove(feidaoChain.isBlack() ? "B" : "W");
-    }
   }
 
   /**
@@ -3196,16 +3162,6 @@ public class Leelaz {
     sendCommand("play " + colorString + " " + move);
     Lizzie.frame.updateTitle();
     return true;
-  }
-
-  /**
-   * 直接给引擎补发一手 pass。
-   *
-   * <p>飞刀围棋连下时，棋盘上同一方连着落子，但 GTP 局面必须保持黑白交替，所以要替对手补一手 pass。 这里绕开 {@link #playMove} 的抑制开关，避免在 genmove
-   * 应答处理期间漏发。
-   */
-  public void playPass(Stone color) {
-    sendCommand("play " + (color.isBlack() ? "B" : "W") + " pass");
   }
 
   public String addKataTag() {

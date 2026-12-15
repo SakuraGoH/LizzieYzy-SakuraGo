@@ -2716,32 +2716,6 @@ public class Menu extends JMenuBar {
         });
     newGame.add(newGenmoveGame);
     setToolTipJMenu(newGenmoveGame);
-
-    final JFontCheckBoxMenuItem blindGoItem =
-        new JFontCheckBoxMenuItem(resourceBundle.getString("Menu.blindGoMode"));
-    blindGoItem.setSelected(false);
-    blindGoItem.addActionListener(
-        new ActionListener() {
-          @Override
-          public void actionPerformed(ActionEvent e) {
-            Lizzie.frame.blindGoMode = blindGoItem.isSelected();
-            Lizzie.frame.refresh();
-          }
-        });
-    newGame.add(blindGoItem);
-
-    final JFontCheckBoxMenuItem monochromeItem =
-        new JFontCheckBoxMenuItem(resourceBundle.getString("Menu.monochromeMode"));
-    monochromeItem.setSelected(false);
-    monochromeItem.addActionListener(
-        new ActionListener() {
-          @Override
-          public void actionPerformed(ActionEvent e) {
-            Lizzie.frame.monochromeMode = monochromeItem.isSelected();
-            Lizzie.frame.refresh();
-          }
-        });
-    newGame.add(monochromeItem);
     JFontMenuItem newAnalyzeModeGame = new JFontMenuItem(); // ("人机对局(分析模式 N)");
 
     newAnalyzeModeGame.setLayout(null);

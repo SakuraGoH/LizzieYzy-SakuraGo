@@ -57,6 +57,8 @@ public class NewAnaGameDialog extends JDialog {
   private JTextField textFirstPlayouts;
   private JFontCheckBox chkPonder;
   private JFontCheckBox chkUsePlayMode;
+  private JFontCheckBox chkBlindGo;
+  private JFontCheckBox chkMonochrome;
   private JFontCheckBox chkShowBlack;
   private JFontCheckBox chkShowWhite;
   private JPanel panelResign;
@@ -686,6 +688,26 @@ public class NewAnaGameDialog extends JDialog {
     gbc_chkAutoSave.gridx = 1;
     gbc_chkAutoSave.gridy = 17;
     contentPanel.add(chkAutoSave, gbc_chkAutoSave);
+
+    chkBlindGo = new JFontCheckBox(resourceBundle.getString("NewAnaGameDialog.blindGo"));
+    chkBlindGo.setSelected(Lizzie.frame.blindGoMode);
+    GridBagConstraints gbc_chkBlindGo = new GridBagConstraints();
+    gbc_chkBlindGo.anchor = GridBagConstraints.WEST;
+    gbc_chkBlindGo.insets = new Insets(0, 0, 5, 5);
+    gbc_chkBlindGo.gridx = 0;
+    gbc_chkBlindGo.gridy = 18;
+    gbc_chkBlindGo.gridwidth = 2;
+    contentPanel.add(chkBlindGo, gbc_chkBlindGo);
+
+    chkMonochrome = new JFontCheckBox(resourceBundle.getString("NewAnaGameDialog.monochrome"));
+    chkMonochrome.setSelected(Lizzie.frame.monochromeMode);
+    GridBagConstraints gbc_chkMonochrome = new GridBagConstraints();
+    gbc_chkMonochrome.anchor = GridBagConstraints.WEST;
+    gbc_chkMonochrome.insets = new Insets(0, 0, 5, 5);
+    gbc_chkMonochrome.gridx = 0;
+    gbc_chkMonochrome.gridy = 19;
+    gbc_chkMonochrome.gridwidth = 2;
+    contentPanel.add(chkMonochrome, gbc_chkMonochrome);
   }
 
   //  private void togglePlayerIsBlack() {
@@ -851,6 +873,8 @@ public class NewAnaGameDialog extends JDialog {
       Lizzie.config.uiConfig.put("anagame-resign-percent", Lizzie.config.anaGameResignPercent);
 
       // close window
+      Lizzie.frame.blindGoMode = chkBlindGo.isSelected();
+      Lizzie.frame.monochromeMode = chkMonochrome.isSelected();
       cancelled = false;
       setVisible(false);
       Lizzie.frame.allowPlaceStone = false;

@@ -23,7 +23,6 @@ import featurecat.lizzie.rules.Board;
 import featurecat.lizzie.rules.BoardData;
 import featurecat.lizzie.rules.BoardHistoryNode;
 import featurecat.lizzie.rules.EngineCountDown;
-import featurecat.lizzie.rules.FeidaoMode;
 import featurecat.lizzie.rules.GIBParser;
 import featurecat.lizzie.rules.GroupInfo;
 import featurecat.lizzie.rules.MoveLinkedList;
@@ -3098,12 +3097,7 @@ public class LizzieFrame extends JFrame {
       return;
     }
     Lizzie.frame.isAnaPlayingAgainstLeelaz = false;
-    // 飞刀围棋固定 11 路棋盘。
-    if (Lizzie.config.feidaoEnabled) {
-      Lizzie.board.reopen(FeidaoMode.BOARD_SIZE, FeidaoMode.BOARD_SIZE);
-    }
     Lizzie.board.clear(false);
-    FeidaoMode.startGame();
     if (Lizzie.board.tempmovelistForGenMoveGame != null)
       Lizzie.board.setlist(Lizzie.board.tempmovelistForGenMoveGame);
     GameInfo gameInfo = newGameDialog.gameInfo;
@@ -6272,9 +6266,7 @@ public class LizzieFrame extends JFrame {
         setDragStartInfo(coords, false);
       }
       //  if (Lizzie.board.inAnalysisMode()) Lizzie.board.toggleAnalysis();
-      if (!isPlayingAgainstLeelaz
-          || (playerIsBlack == Lizzie.board.getData().blackToPlay)
-          || FeidaoMode.isForcedTurnFor(playerIsBlack)) {
+      if (!isPlayingAgainstLeelaz || (playerIsBlack == Lizzie.board.getData().blackToPlay)) {
         if (!isAnaPlayingAgainstLeelaz
             || !LizzieFrame.toolbar.chkAutoPlayBlack.isSelected()
                 == Lizzie.board.getData().blackToPlay) {
@@ -9100,9 +9092,6 @@ public class LizzieFrame extends JFrame {
     if (Lizzie.leelaz.noAnalyze) {
       startNewGame();
     } else {
-      if (Lizzie.config.feidaoEnabled) {
-        Utils.showMsgNoModal("飞刀围棋目前只支持 Genmove 人机对局，本局按普通分析对弈进行");
-      }
       Lizzie.frame.stopAiPlayingAndPolicy();
       // Lizzie.frame.isPlayingAgainstLeelaz = false;
       // GameInfo gameInfo = Lizzie.board.getHistory().getGameInfo();

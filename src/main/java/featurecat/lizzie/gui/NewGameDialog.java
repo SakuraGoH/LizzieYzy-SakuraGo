@@ -47,6 +47,8 @@ public class NewGameDialog extends JDialog {
   private JTextField textTime;
   private JFontCheckBox chkPonder;
   private JFontCheckBox chkUsePlayMode;
+  private JFontCheckBox chkBlindGo;
+  private JFontCheckBox chkMonochrome;
   private JFontCheckBox chkNoTime;
   JFontCheckBox chkLimitMyTime;
   JFontComboBox<String> textSaveTime;
@@ -787,6 +789,26 @@ public class NewGameDialog extends JDialog {
     gbc_chkAutoSave.gridx = 1;
     gbc_chkAutoSave.gridy = 15;
     contentPanel.add(chkAutoSave, gbc_chkAutoSave);
+
+    chkBlindGo = new JFontCheckBox(resourceBundle.getString("NewGameDialog.blindGo"));
+    chkBlindGo.setSelected(Lizzie.frame.blindGoMode);
+    GridBagConstraints gbc_chkBlindGo = new GridBagConstraints();
+    gbc_chkBlindGo.anchor = GridBagConstraints.WEST;
+    gbc_chkBlindGo.insets = new Insets(0, 0, 5, 5);
+    gbc_chkBlindGo.gridx = 0;
+    gbc_chkBlindGo.gridy = 16;
+    gbc_chkBlindGo.gridwidth = 2;
+    contentPanel.add(chkBlindGo, gbc_chkBlindGo);
+
+    chkMonochrome = new JFontCheckBox(resourceBundle.getString("NewGameDialog.monochrome"));
+    chkMonochrome.setSelected(Lizzie.frame.monochromeMode);
+    GridBagConstraints gbc_chkMonochrome = new GridBagConstraints();
+    gbc_chkMonochrome.anchor = GridBagConstraints.WEST;
+    gbc_chkMonochrome.insets = new Insets(0, 0, 5, 5);
+    gbc_chkMonochrome.gridx = 0;
+    gbc_chkMonochrome.gridy = 17;
+    gbc_chkMonochrome.gridwidth = 2;
+    contentPanel.add(chkMonochrome, gbc_chkMonochrome);
     chkTimeChanged();
     chkNoTime.setSelected(Lizzie.config.genmoveGameNoTime);
     setNoTimeStatus(Lizzie.config.genmoveGameNoTime);
@@ -861,22 +883,6 @@ public class NewGameDialog extends JDialog {
     buttonBar.add(
         okButton,
         new GridBagConstraints(1, 2, 1, 1, 0.0, 0.0, center, both, new Insets(0, 0, 0, 0), 0, 0));
-    // 飞刀围棋：在人机对弈设置窗口里以勾选形式开关。
-    buttonBar.add(
-        FeidaoControls.create(),
-        new GridBagConstraints(
-            0,
-            2,
-            1,
-            1,
-            1.0,
-            0.0,
-            GridBagConstraints.WEST,
-            GridBagConstraints.HORIZONTAL,
-            new Insets(0, 0, 0, 6),
-            0,
-            0));
-
     dialogPane.add(buttonBar, BorderLayout.SOUTH);
   }
 
@@ -972,6 +978,8 @@ public class NewGameDialog extends JDialog {
       LizzieFrame.toolbar.setChkShowWhite(chkShowWhite.isSelected());
       LizzieFrame.menu.setChkShowBlack(chkShowBlack.isSelected());
       LizzieFrame.menu.setChkShowWhite(chkShowWhite.isSelected());
+      Lizzie.frame.blindGoMode = chkBlindGo.isSelected();
+      Lizzie.frame.monochromeMode = chkMonochrome.isSelected();
       // close window
       cancelled = false;
       setVisible(false);
