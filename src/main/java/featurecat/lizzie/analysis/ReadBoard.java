@@ -299,21 +299,12 @@ public class ReadBoard {
         Lizzie.frame.floatBoard.setVisible(false);
       }
       System.out.println("Board synchronization tool process ended.");
+      // 工具窗口关闭后只做清理，绝不再自动启动 readboard。
       if (!javaReadBoard && !isLoaded) {
-        try {
-          Runtime.getRuntime().exec("powershell /c start readboard\\readboard.bat");
-        } catch (IOException e) {
-          try {
-            Runtime.getRuntime().exec("powershell /c start readboard\\readboard.exe");
-          } catch (Exception s) {
-            s.printStackTrace();
-          }
-          e.printStackTrace();
-        }
         SMessage msg = new SMessage();
         msg.setMessage(Lizzie.resourceBundle.getString("ReadBoard.loadFailed"), 2);
-        shutdown();
-      } else shutdown();
+      }
+      shutdown();
       // Do no exit for switching weights
       // System.exit(-1);
     } catch (IOException e) {
@@ -825,14 +816,33 @@ public class ReadBoard {
     noMsg = true;
     Lizzie.frame.syncBoard = false;
     Lizzie.frame.bothSync = false;
-    this.sendCommand("quit");
-    if (usePipe) {
-      try {
+    try {
+      if (usePipe && outputStream != null) {
+        outputStream.write("quit\n".getBytes());
+        outputStream.flush();
+      }
+    } catch (Exception e) {
+    }
+    try {
+      if (inputStream != null) inputStream.close();
+    } catch (Exception e) {
+    }
+    try {
+      if (outputStream != null) outputStream.close();
+    } catch (Exception e) {
+    }
+    try {
+      if (!usePipe) {
         s.close();
         socket.close();
-      } catch (Exception e) {
       }
+    } catch (Exception e) {
     }
+    try {
+      if (process != null && process.isAlive()) process.destroy();
+    } catch (Exception e) {
+    }
+    if (Lizzie.frame.readBoard == this) Lizzie.frame.readBoard = null;
   }
 
   public void sendCommandTo(String command) {
