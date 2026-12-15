@@ -1438,29 +1438,26 @@ public class BoardRenderer {
       gShadow.setRenderingHint(KEY_ANTIALIASING, VALUE_ANTIALIAS_ON);
       drawShadowCache();
       if (blindActive) {
-        // 盲棋：棋子保持可见但按落子先后逐渐变透明，最近一手最清晰。
-        for (int i = 0; i < Board.boardWidth; i++) {
-          for (int j = 0; j < Board.boardHeight; j++) {
-            final int index = Board.getIndex(i, j);
-            Stone stone = stones[index];
-            if (!(stone.isBlack() || stone.isWhite())) continue;
-            int moveNo = data.moveNumberList != null ? data.moveNumberList[index] : 0;
-            int age = Math.max(0, data.moveNumber - moveNo);
-            if (age >= BLIND_FADE_MOVES) continue;
-            float alpha = 1f - (float) age / BLIND_FADE_MOVES;
-            if (alpha <= 0.02f) continue;
-            if (monochromeActive && stone.isWhite()) stone = Stone.BLACK;
-            int stoneX = scaledMarginWidth + squareWidth * i;
-            int stoneY = scaledMarginHeight + squareHeight * j;
-            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
-            gShadow.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
-            if (Lizzie.config.usePureStone) {
-              drawStoneSimple(g, gShadow, stoneX, stoneY, stone);
-            } else {
-              drawStone(g, gShadow, stoneX, stoneY, stone);
+        // 盲棋：只显示最后一手，其余棋子全部隐藏。
+        if (data.lastMove.isPresent()) {
+          final int[] last = data.lastMove.get();
+          if (last != null && last.length >= 2) {
+            final int lx = last[0];
+            final int ly = last[1];
+            if (lx >= 0 && lx < Board.boardWidth && ly >= 0 && ly < Board.boardHeight) {
+              final int index = Board.getIndex(lx, ly);
+              Stone stone = stones[index];
+              if (stone.isBlack() || stone.isWhite()) {
+                if (monochromeActive && stone.isWhite()) stone = Stone.BLACK;
+                int stoneX = scaledMarginWidth + squareWidth * lx;
+                int stoneY = scaledMarginHeight + squareHeight * ly;
+                if (Lizzie.config.usePureStone) {
+                  drawStoneSimple(g, gShadow, stoneX, stoneY, stone);
+                } else {
+                  drawStone(g, gShadow, stoneX, stoneY, stone);
+                }
+              }
             }
-            g.setComposite(AlphaComposite.SrcOver);
-            gShadow.setComposite(AlphaComposite.SrcOver);
           }
         }
       } else if (Lizzie.config.usePureStone) {
