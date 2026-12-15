@@ -101,6 +101,8 @@ public class BoardRenderer {
   private BufferedImage cachedStonesShadowImagedraged = emptyImage;
   private Zobrist cachedZhash = new Zobrist(); // defaults to an empty board
 
+  private boolean cachedBlindActive = false;
+  private boolean cachedMonochromeMode = false;
   private BufferedImage cachedBlackStoneImage = emptyImage;
   private BufferedImage cachedWhiteStoneImage = emptyImage;
 
@@ -364,6 +366,7 @@ public class BoardRenderer {
 
   /** Draw move numbers and/or mark the last played move */
   private void drawLastMoveMark(Graphics2D g, BoardHistoryNode mouseOnNode) {
+    if (Lizzie.frame.isBlindGoActive()) return;
     if (mouseOnNode.getData().lastMove.isPresent()) {
       Optional<int[]> checked = ensureLastMoveOnStone(mouseOnNode.getData().lastMove, Lizzie.board);
       if (!checked.isPresent()) return;
@@ -390,6 +393,7 @@ public class BoardRenderer {
   private boolean isShowingEstimate = false;
 
   private void drawEstimate() {
+    if (Lizzie.frame.isBlindGoActive()) return;
     boolean hasDraw = false;
     if (!Lizzie.frame.isInScoreMode
         && !Lizzie.frame.isCounting
@@ -419,6 +423,7 @@ public class BoardRenderer {
   }
 
   private void drawPass(Graphics2D g, Board board, Optional<int[]> lastMoveOpt) {
+    if (Lizzie.frame.isBlindGoActive()) return;
     if (!lastMoveOpt.isPresent() && board.getData().moveNumber != 0 && !board.getData().dummy) {
       if (board.getHistory().getCurrentHistoryNode().hasRemovedStone()
           || (board.getHistory().getCurrentHistoryNode().extraStones != null
@@ -444,6 +449,7 @@ public class BoardRenderer {
   }
 
   private void drawMoveRankMark(Graphics2D g, BoardHistoryNode node) {
+    if (Lizzie.frame.isBlindGoActive()) return;
     Board board = Lizzie.board;
     BoardHistoryNode lastNode = node;
     Optional<int[]> lastMoveOpt = branchOpt.map(b -> b.data.lastMove).orElse(board.getLastMove());
@@ -1442,7 +1448,13 @@ public class BoardRenderer {
         || cachedStonesImage.getHeight() != boardHeight
         || cachedDisplayedBranchLength != displayedBranchLength
         || !cachedZhash.equals(data.zobrist)
+        || cachedBlindActive != Lizzie.frame.isBlindGoActive()
+        || cachedMonochromeMode != Lizzie.frame.isMonochromeActive()
         || cachedShowCoords != showCoordinates()) {
+      cachedBlindActive = Lizzie.frame.isBlindGoActive();
+      cachedMonochromeMode = Lizzie.frame.isMonochromeActive();
+      final boolean blindActive = cachedBlindActive;
+      final boolean monochromeActive = cachedMonochromeMode;
       cachedZhash = data.zobrist.clone();
       cachedStonesImage = new BufferedImage(boardWidth, boardHeight, TYPE_INT_ARGB);
       cachedStonesShadowImage = new BufferedImage(boardWidth, boardHeight, TYPE_INT_ARGB);
@@ -1457,15 +1469,17 @@ public class BoardRenderer {
       g.setRenderingHint(KEY_ANTIALIASING, VALUE_ANTIALIAS_ON);
       gShadow.setRenderingHint(KEY_ANTIALIASING, VALUE_ANTIALIAS_ON);
       drawShadowCache();
-      if (Lizzie.config.usePureStone) {
+      if (!blindActive && Lizzie.config.usePureStone) {
         for (int i = 0; i < Board.boardWidth; i++) {
           for (int j = 0; j < Board.boardHeight; j++) {
             int stoneX = scaledMarginWidth + squareWidth * i;
             int stoneY = scaledMarginHeight + squareHeight * j;
-            drawStoneSimple(g, gShadow, stoneX, stoneY, stones[Board.getIndex(i, j)]);
+            Stone stone = stones[Board.getIndex(i, j)];
+            if (monochromeActive && stone.isWhite()) stone = Stone.BLACK;
+            drawStoneSimple(g, gShadow, stoneX, stoneY, stone);
           }
         }
-      } else {
+      } else if (!blindActive) {
         final CountDownLatch latch = new CountDownLatch(Board.boardWidth);
         for (int i = 0; i < Board.boardWidth; i++) {
           final Integer threadI = i;
@@ -1474,7 +1488,9 @@ public class BoardRenderer {
               for (int j = 0; j < Board.boardHeight; j++) {
                 int stoneX = scaledMarginWidth + squareWidth * threadI;
                 int stoneY = scaledMarginHeight + squareHeight * j;
-                drawStone(g, gShadow, stoneX, stoneY, stones[Board.getIndex(threadI, j)]);
+                Stone stone = stones[Board.getIndex(threadI, j)];
+                if (monochromeActive && stone.isWhite()) stone = Stone.BLACK;
+                drawStone(g, gShadow, stoneX, stoneY, stone);
               }
               latch.countDown();
             }
@@ -1984,6 +2000,7 @@ public class BoardRenderer {
 
   /** Draw move numbers and/or mark the last played move */
   private void drawMoveNumbers(Graphics2D g) {
+    if (Lizzie.frame.isBlindGoActive()) return;
     g.setRenderingHint(KEY_ANTIALIASING, VALUE_ANTIALIAS_ON);
     Board board = Lizzie.board;
     Optional<int[]> lastMoveOpt = branchOpt.map(b -> b.data.lastMove).orElse(board.getLastMove());
@@ -2282,6 +2299,7 @@ public class BoardRenderer {
    * Draw all of Leelaz's suggestions as colored stones with winrate/playout statistics overlayed
    */
   private void drawLeelazSuggestions(Graphics2D g) {
+    if (Lizzie.frame.isBlindGoActive()) return;
     //  g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_SPEED);
     int minAlpha = 32;
     // float winrateHueFactor = 0.9f;

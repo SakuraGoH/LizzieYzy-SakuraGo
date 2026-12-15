@@ -201,6 +201,28 @@ public class LizzieFrame extends JFrame {
   public boolean showControls = false;
   private long showControlTime;
   public boolean isPlayingAgainstLeelaz = false;
+  /** 盲棋模式：人机对局中不绘制棋子，结束后恢复显示。 */
+  public boolean blindGoMode = false;
+  /** 一色棋模式：人机对局中白子也按黑子绘制，结束后恢复。 */
+  public boolean monochromeMode = false;
+
+  public boolean isHumanAiGameRunning() {
+    if (!(isPlayingAgainstLeelaz || isAnaPlayingAgainstLeelaz)) return false;
+    if (Lizzie.board == null) return false;
+    final String result = Lizzie.board.getHistory().getGameInfo().getResult();
+    if (result != null && !result.isEmpty()) return false;
+    if (Lizzie.leelaz != null && (Lizzie.leelaz.doublePass || Lizzie.leelaz.resigned)) return false;
+    return true;
+  }
+
+  public boolean isBlindGoActive() {
+    return blindGoMode && isHumanAiGameRunning();
+  }
+
+  public boolean isMonochromeActive() {
+    return monochromeMode && isHumanAiGameRunning();
+  }
+
   public boolean isAnaPlayingAgainstLeelaz = false;
   public boolean playerIsBlack = true;
   public static boolean canGoAfterload = true;
