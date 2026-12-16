@@ -2986,11 +2986,12 @@ public class Board {
     mouseOnStoneCoords = LizzieFrame.outOfBoundCoordinate;
     LizzieFrame.winrateGraph.resetMaxScoreLead();
     if (Lizzie.frame.readBoard != null) {
-      if (Lizzie.frame.readBoard.hasVisibleWindow()) {
+      if (Lizzie.frame.readBoard.isHandlingToolClear()
+          || Lizzie.frame.readBoard.hasVisibleWindow()) {
         Lizzie.frame.readBoard.firstSync = true;
         Lizzie.frame.readBoard.onBoardCleared();
       } else {
-        // 用户已经关闭同步工具窗口（进程可能仍在后台）：清理掉，清空棋盘不能再唤醒它。
+        // 用户已经关闭同步工具窗口，但进程仍残留在后台：清理掉，避免清空棋盘时再次唤起。
         Lizzie.frame.readBoard.shutdown();
       }
     }

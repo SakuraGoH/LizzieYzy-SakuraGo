@@ -32,6 +32,7 @@ public class ReadBoard {
   private static final boolean WINDOWS =
       System.getProperty("os.name", "").toLowerCase().contains("win");
   private static final User32 USER32 = WINDOWS ? Native.load("user32", User32.class) : null;
+  private volatile boolean handlingToolClear = false;
 
   private interface User32 extends Library {
     boolean EnumWindows(WindowEnumProc proc, Pointer lParam);
@@ -45,7 +46,20 @@ public class ReadBoard {
     boolean invoke(Pointer hwnd, Pointer lParam);
   }
 
-  /** 同步工具的窗口是否仍然可见；用来判断用户是否已经关闭了工具窗口。 */
+  private void clearBoardFromTool() {
+    handlingToolClear = true;
+    try {
+      Lizzie.board.clear(false);
+    } finally {
+      handlingToolClear = false;
+    }
+  }
+
+  public boolean isHandlingToolClear() {
+    return handlingToolClear;
+  }
+
+  /** 同步工具的顶层窗口当前是否可见。 */
   public boolean hasVisibleWindow() {
     if (process == null || !process.isAlive()) return false;
     if (!WINDOWS || USER32 == null) return true;
@@ -110,8 +124,6 @@ public class ReadBoard {
   private boolean javaReadBoard = false;
   private String javaReadBoardName = "readboard-1.6.2-shaded.jar";
   private boolean waitSocket = true;
-  private volatile boolean windowSeen = false;
-  private Thread windowWatchdog;
   public boolean lastMovePlayByLizzie = false;
   private boolean hideFloadBoardBeforePlace = false;
   private boolean hideFromPlace = false;
@@ -317,38 +329,6 @@ public class ReadBoard {
       executor = Executors.newSingleThreadScheduledExecutor();
       executor.execute(this::read);
     }
-    startWindowWatchdog();
-  }
-
-  private void startWindowWatchdog() {
-    if (!WINDOWS || windowWatchdog != null) return;
-    windowWatchdog =
-        new Thread(
-            () -> {
-              int hiddenTicks = 0;
-              while (true) {
-                try {
-                  Thread.sleep(500);
-                } catch (InterruptedException e) {
-                  return;
-                }
-                if (process == null || !process.isAlive()) return;
-                if (Lizzie.frame == null || Lizzie.frame.readBoard != this) return;
-                if (hasVisibleWindow()) {
-                  windowSeen = true;
-                  hiddenTicks = 0;
-                } else if (windowSeen) {
-                  hiddenTicks++;
-                  if (hiddenTicks >= 4) {
-                    shutdown();
-                    return;
-                  }
-                }
-              }
-            },
-            "readboard-window-watchdog");
-    windowWatchdog.setDaemon(true);
-    windowWatchdog.start();
   }
 
   private void initializeStreams() throws UnsupportedEncodingException {
@@ -384,7 +364,7 @@ public class ReadBoard {
         Lizzie.frame.floatBoard.setVisible(false);
       }
       System.out.println("Board synchronization tool process ended.");
-      // 工具窗口关闭后只做清理，绝不再自动启动 readboard。
+      // 工具关闭后只清理，不再自动重启 readboard。
       shutdown();
       // Do no exit for switching weights
       // System.exit(-1);
@@ -392,7 +372,6 @@ public class ReadBoard {
       e.printStackTrace();
       Lizzie.frame.bothSync = false;
       Lizzie.frame.syncBoard = false;
-      if (Lizzie.frame.readBoard == this) Lizzie.frame.readBoard = null;
       // System.exit(-1);
     }
   }
@@ -438,7 +417,7 @@ public class ReadBoard {
       tempcount = new ArrayList<Integer>();
     }
     if (line.startsWith("clear")) {
-      Lizzie.board.clear(false);
+      clearBoardFromTool();
       Lizzie.frame.refresh();
     }
     if (line.startsWith("start")) {
@@ -449,10 +428,10 @@ public class ReadBoard {
         if (boardWidth != Board.boardWidth || boardHeight != Board.boardHeight) {
           Lizzie.board.reopen(boardWidth, boardHeight);
         } else {
-          Lizzie.board.clear(false);
+          clearBoardFromTool();
         }
       } else {
-        Lizzie.board.clear(false);
+        clearBoardFromTool();
       }
     }
     if (line.startsWith("sync")) {
@@ -726,7 +705,7 @@ public class ReadBoard {
       int x = i % Board.boardWidth;
       if (((holdLastMove && m == 3) || m == 1) && !stones[Board.getIndex(x, y)].isBlack()) {
         if (stones[Board.getIndex(x, y)].isWhite()) {
-          Lizzie.board.clear(false);
+          clearBoardFromTool();
           needReSync = true;
           needRefresh = true;
           break;
@@ -745,7 +724,7 @@ public class ReadBoard {
       }
       if (((holdLastMove && m == 4) || m == 2) && !stones[Board.getIndex(x, y)].isWhite()) {
         if (stones[Board.getIndex(x, y)].isBlack()) {
-          Lizzie.board.clear(false);
+          clearBoardFromTool();
           needReSync = true;
           needRefresh = true;
           break;
@@ -766,7 +745,7 @@ public class ReadBoard {
 
       if (!holdLastMove && m == 3 && !stones[Board.getIndex(x, y)].isBlack()) {
         if (stones[Board.getIndex(x, y)].isWhite()) {
-          Lizzie.board.clear(false);
+          clearBoardFromTool();
           needReSync = true;
           needRefresh = true;
           break;
@@ -778,7 +757,7 @@ public class ReadBoard {
       }
       if (!holdLastMove && m == 4 && !stones[Board.getIndex(x, y)].isWhite()) {
         if (stones[Board.getIndex(x, y)].isBlack()) {
-          Lizzie.board.clear(false);
+          clearBoardFromTool();
           needReSync = true;
           needRefresh = true;
           break;
@@ -834,7 +813,7 @@ public class ReadBoard {
     if (editMode) Lizzie.board.moveToAnyPosition(node);
     if (played) Lizzie.frame.renderVarTree(0, 0, false, false);
     if (needReSync && !isSecondTime) {
-      Lizzie.board.clear(false);
+      clearBoardFromTool();
       syncBoardStones(true);
     }
     if (played || needRefresh) {
@@ -899,26 +878,15 @@ public class ReadBoard {
     Lizzie.frame.syncBoard = false;
     Lizzie.frame.bothSync = false;
     try {
-      if (usePipe && outputStream != null) {
-        outputStream.write("quit\n".getBytes());
-        outputStream.flush();
-      }
+      this.sendCommand("quit");
     } catch (Exception e) {
     }
-    try {
-      if (inputStream != null) inputStream.close();
-    } catch (Exception e) {
-    }
-    try {
-      if (outputStream != null) outputStream.close();
-    } catch (Exception e) {
-    }
-    try {
-      if (!usePipe) {
+    if (usePipe) {
+      try {
         s.close();
         socket.close();
+      } catch (Exception e) {
       }
-    } catch (Exception e) {
     }
     try {
       if (process != null && process.isAlive()) process.destroy();
