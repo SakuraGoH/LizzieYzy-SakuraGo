@@ -110,6 +110,8 @@ public class ReadBoard {
   private boolean javaReadBoard = false;
   private String javaReadBoardName = "readboard-1.6.2-shaded.jar";
   private boolean waitSocket = true;
+  private volatile boolean windowSeen = false;
+  private Thread windowWatchdog;
   public boolean lastMovePlayByLizzie = false;
   private boolean hideFloadBoardBeforePlace = false;
   private boolean hideFromPlace = false;
@@ -315,6 +317,38 @@ public class ReadBoard {
       executor = Executors.newSingleThreadScheduledExecutor();
       executor.execute(this::read);
     }
+    startWindowWatchdog();
+  }
+
+  private void startWindowWatchdog() {
+    if (!WINDOWS || windowWatchdog != null) return;
+    windowWatchdog =
+        new Thread(
+            () -> {
+              int hiddenTicks = 0;
+              while (true) {
+                try {
+                  Thread.sleep(500);
+                } catch (InterruptedException e) {
+                  return;
+                }
+                if (process == null || !process.isAlive()) return;
+                if (Lizzie.frame == null || Lizzie.frame.readBoard != this) return;
+                if (hasVisibleWindow()) {
+                  windowSeen = true;
+                  hiddenTicks = 0;
+                } else if (windowSeen) {
+                  hiddenTicks++;
+                  if (hiddenTicks >= 4) {
+                    shutdown();
+                    return;
+                  }
+                }
+              }
+            },
+            "readboard-window-watchdog");
+    windowWatchdog.setDaemon(true);
+    windowWatchdog.start();
   }
 
   private void initializeStreams() throws UnsupportedEncodingException {
@@ -358,6 +392,7 @@ public class ReadBoard {
       e.printStackTrace();
       Lizzie.frame.bothSync = false;
       Lizzie.frame.syncBoard = false;
+      if (Lizzie.frame.readBoard == this) Lizzie.frame.readBoard = null;
       // System.exit(-1);
     }
   }
