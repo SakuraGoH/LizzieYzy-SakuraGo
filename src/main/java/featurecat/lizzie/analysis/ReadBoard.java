@@ -1,5 +1,10 @@
 package featurecat.lizzie.analysis;
 
+import com.sun.jna.Library;
+import com.sun.jna.Native;
+import com.sun.jna.Pointer;
+import com.sun.jna.ptr.IntByReference;
+import com.sun.jna.win32.StdCallLibrary;
 import featurecat.lizzie.Config;
 import featurecat.lizzie.Lizzie;
 import featurecat.lizzie.gui.FloatBoard;
@@ -24,6 +29,52 @@ import java.util.concurrent.ScheduledExecutorService;
 import org.jdesktop.swingx.util.OS;
 
 public class ReadBoard {
+  private static final boolean WINDOWS =
+      System.getProperty("os.name", "").toLowerCase().contains("win");
+  private static final User32 USER32 = WINDOWS ? Native.load("user32", User32.class) : null;
+
+  private interface User32 extends Library {
+    boolean EnumWindows(WindowEnumProc proc, Pointer lParam);
+
+    boolean IsWindowVisible(Pointer hwnd);
+
+    int GetWindowThreadProcessId(Pointer hwnd, IntByReference pid);
+  }
+
+  private interface WindowEnumProc extends StdCallLibrary.StdCallCallback {
+    boolean invoke(Pointer hwnd, Pointer lParam);
+  }
+
+  /** 同步工具的窗口是否仍然可见；用来判断用户是否已经关闭了工具窗口。 */
+  public boolean hasVisibleWindow() {
+    if (process == null || !process.isAlive()) return false;
+    if (!WINDOWS || USER32 == null) return true;
+    final long pid;
+    try {
+      pid = ((Number) Process.class.getMethod("pid").invoke(process)).longValue();
+    } catch (Throwable t) {
+      return true;
+    }
+    if (pid <= 0) return true;
+    try {
+      final boolean[] found = {false};
+      WindowEnumProc cb =
+          (hwnd, lParam) -> {
+            IntByReference owner = new IntByReference();
+            USER32.GetWindowThreadProcessId(hwnd, owner);
+            if (owner.getValue() == pid && USER32.IsWindowVisible(hwnd)) {
+              found[0] = true;
+              return false;
+            }
+            return true;
+          };
+      USER32.EnumWindows(cb, null);
+      return found[0];
+    } catch (Throwable t) {
+      return process.isAlive();
+    }
+  }
+
   public Process process;
   private InputStreamReader inputStream;
   private BufferedOutputStream outputStream;
@@ -300,10 +351,6 @@ public class ReadBoard {
       }
       System.out.println("Board synchronization tool process ended.");
       // 工具窗口关闭后只做清理，绝不再自动启动 readboard。
-      if (!javaReadBoard && !isLoaded) {
-        SMessage msg = new SMessage();
-        msg.setMessage(Lizzie.resourceBundle.getString("ReadBoard.loadFailed"), 2);
-      }
       shutdown();
       // Do no exit for switching weights
       // System.exit(-1);

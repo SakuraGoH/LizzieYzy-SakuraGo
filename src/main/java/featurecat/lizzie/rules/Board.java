@@ -2986,8 +2986,13 @@ public class Board {
     mouseOnStoneCoords = LizzieFrame.outOfBoundCoordinate;
     LizzieFrame.winrateGraph.resetMaxScoreLead();
     if (Lizzie.frame.readBoard != null) {
-      Lizzie.frame.readBoard.firstSync = true;
-      Lizzie.frame.readBoard.onBoardCleared();
+      if (Lizzie.frame.readBoard.hasVisibleWindow()) {
+        Lizzie.frame.readBoard.firstSync = true;
+        Lizzie.frame.readBoard.onBoardCleared();
+      } else {
+        // 用户已经关闭同步工具窗口（进程可能仍在后台）：清理掉，清空棋盘不能再唤醒它。
+        Lizzie.frame.readBoard.shutdown();
+      }
     }
     // 先保存当前贴目（在 initialize 替换 history 之前）
     double currentKomi = history.getGameInfo().getKomi();
