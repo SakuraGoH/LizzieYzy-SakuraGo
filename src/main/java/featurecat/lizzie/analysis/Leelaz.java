@@ -2154,6 +2154,11 @@ public class Leelaz {
   }
 
   public void boardSize(int width, int height) {
+    // 启动/切换/重启引擎时保持当前棋盘尺寸，不再被引擎配置里的 19 路覆盖。
+    if (!headless && Lizzie.board != null) {
+      width = Board.boardWidth;
+      height = Board.boardHeight;
+    }
     if (width != height) sendCommand("rectangular_boardsize " + width + " " + height);
     else sendCommand("boardsize " + width);
     this.width = width;

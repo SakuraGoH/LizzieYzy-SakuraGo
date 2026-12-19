@@ -10,7 +10,6 @@ import featurecat.lizzie.rules.Board;
 import featurecat.lizzie.rules.EngineCountDown;
 import featurecat.lizzie.rules.Movelist;
 import featurecat.lizzie.rules.SGFParser;
-import featurecat.lizzie.rules.Zobrist;
 import featurecat.lizzie.util.Utils;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -65,8 +64,8 @@ public class EngineManager {
       Leelaz e;
       e = new Leelaz(engineDt.commands);
       e.preload = engineDt.preload;
-      e.width = engineDt.width;
-      e.height = engineDt.height;
+      e.width = Board.boardWidth;
+      e.height = Board.boardHeight;
       e.oriWidth = engineDt.width;
       e.oriHeight = engineDt.height;
       e.komi = engineDt.komi;
@@ -81,12 +80,6 @@ public class EngineManager {
       e.initialCommand = engineDt.initialCommand;
       if (i == index || loadDefault && engineDt.isDefault) {
         if (engineDt.isDefault) index = engineDt.index;
-        if (e.oriWidth != 19 || e.oriHeight != 19) {
-          Board.boardWidth = e.oriWidth;
-          Board.boardHeight = e.oriHeight;
-          Zobrist.init();
-          Lizzie.board.clear(false);
-        }
         Lizzie.leelaz = e;
         e.preload = true;
         e.firstLoad = true;
@@ -1782,8 +1775,8 @@ public class EngineManager {
       Leelaz e;
       e = new Leelaz(engineDt.commands);
       e.preload = engineDt.preload;
-      e.width = engineDt.width;
-      e.height = engineDt.height;
+      e.width = Board.boardWidth;
+      e.height = Board.boardHeight;
       e.oriWidth = engineDt.width;
       e.oriHeight = engineDt.height;
       e.komi = engineDt.komi;
@@ -1798,12 +1791,6 @@ public class EngineManager {
       e.initialCommand = engineDt.initialCommand;
       if (!wasEngineClosed && !loadLeelaz && engineDt.name.equals(currentEngineName)) {
         loadLeelaz = true;
-        if (e.oriWidth != Board.boardWidth || e.oriHeight != Board.boardHeight) {
-          Board.boardWidth = e.oriWidth;
-          Board.boardHeight = e.oriHeight;
-          Zobrist.init();
-          Lizzie.board.clear(false);
-        }
         Lizzie.leelaz = e;
         e.preload = true;
         e.firstLoad = true;
@@ -2230,17 +2217,12 @@ public class EngineManager {
     // newEng.isReadyForGenmoveGame = false;
     boolean changeBoard = true;
     if (newEng.width == Board.boardWidth && newEng.height == Board.boardHeight) changeBoard = false;
-    boolean changeOriBoard = true;
-    if (newEng.oriWidth == Board.boardWidth && newEng.oriHeight == Board.boardHeight)
-      changeOriBoard = false;
     boolean isEmptyBoard = false;
     if (Lizzie.board.getHistory().getStart() == Lizzie.board.getHistory().getEnd())
       isEmptyBoard = true;
 
     // Lizzie.frame.menu.showPda(false);
     try {
-      if (isEmptyBoard && changeOriBoard && isMain)
-        Lizzie.board.reopenOnlyBoard(newEng.oriWidth, newEng.oriHeight);
       if ((isMain && currentEngineNo != -1) || (!isMain && Lizzie.leelaz2 != null)) {
         Leelaz curEng = null;
         if (!isMain) {
@@ -2267,27 +2249,15 @@ public class EngineManager {
       } else newEng.komi = newEng.orikomi;
       if (!newEng.isStarted()) {
         newEng.isLoaded = false;
-        if (isEmptyBoard && isMain) {
-          newEng.width = newEng.oriWidth;
-          newEng.height = newEng.oriHeight;
-        } else {
-          newEng.width = Board.boardWidth;
-          newEng.height = Board.boardHeight;
-        }
+        newEng.width = Board.boardWidth;
+        newEng.height = Board.boardHeight;
         newEng.startEngine(index);
       } else {
         // newEng.getEngineName(index);
         newEng.canRestoreDymPda = false;
-        if (!(isEmptyBoard && changeBoard) || !isMain) {
-          newEng.width = Board.boardWidth;
-          newEng.height = Board.boardHeight;
-          newEng.boardSize(newEng.width, newEng.height);
-        }
-        if (isEmptyBoard && changeOriBoard && isMain) {
-          newEng.width = newEng.oriWidth;
-          newEng.height = newEng.oriHeight;
-          newEng.boardSize(newEng.width, newEng.height);
-        }
+        newEng.width = Board.boardWidth;
+        newEng.height = Board.boardHeight;
+        newEng.boardSize(newEng.width, newEng.height);
         newEng.sendCommand("komi " + newEng.komi);
         newEng.isCheckingName = true;
         newEng.sendCommand("name");
