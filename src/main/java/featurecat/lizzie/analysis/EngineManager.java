@@ -68,7 +68,7 @@ public class EngineManager {
       e.height = Board.boardHeight;
       e.oriWidth = engineDt.width;
       e.oriHeight = engineDt.height;
-      e.komi = engineDt.komi;
+      e.komi = (float) Lizzie.board.getHistory().getGameInfo().getKomi();
       e.orikomi = engineDt.komi;
       e.useJavaSSH = engineDt.useJavaSSH;
       e.ip = engineDt.ip;
@@ -1779,7 +1779,7 @@ public class EngineManager {
       e.height = Board.boardHeight;
       e.oriWidth = engineDt.width;
       e.oriHeight = engineDt.height;
-      e.komi = engineDt.komi;
+      e.komi = (float) Lizzie.board.getHistory().getGameInfo().getKomi();
       e.orikomi = engineDt.komi;
       e.useJavaSSH = engineDt.useJavaSSH;
       e.ip = engineDt.ip;
@@ -2243,10 +2243,8 @@ public class EngineManager {
       }
       if (isMain) Lizzie.leelaz = newEng;
       else Lizzie.leelaz2 = newEng;
-      boolean changedKomi = Lizzie.board.getHistory().getGameInfo().changedKomi;
-      if (!isMain || changedKomi) {
-        newEng.komi = (float) Lizzie.board.getHistory().getGameInfo().getKomi();
-      } else newEng.komi = newEng.orikomi;
+      // 启动/切换引擎时保持当前对局贴目，不再回落到引擎配置的默认贴目。
+      newEng.komi = (float) Lizzie.board.getHistory().getGameInfo().getKomi();
       if (!newEng.isStarted()) {
         newEng.isLoaded = false;
         newEng.width = Board.boardWidth;

@@ -324,6 +324,9 @@ public class Leelaz {
     }
     canAddPlayer = false;
     currentEngineN = index;
+    if (!headless && Lizzie.board != null) {
+      komi = (float) Lizzie.board.getHistory().getGameInfo().getKomi();
+    }
     canRestoreDymPda = false;
     supportMovesOwnership = false;
     commands = Utils.splitCommand(engineCommand);
@@ -2175,6 +2178,7 @@ public class Leelaz {
 
   public void komi(double komi) {
     synchronized (this) {
+      this.komi = (float) komi;
       sendCommand("komi " + (komi == 0.0 ? "0" : komi));
       if (headless) return;
       Lizzie.board.getHistory().getGameInfo().setKomi(komi);
