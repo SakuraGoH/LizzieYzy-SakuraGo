@@ -32,6 +32,7 @@ public class ReadBoard {
   private static final boolean WINDOWS =
       System.getProperty("os.name", "").toLowerCase().contains("win");
   private static final User32 USER32 = WINDOWS ? Native.load("user32", User32.class) : null;
+  private static final Kernel32 KERNEL32 = WINDOWS ? Native.load("kernel32", Kernel32.class) : null;
   private volatile boolean handlingToolClear = false;
 
   private interface User32 extends Library {
@@ -40,6 +41,15 @@ public class ReadBoard {
     boolean IsWindowVisible(Pointer hwnd);
 
     int GetWindowThreadProcessId(Pointer hwnd, IntByReference pid);
+  }
+
+  private interface Kernel32 extends Library {
+    Pointer OpenProcess(int access, boolean inherit, int pid);
+
+    boolean QueryFullProcessImageNameW(
+        Pointer process, int flags, Pointer buffer, IntByReference size);
+
+    boolean CloseHandle(Pointer handle);
   }
 
   private interface WindowEnumProc extends StdCallLibrary.StdCallCallback {
@@ -59,24 +69,29 @@ public class ReadBoard {
     return handlingToolClear;
   }
 
-  /** 同步工具的顶层窗口当前是否可见。 */
+  /** 同步工具（包括 bat/cmd 启动的子进程）的顶层窗口当前是否可见。 */
   public boolean hasVisibleWindow() {
     if (process == null || !process.isAlive()) return false;
-    if (!WINDOWS || USER32 == null) return true;
+    if (!WINDOWS || USER32 == null || KERNEL32 == null) return true;
     final long pid;
     try {
       pid = ((Number) Process.class.getMethod("pid").invoke(process)).longValue();
     } catch (Throwable t) {
       return true;
     }
-    if (pid <= 0) return true;
     try {
       final boolean[] found = {false};
       WindowEnumProc cb =
           (hwnd, lParam) -> {
+            if (!USER32.IsWindowVisible(hwnd)) return true;
             IntByReference owner = new IntByReference();
             USER32.GetWindowThreadProcessId(hwnd, owner);
-            if (owner.getValue() == pid && USER32.IsWindowVisible(hwnd)) {
+            if (owner.getValue() == pid) {
+              found[0] = true;
+              return false;
+            }
+            // readboard.bat 会通过 cmd 启动 readboard.exe，窗口属于子进程。
+            if (isReadboardProcess(owner.getValue())) {
               found[0] = true;
               return false;
             }
@@ -86,6 +101,23 @@ public class ReadBoard {
       return found[0];
     } catch (Throwable t) {
       return process.isAlive();
+    }
+  }
+
+  private boolean isReadboardProcess(int pid) {
+    if (pid <= 0) return false;
+    Pointer handle = null;
+    try {
+      handle = KERNEL32.OpenProcess(0x1000, false, pid);
+      if (handle == null) return false;
+      com.sun.jna.Memory buffer = new com.sun.jna.Memory(2048);
+      IntByReference size = new IntByReference(1024);
+      if (!KERNEL32.QueryFullProcessImageNameW(handle, 0, buffer, size)) return false;
+      return buffer.getWideString(0).toLowerCase().endsWith("readboard.exe");
+    } catch (Throwable t) {
+      return false;
+    } finally {
+      if (handle != null) KERNEL32.CloseHandle(handle);
     }
   }
 
